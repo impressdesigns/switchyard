@@ -11,6 +11,11 @@ export function issuePath(owner: string, repository: string, number: number): st
   return `/orgs/${owner}/${repository}/issues/${number}`;
 }
 
+/** The address of a pull request's page here. */
+export function pullPath(owner: string, repository: string, number: number): string {
+  return `/orgs/${owner}/${repository}/pull/${number}`;
+}
+
 export interface Person {
   login: string;
   avatarUrl: string;
@@ -329,8 +334,14 @@ function toCard(item: ItemNode, boardField: string): Card {
     number: content.number,
     url: content.url,
     path:
-      item.type === "ISSUE" && content.repository?.owner && content.number !== undefined
-        ? issuePath(content.repository.owner.login, content.repository.name, content.number)
+      (item.type === "ISSUE" || item.type === "PULL_REQUEST") &&
+      content.repository?.owner &&
+      content.number !== undefined
+        ? (item.type === "ISSUE" ? issuePath : pullPath)(
+            content.repository.owner.login,
+            content.repository.name,
+            content.number,
+          )
         : undefined,
     repository: content.repository?.name,
     state: content.state ?? content.pullRequestState,

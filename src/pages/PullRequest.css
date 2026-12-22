@@ -1,0 +1,38 @@
+.checks {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  font-size: 13px;
+}
+.checks-each {
+  border-top: 1px solid var(--line);
+  max-height: 260px;
+  overflow-y: auto;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px var(--gap);
+  overflow-wrap: anywhere;
+}
+.check a {
+  color: var(--text);
+}
+.check a:hover {
+  color: var(--accent);
+}
+.check-state {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lines-added {
+  color: var(--open);
+}
+.lines-removed {
+  color: var(--danger);
+}
+.issue-state-named {
+  text-transform: capitalize;
+}

@@ -1,7 +1,7 @@
 import preview from "../client/preview.js?raw";
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
-import { ChooseMany, ChooseOne, EditForm, FieldEditor } from "../components/Editors";
+import { Act, ChooseMany, ChooseOne, EditForm, FieldEditor } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
 import { LinkedList, People } from "../components/Linked";
 import { Panel } from "../components/Panel";
@@ -9,7 +9,7 @@ import { Pill, Pills } from "../components/Pill";
 import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { Act, LockControl, Reactions, Timeline, Write } from "../components/Timeline";
+import { LockControl, Reactions, Timeline, Write } from "../components/Timeline";
 import { day, words } from "../components/words";
 import { type PullEditing, REVIEW_EVENTS, UPDATE_METHODS } from "../github/pull-request-editing";
 import type { Check, PullRequest } from "../github/pull-requests";

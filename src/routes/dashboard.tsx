@@ -37,8 +37,3 @@ dashboard.post("/organizations", async (c) => {
   const returnTo = form.get("return_to");
   return c.redirect(localPath(typeof returnTo === "string" ? returnTo : undefined), 303);
 });
-
-// Addresses from before the organization filter.
-dashboard.get("/orgs", (c) => c.redirect("/"));
-dashboard.get("/orgs/:org", (c) => c.redirect("/"));
-dashboard.get("/orgs/:org/projects", (c) => c.redirect("/projects"));

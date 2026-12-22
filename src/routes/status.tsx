@@ -78,8 +78,5 @@ status.get("/session", async (c) => {
   return render(c, <FactsPage title="Session and status" groups={groups} viewer={await viewerOf(c)} path="/session" />);
 });
 
-// The status page's old address.
-status.get("/status", (c) => c.redirect("/session"));
-
 // Every shared component, drawn with made-up data.
 status.get("/components", async (c) => render(c, <ComponentsPage viewer={await viewerOf(c)} />));

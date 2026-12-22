@@ -680,7 +680,7 @@ export function fakeGitHub(
 
 export function move(body: unknown, origin = "http://localhost", cookie = "") {
   return app.request(
-    "http://localhost/items/PVTI_1/move",
+    "http://localhost/items/PVTI_1/field",
     {
       method: "POST",
       headers: { Origin: origin, "Content-Type": "application/json", Cookie: cookie },
@@ -699,7 +699,7 @@ export function cookies(response: Response): string {
     .join("; ");
 }
 
-export const goodMove = { projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "a" };
+export const goodMove = { projectId: "PVT_1", fieldId: "PVTSSF_1", kind: "single", value: "a" };
 
 /** Where a response sends the browser next. */
 export function redirect(response: Response): URL {

@@ -337,7 +337,7 @@ export async function items(
   return found;
 }
 
-function day(instant: string | undefined): Value[] {
+function onDay(instant: string | undefined): Value[] {
   return instant ? [{ text: instant.slice(0, 10), start: instant.slice(0, 10) }] : [];
 }
 
@@ -367,11 +367,11 @@ export function valuesOf(item: Item, field: Field): Value[] {
         ? [{ text: `${item.subIssues.completed} / ${item.subIssues.total}`, order: item.subIssues.percentCompleted }]
         : [];
     case "CREATED":
-      return day(item.createdAt);
+      return onDay(item.createdAt);
     case "UPDATED":
-      return day(item.updatedAt);
+      return onDay(item.updatedAt);
     case "CLOSED":
-      return day(item.closedAt);
+      return onDay(item.closedAt);
     default:
       return item.values[field.name] ?? [];
   }

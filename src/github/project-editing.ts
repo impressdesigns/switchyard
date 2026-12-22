@@ -2,6 +2,7 @@
 
 import type { GitHub } from "./app";
 import type { Layout } from "./project-views";
+import { reference } from "./references";
 
 export const FIND_CONTENT = `
   query($owner: String!, $name: String!, $number: Int!) {
@@ -53,30 +54,28 @@ export const DELETE_VIEW = `
   }
 `;
 
-const URL_FORM = /^https:\/\/github\.com\/([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+)\/(?:issues|pull)\/(\d+)\b/;
-const SHORT_FORM = /^(?:([A-Za-z0-9._-]+)\/)?([A-Za-z0-9._-]+)#(\d+)$/;
-
 /**
  * Adds to a project what someone named: an issue or pull request by its
  * address on GitHub, `owner/repo#12` or `repo#12`, and anything else as the
  * title of a new draft.
  */
 export async function addItem(github: GitHub, project: string, org: string, named: string): Promise<void> {
-  const match = URL_FORM.exec(named) ?? SHORT_FORM.exec(named);
-  if (!match) {
+  const at = reference(named);
+  if (!at?.name) {
     await github.graphql(ADD_DRAFT, { project, title: named });
     return;
   }
   const answer = await github.graphql<{ repository?: { issueOrPullRequest?: { id?: string } | null } | null }>(
     FIND_CONTENT,
-    { owner: match[1] ?? org, name: match[2], number: Number(match[3]) },
+    { owner: at.owner ?? org, name: at.name, number: at.number },
   );
   const content = answer.repository?.issueOrPullRequest?.id;
   if (!content) throw new Error(`There is no issue or pull request at ${named}.`);
   await github.graphql(ADD_ITEM, { project, content });
 }
 
-export const ITEM_CHANGES = { archive: ARCHIVE_ITEM, restore: RESTORE_ITEM, remove: REMOVE_ITEM } as const;
+const ITEM_CHANGES = { archive: ARCHIVE_ITEM, restore: RESTORE_ITEM, remove: REMOVE_ITEM } as const;
+export const ITEM_KINDS = ["archive", "restore", "remove"] as const;
 
 /** Archives, restores or removes each of the items. */
 export async function changeItems(

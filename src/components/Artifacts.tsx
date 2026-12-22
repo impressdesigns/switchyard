@@ -1,8 +1,8 @@
 import { ARTIFACT_TYPES } from "../github/issue-links";
 import type { Artifact } from "../github/issues";
+import { Act } from "./Editors";
 import { Panel } from "./Panel";
 import { Pill } from "./Pill";
-import { Act } from "./Timeline";
 import { words } from "./words";
 
 function ArtifactForm({ action, artifact }: { action: string; artifact?: Artifact }) {

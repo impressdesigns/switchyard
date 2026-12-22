@@ -101,7 +101,7 @@ test("moving a card writes the option to GitHub", async () => {
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   const cookie = await signIn();
   sent.length = 0;
-  const response = await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "a" }, "http://localhost", cookie);
+  const response = await move(goodMove, "http://localhost", cookie);
 
   expect(response.status).toBe(200);
   expect(sent).toHaveLength(1);
@@ -119,7 +119,7 @@ test("moving a card to the column with no value clears it", async () => {
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   const cookie = await signIn();
   sent.length = 0;
-  await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "" }, "http://localhost", cookie);
+  await move({ ...goodMove, value: "" }, "http://localhost", cookie);
 
   expect(sent[0]?.query).toContain("clearProjectV2ItemFieldValue");
 });
@@ -215,7 +215,7 @@ test("a board whose columns are iterations moves a card by its iteration", async
   expect(html).toContain('data-iteration="true"');
 
   sent.length = 0;
-  await move({ projectId: "PVT_1", fieldId: "PVTIF_1", optionId: "it4", iteration: true }, "http://localhost", cookie);
+  await move({ ...goodMove, fieldId: "PVTIF_1", value: "it4", iteration: true }, "http://localhost", cookie);
   expect(sent[0]?.variables.value).toEqual({ iterationId: "it4" });
 });
 

@@ -35,13 +35,14 @@ for (const column of document.querySelectorAll(".column")) {
     to.prepend(card);
     card.classList.add("busy");
     tell();
-    const response = await fetch(`/items/${card.dataset.item}/move`, {
+    const response = await fetch(`/items/${card.dataset.item}/field`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         projectId: document.body.dataset.project,
         fieldId: document.body.dataset.field,
-        optionId: column.dataset.option,
+        kind: "single",
+        value: column.dataset.option,
         iteration: document.body.dataset.iteration === "true",
       }),
     }).catch(() => undefined);

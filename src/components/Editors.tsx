@@ -29,6 +29,32 @@ export function EditForm({ action, what, hidden, children }: EditFormProps) {
   );
 }
 
+interface ActProps {
+  /** Where the record's edits post. */
+  action: string;
+  what: string;
+  /** The thing acted on, and anything else the write needs. */
+  values: Record<string, string>;
+  label: string;
+  title?: string;
+  pressed?: boolean;
+}
+
+/** A button that makes one change with no further input. */
+export function Act({ action, what, values, label, title, pressed }: ActProps) {
+  return (
+    <form class="act" method="post" action={action}>
+      <input type="hidden" name="what" value={what} />
+      {Object.entries(values).map(([name, value]) => (
+        <input type="hidden" name={name} value={value} />
+      ))}
+      <button class="button" type="submit" title={title} aria-pressed={pressed}>
+        {label}
+      </button>
+    </form>
+  );
+}
+
 function ChoiceLabel({ choice }: { choice: Choice }) {
   if (choice.avatarUrl) {
     return (

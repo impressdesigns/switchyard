@@ -1,7 +1,8 @@
 /** One issue's page, and every change made from it. */
 
 import { Hono } from "hono";
-import { type AppBindings, type AppContext, github, organization, render, sameOrigin, viewerOf } from "../app";
+import { type AppBindings, type AppContext, github, render, sameOrigin, viewerOf } from "../app";
+import { COMMIT, crossSite, fields, NODE_ID, refused, repositoryOf } from "../forms";
 import type { GitHub } from "../github/app";
 import {
   editing,
@@ -64,9 +65,6 @@ import { track } from "../telemetry";
 
 export const issues = new Hono<AppBindings>();
 
-const REPOSITORY = /^[A-Za-z0-9._-]{1,100}$/;
-const NODE_ID = /^[A-Za-z0-9_=-]{1,200}$/;
-const COMMIT = /^[0-9a-f]{40,64}$/;
 const KINDS = new Set(["single", "multi", "text", "number", "date", "iteration"]);
 
 /** Each tie between this issue and another: the write, and which of the two goes where. */
@@ -114,9 +112,8 @@ const TIES = {
 
 /** The issue an address names, when the address is well formed. */
 export function named(c: AppContext): { org: string; repo: string; number: number } | undefined {
-  const org = organization(c);
-  const repo = c.req.param("repo") ?? "";
-  return org && REPOSITORY.test(repo) ? { org, repo, number: Number(c.req.param("number")) } : undefined;
+  const at = repositoryOf(c);
+  return at && { ...at, number: Number(c.req.param("number")) };
 }
 
 issues.get("/orgs/:org/:repo/issues/:number{[0-9]+}", async (c) => {
@@ -182,16 +179,10 @@ export type Own = (asked: Asked) => Promise<{ anchor: string } | undefined>;
  */
 export async function change(c: AppContext, own?: Own): Promise<Response> {
   const isPullRequest = own !== undefined;
-  if (!sameOrigin(c)) return c.text("Cross-site request refused.", 403);
+  if (!sameOrigin(c)) return crossSite(c);
   const at = named(c);
   if (!at) return c.notFound();
-  const form = await c.req.formData();
-  const id = (name: string) => {
-    const value = form.get(name);
-    return typeof value === "string" && NODE_ID.test(value) ? value : undefined;
-  };
-  const all = (name: string) =>
-    form.getAll(name).filter((each): each is string => typeof each === "string" && NODE_ID.test(each));
+  const { form, text, one, id, ids: all } = await fields(c);
   const ids = all("id");
   let handled: { anchor: string } | undefined;
   // Another page to show afterwards, when the issue has gone from this address.
@@ -199,15 +190,6 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
   const what = form.get("what");
   const target = id("issue");
   const client = github(c);
-  const text = (name: string) => {
-    const value = form.get(name);
-    return typeof value === "string" && value.trim() !== "" ? value : undefined;
-  };
-  /** One of a fixed set of words, such as a reaction or a reason. */
-  const one = (name: string, allowed: string[]) => {
-    const value = form.get(name);
-    return typeof value === "string" && allowed.includes(value) ? value : undefined;
-  };
   const comment = id("id");
   // Where on the page to come back to.
   let anchor = comment && typeof what === "string" && what.startsWith("comment-") ? `#${comment}` : "";
@@ -292,7 +274,7 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
       if (changes.length > 0) await setFields(client, target, changes);
     } else return c.text("The request names nothing to change.", 400);
   } catch (error) {
-    return c.text(`GitHub did not make the change: ${error instanceof Error ? error.message : "unknown error"}`, 502);
+    return refused(c, error);
   }
   track(c, isPullRequest ? "pull request edited" : "issue edited", { what: String(what) });
   return c.redirect(to ?? `${(isPullRequest ? pullPath : issuePath)(at.org, at.repo, at.number)}${anchor}`, 303);

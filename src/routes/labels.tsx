@@ -1,7 +1,8 @@
 /** A repository's labels and its milestones: listing them, and changing them. */
 
 import { Hono } from "hono";
-import { type AppBindings, type AppContext, github, organization, render, sameOrigin, viewerOf } from "../app";
+import { type AppBindings, type AppContext, github, render, sameOrigin, viewerOf } from "../app";
+import { crossSite, fields, refused, repositoryOf } from "../forms";
 import { GitHubError } from "../github/app";
 import {
   canManage,
@@ -19,17 +20,8 @@ import { track } from "../telemetry";
 
 export const labelRoutes = new Hono<AppBindings>();
 
-const REPOSITORY = /^[A-Za-z0-9._-]{1,100}$/;
 const COLOR = /^#?([0-9a-fA-F]{6})$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-// The longest name or description taken from a form.
-const LONGEST = 1000;
-
-function repositoryOf(c: AppContext): { org: string; repo: string } | undefined {
-  const org = organization(c);
-  const repo = c.req.param("repo") ?? "";
-  return org && REPOSITORY.test(repo) ? { org, repo } : undefined;
-}
 
 /** Reads a page's list, or says there is no such repository for this person. */
 async function show<T>(c: AppContext, read: (org: string, repo: string) => Promise<T>) {
@@ -63,18 +55,15 @@ async function change(
   c: AppContext,
   write: (at: { org: string; repo: string }, text: (name: string) => string) => Promise<boolean>,
 ): Promise<Response> {
-  if (!sameOrigin(c)) return c.text("Cross-site request refused.", 403);
+  if (!sameOrigin(c)) return crossSite(c);
   const at = repositoryOf(c);
   if (!at) return c.notFound();
-  const form = await c.req.formData();
-  const text = (name: string) => {
-    const value = form.get(name);
-    return typeof value === "string" ? value.trim().slice(0, LONGEST) : "";
-  };
+  const { text: given } = await fields(c);
+  const text = (name: string) => given(name)?.trim() ?? "";
   try {
     if (!(await write(at, text))) return c.text("The request names nothing to change.", 400);
   } catch (error) {
-    return c.text(`GitHub did not make the change: ${error instanceof Error ? error.message : "unknown error"}`, 502);
+    return refused(c, error);
   }
   track(c, "repository edited", { what: text("what") });
   return c.redirect(c.req.path, 303);

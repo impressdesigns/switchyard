@@ -1,9 +1,9 @@
+import { Act } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
 import { Empty, Panel } from "../components/Panel";
 import { Pill } from "../components/Pill";
 import { Progress } from "../components/Progress";
 import { Row, Rows } from "../components/Rows";
-import { Act } from "../components/Timeline";
 import type { Label, Milestone } from "../github/labels";
 
 interface RepositoryPageProps {

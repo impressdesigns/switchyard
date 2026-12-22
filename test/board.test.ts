@@ -12,7 +12,6 @@ const pem = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der))}\n
 const context = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
 const env = {
   GITHUB_ORG: "example",
-  GITHUB_PROJECT_NUMBER: "1",
   BOARD_FIELD: "Status",
   GITHUB_APP_ID: "1",
   GITHUB_APP_INSTALLATION_ID: "2",
@@ -55,10 +54,16 @@ function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; a
     if (path === "/login/oauth/access_token") {
       return Response.json({ access_token: "user-token", expires_in: 28800, refresh_token: "r", refresh_token_expires_in: 15_000_000 });
     }
+    if (path === "/rate_limit") return Response.json({ resources: { graphql: { limit: 5000, remaining: 4990, reset: 1_800_000_000 } } });
     if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
+    if (body.query.includes("search(")) {
+      const pull = { __typename: "PullRequest", title: "Tidy <things> up", number: 7, url: "https://github.com/example/app/pull/7", updatedAt: "2026-03-04T05:06:07Z", repository: { name: "app" }, author: { login: "octocat" }, isDraft: true };
+      const list = { issueCount: 12, nodes: [pull] };
+      return Response.json({ data: body.variables.personal ? { pulls: list, review: { issueCount: 0, nodes: [] }, assigned: list } : { pulls: list } });
+    }
     if (body.query.includes("projectsV2(first")) {
       return Response.json({
         data: {
@@ -242,14 +247,46 @@ test("where sign-in is set up, a visitor sees only the sign-in page, then lands 
   expect(back.headers.get("Location")).toBe("/");
 });
 
-test("the projects page lists the organization's projects, and the home page opens the default one", async () => {
+test("the projects page lists the organization's projects", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
   const page = await (await app.request("http://localhost/projects", {}, env, context)).text();
   expect(page).toContain('href="/projects/1"');
   expect(page).toContain("What is next");
   expect(page.indexOf("Closed")).toBeLessThan(page.indexOf("Old plan"));
+});
 
-  const home = await app.request("http://localhost/", {}, env, context);
-  expect(home.headers.get("Location")).toBe("/projects/1");
+test("the home page is a dashboard, with a person's own lists only once they are signed in", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+
+  const asApp = await (await app.request("http://localhost/", {}, env, context)).text();
+  expect(asApp).toContain('href="/projects/1"');
+  expect(asApp).not.toContain("Old plan");
+  expect(asApp).toContain("Tidy &lt;things&gt; up");
+  expect(asApp).toContain("See all on GitHub");
+  expect(asApp).not.toContain("Assigned to you");
+
+  const login = await app.request("http://localhost/auth/github/login", {}, withSignIn, context);
+  const state = new URL(login.headers.get("Location")!).searchParams.get("state");
+  const callback = await app.request(`http://localhost/auth/github/callback?code=abc&state=${state}`, { headers: { Cookie: cookies(login) } }, withSignIn, context);
+  const signedIn = { headers: { Cookie: cookies(callback) } };
+
+  const asPerson = await (await app.request("http://localhost/", signedIn, withSignIn, context)).text();
+  expect(asPerson).toContain("Assigned to you");
+  expect(asPerson).toContain("Nobody is waiting on your review.");
+
+  const session = await (await app.request("http://localhost/session", signedIn, withSignIn, context)).text();
+  expect(session).toContain("octocat");
+  expect(session).not.toContain("user-token");
+});
+
+test("the status page shows the build and what is set, never a secret's value", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+  const settings = { ...env, SENTRY_DSN: "https://secret@example.invalid/1", CF_VERSION_METADATA: { id: "version-1", tag: "", timestamp: "2026-01-01T00:00:00Z" } };
+
+  const page = await (await app.request("http://localhost/status", {}, settings, context)).text();
+
+  expect(page).toContain("version-1");
+  expect(page).toContain("4990 of 5000");
+  expect(page).not.toContain("secret@example");
 });

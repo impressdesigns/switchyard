@@ -33,6 +33,8 @@ nav a[aria-current] { color: var(--text); border-bottom-color: #fd8c73; font-wei
 h1 { margin: 0; font-size: 14px; font-weight: 600; }
 h1::before { content: "/"; color: var(--muted); font-weight: normal; margin-right: 20px; }
 .tools { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.quiet { color: var(--muted); }
+.quiet:hover { color: var(--text); }
 .account { display: flex; align-items: center; gap: 8px; color: inherit; }
 .account img { width: 20px; height: 20px; border-radius: 50%; }
 .account button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
@@ -46,14 +48,15 @@ function account(viewer: Viewer) {
   if (!viewer.signInOffered) return "";
   if (!viewer.person) return html`<a class="account" href="/auth/github/login">Sign in with GitHub</a>`;
   return html`<form class="account" method="post" action="/auth/logout">
-    <img src="${viewer.person.avatarUrl}" alt="" />${viewer.person.login}
+    <a class="account" href="/session" title="Your session"><img src="${viewer.person.avatarUrl}" alt="" />${viewer.person.login}</a>
     <button type="submit">Sign out</button>
   </form>`;
 }
 
 export interface Page {
   title: string;
-  section: Section;
+  /** The section of the navigation this page belongs to, if any. */
+  section?: Section;
   viewer: Viewer;
   /** Shown after the navigation, as the name of what is open. */
   heading?: string;
@@ -80,7 +83,7 @@ export function layout(page: Page) {
       <a class="brand" href="/">Switchyard</a>
       <nav>${SECTIONS.map((section) => html`<a href="${section.href}" ${section.name === page.section ? raw('aria-current="page"') : ""}>${section.name}</a>`)}</nav>
       ${page.heading ? html`<h1>${page.heading}</h1>` : ""}
-      <span class="tools">${page.tools ?? ""}${account(page.viewer)}</span>
+      <span class="tools">${page.tools ?? ""}<a class="quiet" href="/status">Status</a>${account(page.viewer)}</span>
     </header>
     ${page.content}
     ${page.script ? html`<script>${raw(page.script)}</script>` : ""}

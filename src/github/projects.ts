@@ -312,26 +312,12 @@ export class Projects {
     private readonly org: string,
   ) {}
 
-  private async graphql<T>(query: string, variables: Record<string, unknown>, partial = false): Promise<T> {
-    const answer = await this.github.json<{ data?: T; errors?: { message: string }[] }>("POST", "/graphql", { query, variables });
-    // A board is still worth showing when GitHub withholds part of it, such
-    // as a field the app may not read: those parts come back empty.
-    if (answer.data && partial && answer.errors?.length) {
-      console.warn("GitHub answered in part:", answer.errors.map((error) => error.message).join("; "));
-      return answer.data;
-    }
-    if (answer.errors?.length || !answer.data) {
-      throw new Error(`GitHub refused the request: ${(answer.errors ?? []).map((error) => error.message).join("; ") || "no data"}`);
-    }
-    return answer.data;
-  }
-
   /** Every project of the organization that the caller may see. */
   async list(): Promise<ProjectSummary[]> {
     const projects: ProjectSummary[] = [];
     let after: string | null = null;
     do {
-      const answer: ProjectsAnswer = await this.graphql<ProjectsAnswer>(PROJECTS, { org: this.org, after }, true);
+      const answer: ProjectsAnswer = await this.github.graphql<ProjectsAnswer>(PROJECTS, { org: this.org, after }, true);
       const found = answer.organization?.projectsV2;
       if (!found) throw new Error(`The organization ${this.org} was not found.`);
       for (const node of found.nodes) {
@@ -349,7 +335,7 @@ export class Projects {
     let after: string | null = null;
     let project: NonNullable<NonNullable<BoardAnswer["organization"]>["projectV2"]>;
     do {
-      const answer: BoardAnswer = await this.graphql<BoardAnswer>(BOARD, { ...variables, after }, true);
+      const answer: BoardAnswer = await this.github.graphql<BoardAnswer>(BOARD, { ...variables, after }, true);
       const found = answer.organization?.projectV2;
       if (!found) return undefined;
       project = found;
@@ -375,7 +361,7 @@ export class Projects {
   /** Moves a card to another column. An empty option clears the value. */
   async setOption(projectId: string, itemId: string, fieldId: string, optionId: string): Promise<void> {
     const ids = { project: projectId, item: itemId, field: fieldId };
-    if (optionId === "") await this.graphql(CLEAR_OPTION, ids);
-    else await this.graphql(SET_OPTION, { ...ids, option: optionId });
+    if (optionId === "") await this.github.graphql(CLEAR_OPTION, ids);
+    else await this.github.graphql(SET_OPTION, { ...ids, option: optionId });
   }
 }

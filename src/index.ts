@@ -6,7 +6,10 @@ import { authorizeUrl, exchangeCode, type OAuthClient } from "./github/oauth";
 import { Projects } from "./github/projects";
 import { clearSession, oauthClient, readSession, type Session, takeState, writeSession, writeState } from "./session";
 import { track, viewer } from "./telemetry";
+import { rateLimit, work } from "./github/work";
 import { boardPage } from "./views/board";
+import { dashboardPage } from "./views/dashboard";
+import { factsPage } from "./views/status";
 import type { Viewer } from "./views/layout";
 import { loginPage } from "./views/login";
 import { projectsPage } from "./views/projects";
@@ -45,24 +48,8 @@ app.use(async (c, next) => {
 
 const REQUIRED = ["GITHUB_ORG", "GITHUB_APP_ID", "GITHUB_APP_INSTALLATION_ID", "GITHUB_APP_PRIVATE_KEY"] as const;
 
-/**
- * The organization's projects, read and written as the signed-in person, so
- * GitHub decides what they may see and records what they change under their
- * name. Without sign-in, everything is done as the app.
- */
 function projects(c: AppContext): Projects {
-  const env = c.env;
-  const missing = REQUIRED.filter((name) => !env[name]);
-  if (missing.length > 0) throw new Error(`Not configured: ${missing.join(", ")} must be set.`);
-  const session = c.get("session");
-  const github = session
-    ? GitHub.asUser(session.accessToken)
-    : GitHub.asInstallation({
-        appId: env.GITHUB_APP_ID,
-        installationId: env.GITHUB_APP_INSTALLATION_ID,
-        privateKey: env.GITHUB_APP_PRIVATE_KEY,
-      });
-  return new Projects(github, env.GITHUB_ORG);
+  return new Projects(github(c), c.env.GITHUB_ORG);
 }
 
 function who(c: AppContext): Viewer {
@@ -74,8 +61,103 @@ function sameOrigin(c: AppContext): boolean {
   return c.req.header("Origin") === new URL(c.req.url).origin;
 }
 
-// The home page is the default project's board, where one is named.
-app.get("/", (c) => c.redirect(/^\d+$/.test(c.env.GITHUB_PROJECT_NUMBER) ? `/projects/${c.env.GITHUB_PROJECT_NUMBER}` : "/projects"));
+/** The client that reads and writes as the signed-in person, or as the app without sign-in. */
+function github(c: AppContext): GitHub {
+  const env = c.env;
+  const missing = REQUIRED.filter((name) => !env[name]);
+  if (missing.length > 0) throw new Error(`Not configured: ${missing.join(", ")} must be set.`);
+  const session = c.get("session");
+  return session
+    ? GitHub.asUser(session.accessToken)
+    : GitHub.asInstallation({ appId: env.GITHUB_APP_ID, installationId: env.GITHUB_APP_INSTALLATION_ID, privateKey: env.GITHUB_APP_PRIVATE_KEY });
+}
+
+app.get("/", async (c) => {
+  const client = github(c);
+  const [list, lists] = await Promise.all([new Projects(client, c.env.GITHUB_ORG).list(), work(client, c.env.GITHUB_ORG, Boolean(c.get("session")))]);
+  track(c, "dashboard viewed", { projects: list.length, pull_requests: lists.pullRequests.total });
+  return c.html(dashboardPage(c.env.GITHUB_ORG, list, lists, who(c)));
+});
+
+function instant(milliseconds: number | undefined): string | undefined {
+  return milliseconds === undefined ? undefined : new Date(milliseconds).toISOString();
+}
+
+// Build and service facts, shown as read. Nothing here is a secret: a
+// setting that holds one is shown only as set or not set.
+app.get("/status", async (c) => {
+  const version = c.env.CF_VERSION_METADATA;
+  const limit = await rateLimit(github(c)).catch(() => undefined);
+  const set = (value: string | undefined) => (value ? "set" : "not set");
+  return c.html(
+    factsPage(
+      "Status",
+      [
+        { title: "Build", facts: [["Version", version?.id], ["Tag", version?.tag], ["Deployed", version?.timestamp]] },
+        {
+          title: "Settings",
+          facts: [
+            ["Organization", c.env.GITHUB_ORG],
+            ["Board field", c.env.BOARD_FIELD],
+            ["GitHub sign-in", c.get("client") ? "on" : "off"],
+            ["Sentry", set(c.env.SENTRY_DSN)],
+            ["Sentry environment", c.env.SENTRY_ENVIRONMENT],
+            ["PostHog", set(c.env.POSTHOG_PROJECT_TOKEN)],
+          ],
+        },
+        {
+          title: "GitHub",
+          facts: [
+            ["Reached", limit ? "yes" : "no"],
+            ["Requests as", c.get("session") ? "the signed-in person" : "the app"],
+            ["GraphQL points left this hour", limit && `${limit.remaining} of ${limit.limit}`],
+            ["Allowance resets", instant(limit?.resetsAt)],
+          ],
+        },
+      ],
+      who(c),
+    ),
+  );
+});
+
+// The viewer's own session and the request it came in on, and nobody else's.
+app.get("/session", (c) => {
+  const session = c.get("session");
+  const cf = c.req.raw.cf as IncomingRequestCfProperties | undefined;
+  return c.html(
+    factsPage(
+      "Session",
+      [
+        {
+          title: "Session",
+          facts: [
+            ["GitHub login", session?.login],
+            ["Access token renews", instant(session?.accessExpiresAt)],
+            ["Sign-in lasts until", instant(session?.refreshExpiresAt)],
+          ],
+        },
+        {
+          title: "Request",
+          facts: [
+            ["Ray", c.req.header("cf-ray")],
+            ["Data center", cf?.colo],
+            ["Country", cf?.country],
+            ["City", cf?.city],
+            ["Region", cf?.region],
+            ["Time zone", cf?.timezone],
+            ["Network number", cf?.asn],
+            ["Network", cf?.asOrganization],
+            ["HTTP protocol", cf?.httpProtocol],
+            ["TLS version", cf?.tlsVersion],
+            ["TLS cipher", cf?.tlsCipher],
+            ["Round trip, ms", cf?.clientTcpRtt],
+          ],
+        },
+      ],
+      who(c),
+    ),
+  );
+});
 
 app.get("/projects", async (c) => {
   const list = await projects(c).list();

@@ -1,0 +1,60 @@
+.prose {
+  padding: var(--gap);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.prose-empty {
+  color: var(--muted);
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+.prose a {
+  color: var(--accent);
+}
+.prose img,
+.prose video {
+  max-width: 100%;
+  height: auto;
+}
+.prose pre {
+  overflow-x: auto;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: var(--radius-small);
+}
+.prose code {
+  font-size: 12px;
+}
+.prose blockquote {
+  margin: 0 0 16px;
+  padding: 0 1em;
+  color: var(--muted);
+  border-left: 3px solid var(--line);
+}
+.prose table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+}
+.prose h1,
+.prose h2 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.prose ul.contains-task-list {
+  list-style: none;
+  padding-left: 1em;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}

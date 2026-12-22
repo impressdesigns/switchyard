@@ -14,7 +14,7 @@ export const issue = {
     title: "Ship <the> thing",
     number: 5,
     url: "https://github.com/example/app/issues/5",
-    repository: { name: "app" },
+    repository: { name: "app", owner: { login: "example" } },
     assignees: { nodes: [] },
     labels: { nodes: [] },
   },
@@ -81,10 +81,98 @@ export function fakeGitHub(
         ],
       });
     }
+    if (path.endsWith("/artifacts")) {
+      return Response.json([
+        { number: 1, type: "plan", name: "Rollout plan", body: "1. Ship <it>" },
+        { number: 2, type: "embedded_html", name: "Mockup", body: "<script>alert(1)</script><p>Hi</p>" },
+      ]);
+    }
     if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
+    if (body.query.includes("issue(number")) {
+      if (body.variables.number !== 5) {
+        return Response.json({
+          data: null,
+          errors: [{ message: "Could not resolve to an Issue with the number of 6." }],
+        });
+      }
+      const other = (number: number, title: string) => ({
+        number,
+        title,
+        url: `https://github.com/example/app/issues/${number}`,
+        state: "OPEN",
+        repository: { name: "app", owner: { login: "example" } },
+      });
+      return Response.json({
+        data: {
+          repository: {
+            issue: {
+              ...issue.content,
+              id: "I_5",
+              state: "CLOSED",
+              stateReason: "NOT_PLANNED",
+              createdAt: "2026-01-02T03:04:05Z",
+              updatedAt: "2026-01-03T03:04:05Z",
+              bodyHTML: "<p>The <strong>body</strong> as GitHub rendered it</p>",
+              locked: false,
+              isPinned: false,
+              viewerSubscription: "SUBSCRIBED",
+              author: { login: "octocat", avatarUrl: "https://avatars.example/octocat" },
+              status: { name: "In review" },
+              issueType: { name: "Epic", color: "BLUE" },
+              assignees: { nodes: [{ login: "hubot", avatarUrl: "https://avatars.example/hubot" }] },
+              labels: { nodes: [{ name: "bug", color: "d73a4a" }] },
+              milestone: { title: "Launch" },
+              issueFieldValues: { nodes: [{ name: "High", color: "RED", field: { name: "Priority" } }] },
+              projectItems: {
+                nodes: [
+                  {
+                    project: { title: "Roadmap", number: 1, owner: { login: "example" } },
+                    fieldValues: { nodes: [{ name: "Done", color: "GREEN", field: { name: "Status" } }] },
+                  },
+                ],
+              },
+              parent: other(2, "The bigger thing"),
+              subIssues: { nodes: [other(8, "A smaller thing")] },
+              subIssuesSummary: { total: 1, completed: 0, percentCompleted: 0 },
+              blockedBy: { nodes: [other(3, "Blocker")] },
+              blocking: { nodes: [] },
+              relatesTo: { nodes: [] },
+              closedByPullRequestsReferences: {
+                nodes: [{ ...other(9, "Do it"), state: undefined, pullRequestState: "OPEN", isDraft: true }],
+              },
+              linkedBranches: { nodes: [{ ref: { name: "fix/thing" } }] },
+              participants: { nodes: [{ login: "octocat", avatarUrl: "https://avatars.example/octocat" }] },
+              reactionGroups: [{ content: "ROCKET", reactors: { totalCount: 2 } }],
+              comments: {
+                totalCount: 2,
+                nodes: [
+                  {
+                    id: "IC_1",
+                    url: "https://github.com/example/app/issues/5#issuecomment-1",
+                    createdAt: "2026-01-02T04:00:00Z",
+                    bodyHTML: "<p>First thoughts</p>",
+                    isMinimized: false,
+                    author: { login: "hubot", avatarUrl: "https://avatars.example/hubot" },
+                  },
+                  {
+                    id: "IC_2",
+                    url: "https://github.com/example/app/issues/5#issuecomment-2",
+                    createdAt: "2026-01-02T05:00:00Z",
+                    bodyHTML: "<p>Buy things</p>",
+                    isMinimized: true,
+                    minimizedReason: "SPAM",
+                    author: null,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      });
+    }
     if (body.query.includes("search(")) {
       const pull = {
         __typename: "PullRequest",

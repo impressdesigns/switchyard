@@ -6,6 +6,11 @@
 
 import type { GitHub } from "./app";
 
+/** Where an issue's page is on this site. */
+export function issuePath(owner: string, repository: string, number: number): string {
+  return `/orgs/${owner}/${repository}/issues/${number}`;
+}
+
 export interface Person {
   login: string;
   avatarUrl: string;
@@ -35,6 +40,8 @@ export interface Card {
   title: string;
   number?: number;
   url?: string;
+  /** The page for it on this site, when there is one. */
+  path?: string;
   repository?: string;
   state?: string;
   stateReason?: string;
@@ -80,18 +87,8 @@ export interface Board {
   columns: Column[];
 }
 
-const SHARED = `
-  title number url createdAt updatedAt closedAt
-  repository { name }
-  assignees(first: 5) { nodes { login avatarUrl } }
-  labels(first: 10) { nodes { name color } }
-  milestone { title }
-`;
-
-const ISSUE = `
-  ${SHARED}
-  state stateReason
-  issueType { name color }
+/** The values of an organization's issue fields on an issue. */
+export const ISSUE_FIELD_VALUES = `
   issueFieldValues(first: 20) {
     nodes {
       ... on IssueFieldSingleSelectValue { name color field { ... on IssueFieldCommon { name } } }
@@ -101,6 +98,34 @@ const ISSUE = `
       ... on IssueFieldDateValue { date: value field { ... on IssueFieldCommon { name } } }
     }
   }
+`;
+
+/** The values of a project's own fields on one of its items. */
+export const PROJECT_FIELD_VALUES = `
+  fieldValues(first: 20) {
+    nodes {
+      ... on ProjectV2ItemFieldSingleSelectValue { name color field { ... on ProjectV2FieldCommon { name } } }
+      ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { name } } }
+      ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { name } } }
+      ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { name } } }
+      ... on ProjectV2ItemFieldIterationValue { title field { ... on ProjectV2FieldCommon { name } } }
+    }
+  }
+`;
+
+const SHARED = `
+  title number url createdAt updatedAt closedAt
+  repository { name owner { login } }
+  assignees(first: 5) { nodes { login avatarUrl } }
+  labels(first: 10) { nodes { name color } }
+  milestone { title }
+`;
+
+const ISSUE = `
+  ${SHARED}
+  state stateReason
+  issueType { name color }
+  ${ISSUE_FIELD_VALUES}
   parent { number title url state repository { name } }
   subIssuesSummary { total completed percentCompleted }
   closedByPullRequestsReferences(first: 5) { nodes { number title url state isDraft repository { name } } }
@@ -131,15 +156,7 @@ const BOARD = `
             fieldValueByName(name: $field) {
               ... on ProjectV2ItemFieldSingleSelectValue { optionId }
             }
-            fieldValues(first: 20) {
-              nodes {
-                ... on ProjectV2ItemFieldSingleSelectValue { name color field { ... on ProjectV2FieldCommon { name } } }
-                ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { name } } }
-                ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { name } } }
-                ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { name } } }
-                ... on ProjectV2ItemFieldIterationValue { title field { ... on ProjectV2FieldCommon { name } } }
-              }
-            }
+            ${PROJECT_FIELD_VALUES}
             content {
               ... on Issue { ${ISSUE} }
               ... on PullRequest { ${PULL_REQUEST} }
@@ -193,7 +210,7 @@ const CLEAR_OPTION = `
 `;
 
 /** One value of an issue field or a project field, in whichever shape its type has. */
-interface ValueNode {
+export interface ValueNode {
   field?: { name?: string } | null;
   name?: string;
   color?: string;
@@ -231,7 +248,7 @@ interface ItemNode {
     createdAt?: string;
     updatedAt?: string;
     closedAt?: string | null;
-    repository?: { name: string };
+    repository?: { name: string; owner?: { login: string } };
     assignees?: { nodes: Person[] };
     labels?: { nodes: { name: string; color: string }[] };
     milestone?: { title: string } | null;
@@ -260,7 +277,7 @@ interface BoardAnswer {
 }
 
 // Fields a card already shows in a place of its own.
-const SHOWN_ELSEWHERE = new Set([
+export const SHOWN_ELSEWHERE = new Set([
   "Title",
   "Assignees",
   "Labels",
@@ -272,7 +289,7 @@ const SHOWN_ELSEWHERE = new Set([
   "Sub-issues progress",
 ]);
 
-function toPills(nodes: (ValueNode | null)[] | undefined, skip: Set<string>): Pill[] {
+export function toPills(nodes: (ValueNode | null)[] | undefined, skip: Set<string>): Pill[] {
   const pills: Pill[] = [];
   for (const node of nodes ?? []) {
     const field = node?.field?.name;
@@ -311,6 +328,10 @@ function toCard(item: ItemNode, boardField: string): Card {
     title: content.title ?? "(hidden)",
     number: content.number,
     url: content.url,
+    path:
+      item.type === "ISSUE" && content.repository?.owner && content.number !== undefined
+        ? issuePath(content.repository.owner.login, content.repository.name, content.number)
+        : undefined,
     repository: content.repository?.name,
     state: content.state ?? content.pullRequestState,
     createdAt: content.createdAt,

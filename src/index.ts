@@ -5,6 +5,7 @@ import { GitHubError } from "./github/app";
 import { session } from "./middleware/session";
 import { auth } from "./routes/auth";
 import { dashboard } from "./routes/dashboard";
+import { issues } from "./routes/issues";
 import { projects } from "./routes/projects";
 import { status } from "./routes/status";
 
@@ -16,6 +17,7 @@ app.use(session);
 app.route("/", auth);
 app.route("/", dashboard);
 app.route("/", projects);
+app.route("/", issues);
 app.route("/", status);
 
 app.onError((error, c) => {

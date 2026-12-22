@@ -47,8 +47,8 @@ export function BoardCard({ card, column, columnField }: BoardCardProps) {
         {card.repository ? <span data-f="Repository">{card.repository} </span> : null}
         {card.number === undefined ? (card.repository ? null : "Draft") : `#${card.number}`}
       </div>
-      {card.url ? (
-        <a class="card-title" href={card.url}>
+      {(card.path ?? card.url) ? (
+        <a class="card-title" href={card.path ?? card.url}>
           {card.title}
         </a>
       ) : (

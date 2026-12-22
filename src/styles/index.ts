@@ -11,8 +11,11 @@ import layout from "../components/Layout.css?inline";
 import panel from "../components/Panel.css?inline";
 import pill from "../components/Pill.css?inline";
 import progress from "../components/Progress.css?inline";
+import prose from "../components/Prose.css?inline";
 import rows from "../components/Rows.css?inline";
+import side from "../components/Side.css?inline";
 import state from "../components/State.css?inline";
+import issue from "../pages/Issue.css?inline";
 import signIn from "../pages/SignIn.css?inline";
 import base from "./base.css?inline";
 import tokens from "./tokens.css?inline";
@@ -30,5 +33,8 @@ export const stylesheet = [
   progress,
   controls,
   board,
+  side,
+  prose,
+  issue,
   signIn,
 ].join("\n");

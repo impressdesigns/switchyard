@@ -21,7 +21,7 @@ column and the project's field changes on GitHub.
    start it:
 
    ```sh
-   export GITHUB_ORG=your-org GITHUB_PROJECT_NUMBER=1
+   export GITHUB_ORG=your-org
    export GITHUB_APP_ID=123456 GITHUB_APP_INSTALLATION_ID=12345678
    npm install
    npm run dev
@@ -35,7 +35,6 @@ of the build, so set them there:
 | Variable | Value |
 | --- | --- |
 | `GITHUB_ORG` | The organization that owns the project. |
-| `GITHUB_PROJECT_NUMBER` | Optional. The number of the project the home page opens, from its URL. Without it, the home page lists the organization's projects. |
 | `GITHUB_APP_ID` | The app's ID. |
 | `GITHUB_APP_INSTALLATION_ID` | The ID of the app's installation on the organization. |
 | `GITHUB_APP_CLIENT_ID` | Optional. The app's client ID, for GitHub sign-in. |

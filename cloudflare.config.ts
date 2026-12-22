@@ -18,7 +18,6 @@ export default defineConfig({
     env: {
       // The organization and the number of the project board to show.
       GITHUB_ORG: bindings.text(process.env.GITHUB_ORG ?? ""),
-      GITHUB_PROJECT_NUMBER: bindings.text(process.env.GITHUB_PROJECT_NUMBER ?? ""),
       // The GitHub App that reads and writes the project. Neither id is a secret.
       GITHUB_APP_ID: bindings.text(process.env.GITHUB_APP_ID ?? ""),
       GITHUB_APP_INSTALLATION_ID: bindings.text(process.env.GITHUB_APP_INSTALLATION_ID ?? ""),

@@ -124,4 +124,21 @@ export class GitHub {
   async json<T>(method: string, path: string, body?: unknown): Promise<T> {
     return (await this.request(method, path, body)).json() as Promise<T>;
   }
+
+  /**
+   * Runs a GraphQL query. With `partial`, an answer GitHub gave only in part
+   * is still used: what it withheld, such as a field the caller may not read,
+   * comes back empty.
+   */
+  async graphql<T>(query: string, variables: Record<string, unknown>, partial = false): Promise<T> {
+    const answer = await this.json<{ data?: T; errors?: { message: string }[] }>("POST", "/graphql", { query, variables });
+    if (answer.data && partial && answer.errors?.length) {
+      console.warn("GitHub answered in part:", answer.errors.map((error) => error.message).join("; "));
+      return answer.data;
+    }
+    if (answer.errors?.length || !answer.data) {
+      throw new Error(`GitHub refused the request: ${(answer.errors ?? []).map((error) => error.message).join("; ") || "no data"}`);
+    }
+    return answer.data;
+  }
 }

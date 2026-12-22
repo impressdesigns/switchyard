@@ -19,66 +19,86 @@ const env = {
   GITHUB_APP_PRIVATE_KEY: pem,
 };
 
-const text = (value: string) => ({ raw: value, html: value });
-const status = {
-  id: 7,
-  name: "Status",
-  data_type: "single_select",
-  options: [
-    { id: "a", name: text("Todo"), color: "GREEN" },
-    { id: "b", name: text("Done"), color: "PURPLE" },
-  ],
+const issue = {
+  id: "PVTI_1",
+  type: "ISSUE",
+  isArchived: false,
+  fieldValueByName: { optionId: "b" },
+  content: { title: "Ship <the> thing", number: 5, url: "https://github.com/example/app/issues/5", repository: { name: "app" }, assignees: { nodes: [] }, labels: { nodes: [] } },
 };
-const items = [
-  {
-    id: 100,
-    content_type: "Issue",
-    content: { title: "Ship <the> thing", number: 5, html_url: "https://github.com/example/app/issues/5", repository_url: "https://api.github.com/repos/example/app" },
-    fields: [{ id: 7, name: "Status", data_type: "single_select", value: { id: "b", name: text("Done") } }],
-  },
-  { id: 101, content_type: "DraftIssue", content: { title: "An idea" }, fields: [] },
-];
+const draft = { id: "PVTI_2", type: "DRAFT_ISSUE", isArchived: false, fieldValueByName: null, content: { title: "An idea" } };
+const archived = { ...issue, id: "PVTI_3", isArchived: true, content: { ...issue.content, title: "Old news" } };
 
-function fakeGitHub(calls: Request[]) {
-  return async (input: RequestInfo | URL, init?: RequestInit) => {
-    const request = new Request(input, init);
-    calls.push(request);
-    const path = new URL(request.url).pathname;
-    if (path.endsWith("/access_tokens")) return Response.json({ token: "t", expires_at: new Date(Date.now() + 3_600_000).toISOString() });
-    if (path.endsWith("/fields")) return Response.json([status]);
-    if (path.endsWith("/items")) return Response.json(items);
-    return Response.json({});
+function page(nodes: unknown[], next: string | null) {
+  return {
+    data: {
+      organization: {
+        projectV2: {
+          id: "PVT_1",
+          title: "Roadmap",
+          field: { id: "PVTSSF_1", name: "Status", options: [{ id: "a", name: "Todo", color: "GREEN" }, { id: "b", name: "Done", color: "PURPLE" }] },
+          items: { pageInfo: { hasNextPage: next !== null, endCursor: next }, nodes },
+        },
+      },
+    },
   };
 }
 
-test("the board shows each card under its column", async () => {
-  globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const page = await (await app.request("/", {}, env, context)).text();
+/** Stands in for GitHub, and records each GraphQL request it is sent. */
+function fakeGitHub(sent: { query: string; variables: Record<string, unknown> }[]) {
+  return async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init);
+    if (new URL(request.url).pathname.endsWith("/access_tokens")) {
+      return Response.json({ token: "t", expires_at: new Date(Date.now() + 3_600_000).toISOString() });
+    }
+    const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
+    sent.push(body);
+    if (body.query.includes("mutation")) return Response.json({ data: {} });
+    return Response.json(body.variables.after ? page([draft, archived], null) : page([issue], "cursor-1"));
+  };
+}
 
-  expect(page.indexOf("Done")).toBeLessThan(page.indexOf("Ship &lt;the&gt; thing"));
-  expect(page).toContain("No Status");
-  expect(page).toContain("An idea");
+test("the board shows each card under its column, across pages", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+  const html = await (await app.request("/", {}, env, context)).text();
+
+  expect(html).toContain("<title>Roadmap</title>");
+  expect(html.indexOf("Done")).toBeLessThan(html.indexOf("Ship &lt;the&gt; thing"));
+  expect(html).toContain("No Status");
+  expect(html).toContain("An idea");
+  expect(html).not.toContain("Old news");
 });
 
-test("moving a card writes the option to GitHub", async () => {
-  const calls: Request[] = [];
-  globalThis.fetch = fakeGitHub(calls) as typeof fetch;
-  const response = await app.request(
-    "http://localhost/items/100/move",
-    { method: "POST", headers: { Origin: "http://localhost", "Content-Type": "application/json" }, body: JSON.stringify({ fieldId: 7, optionId: "a" }) },
+function move(body: unknown, origin = "http://localhost") {
+  return app.request(
+    "http://localhost/items/PVTI_1/move",
+    { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) },
     env,
     context,
   );
+}
+
+test("moving a card writes the option to GitHub", async () => {
+  const sent: { query: string; variables: Record<string, unknown> }[] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const response = await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "a" });
 
   expect(response.status).toBe(200);
-  const write = calls.find((call) => call.method === "PATCH")!;
-  expect(new URL(write.url).pathname).toBe("/orgs/example/projectsV2/1/items/100");
-  expect(await write.json()).toEqual({ fields: [{ id: 7, value: "a" }] });
+  expect(sent).toHaveLength(1);
+  expect(sent[0]!.query).toContain("updateProjectV2ItemFieldValue");
+  expect(sent[0]!.variables).toEqual({ project: "PVT_1", item: "PVTI_1", field: "PVTSSF_1", option: "a" });
+});
+
+test("moving a card to the column with no value clears it", async () => {
+  const sent: { query: string; variables: Record<string, unknown> }[] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "" });
+
+  expect(sent[0]!.query).toContain("clearProjectV2ItemFieldValue");
 });
 
 test("a move from another site is refused", async () => {
-  const response = await app.request("http://localhost/items/100/move", { method: "POST", headers: { Origin: "https://elsewhere.example" } }, env);
-  expect(response.status).toBe(403);
+  expect((await move({}, "https://elsewhere.example")).status).toBe(403);
 });
 
 test("a private key in the format GitHub downloads signs a token", async () => {

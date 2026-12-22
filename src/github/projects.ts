@@ -1,51 +1,13 @@
-/** Reading and writing an organization's project board through the REST API. */
+/**
+ * Reading and writing an organization's project board. This goes through
+ * GraphQL: the REST items endpoint lists nothing to an app installation for
+ * a project whose items GraphQL returns in full.
+ */
 
-import * as Sentry from "@sentry/cloudflare";
 import type { GitHub } from "./app";
 
-interface Text {
-  raw: string;
-  html: string;
-}
-
-export interface FieldOption {
-  id: string;
-  name: Text;
-  color: string;
-}
-
-export interface ProjectField {
-  id: number;
-  name: string;
-  data_type: string;
-  options?: FieldOption[];
-}
-
-interface ItemField {
-  id: number;
-  name: string;
-  data_type: string;
-  value: unknown;
-}
-
-interface ProjectItem {
-  id: number;
-  content_type: string;
-  content?: {
-    title?: string;
-    number?: number;
-    html_url?: string;
-    state?: string;
-    draft?: boolean;
-    repository_url?: string;
-    assignees?: { login: string; avatar_url: string }[];
-    labels?: { name: string; color: string }[];
-  };
-  fields?: ItemField[];
-}
-
 export interface Card {
-  itemId: number;
+  itemId: string;
   kind: string;
   title: string;
   number?: number;
@@ -65,23 +27,103 @@ export interface Column {
 }
 
 export interface Board {
-  field: { id: number; name: string };
+  projectId: string;
+  title: string;
+  field: { id: string; name: string };
   columns: Column[];
 }
 
-function toCard(item: ProjectItem): Card {
+const CONTENT = `
+  title number url state
+  repository { name }
+  assignees(first: 5) { nodes { login avatarUrl } }
+  labels(first: 10) { nodes { name color } }
+`;
+
+const BOARD = `
+  query($org: String!, $number: Int!, $field: String!, $after: String) {
+    organization(login: $org) {
+      projectV2(number: $number) {
+        id
+        title
+        field(name: $field) {
+          ... on ProjectV2SingleSelectField { id name options { id name color } }
+        }
+        items(first: 100, after: $after) {
+          pageInfo { hasNextPage endCursor }
+          nodes {
+            id
+            type
+            isArchived
+            fieldValueByName(name: $field) {
+              ... on ProjectV2ItemFieldSingleSelectValue { optionId }
+            }
+            content {
+              ... on Issue { ${CONTENT} }
+              ... on PullRequest { ${CONTENT} }
+              ... on DraftIssue { title }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+const SET_OPTION = `
+  mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+    updateProjectV2ItemFieldValue(
+      input: { projectId: $project, itemId: $item, fieldId: $field, value: { singleSelectOptionId: $option } }
+    ) { clientMutationId }
+  }
+`;
+
+const CLEAR_OPTION = `
+  mutation($project: ID!, $item: ID!, $field: ID!) {
+    clearProjectV2ItemFieldValue(input: { projectId: $project, itemId: $item, fieldId: $field }) { clientMutationId }
+  }
+`;
+
+interface ItemNode {
+  id: string;
+  type: string;
+  isArchived: boolean;
+  fieldValueByName: { optionId?: string } | null;
+  content: {
+    title?: string;
+    number?: number;
+    url?: string;
+    state?: string;
+    repository?: { name: string };
+    assignees?: { nodes: { login: string; avatarUrl: string }[] };
+    labels?: { nodes: { name: string; color: string }[] };
+  } | null;
+}
+
+interface BoardAnswer {
+  organization: {
+    projectV2: {
+      id: string;
+      title: string;
+      field: { id?: string; name?: string; options?: { id: string; name: string; color: string }[] } | null;
+      items: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ItemNode[] };
+    } | null;
+  } | null;
+}
+
+function toCard(item: ItemNode): Card {
   const content = item.content ?? {};
-  const title = item.fields?.find((field) => field.data_type === "title")?.value;
   return {
     itemId: item.id,
-    kind: item.content_type,
-    title: content.title ?? (typeof title === "string" ? title : "(untitled)"),
+    kind: item.type,
+    // GitHub hides the content of an item the app may not read.
+    title: content.title ?? "(hidden)",
     number: content.number,
-    url: content.html_url,
-    repository: content.repository_url?.split("/").slice(-1)[0],
+    url: content.url,
+    repository: content.repository?.name,
     state: content.state,
-    assignees: (content.assignees ?? []).map((user) => ({ login: user.login, avatarUrl: user.avatar_url })),
-    labels: (content.labels ?? []).map((label) => ({ name: label.name, color: label.color })),
+    assignees: content.assignees?.nodes ?? [],
+    labels: content.labels?.nodes ?? [],
   };
 }
 
@@ -92,82 +134,48 @@ export class Projects {
     private readonly projectNumber: string,
   ) {}
 
-  private get base(): string {
-    return `/orgs/${encodeURIComponent(this.org)}/projectsV2/${encodeURIComponent(this.projectNumber)}`;
-  }
-
-  fields(): Promise<ProjectField[]> {
-    return this.github.list<ProjectField>(`${this.base}/fields?per_page=100`);
+  private async graphql<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+    const answer = await this.github.json<{ data?: T; errors?: { message: string }[] }>("POST", "/graphql", { query, variables });
+    if (answer.errors?.length || !answer.data) {
+      throw new Error(`GitHub refused the request: ${(answer.errors ?? []).map((error) => error.message).join("; ") || "no data"}`);
+    }
+    return answer.data;
   }
 
   /** The board, with one column per option of the named single select field. */
   async board(fieldName: string): Promise<Board> {
-    const field = (await this.fields()).find(
-      (candidate) => candidate.name === fieldName && candidate.data_type === "single_select",
-    );
-    if (!field) throw new Error(`The project has no single select field named "${fieldName}".`);
+    const variables = { org: this.org, number: Number(this.projectNumber), field: fieldName };
+    const items: ItemNode[] = [];
+    let after: string | null = null;
+    let project: NonNullable<NonNullable<BoardAnswer["organization"]>["projectV2"]>;
+    do {
+      const answer: BoardAnswer = await this.graphql<BoardAnswer>(BOARD, { ...variables, after });
+      const found = answer.organization?.projectV2;
+      if (!found) throw new Error(`Project ${this.projectNumber} was not found in ${this.org}.`);
+      project = found;
+      items.push(...project.items.nodes);
+      after = project.items.pageInfo.hasNextPage ? project.items.pageInfo.endCursor : null;
+    } while (after);
 
-    const items = await this.github.list<ProjectItem>(`${this.base}/items?per_page=100&fields=${field.id}`);
-
-    if (items.length === 0) await this.reportEmptyBoard(field.id);
+    const field = project.field;
+    if (!field?.id || !field.options) throw new Error(`The project has no single select field named "${fieldName}".`);
 
     const columns: Column[] = [
-      { optionId: "", name: `No ${field.name}`, color: "GRAY", cards: [] },
-      ...(field.options ?? []).map((option) => ({
-        optionId: option.id,
-        name: option.name.raw,
-        color: option.color,
-        cards: [] as Card[],
-      })),
+      { optionId: "", name: `No ${fieldName}`, color: "GRAY", cards: [] },
+      ...field.options.map((option) => ({ optionId: option.id, name: option.name, color: option.color, cards: [] as Card[] })),
     ];
     const byOption = new Map(columns.map((column) => [column.optionId, column]));
     for (const item of items) {
-      const value = item.fields?.find((candidate) => candidate.id === field.id)?.value as { id?: string } | null;
-      (byOption.get(value?.id ?? "") ?? columns[0]!).cards.push(toCard(item));
+      if (item.isArchived) continue;
+      (byOption.get(item.fieldValueByName?.optionId ?? "") ?? columns[0]!).cards.push(toCard(item));
     }
-    return { field: { id: field.id, name: field.name }, columns };
-  }
-
-  /**
-   * Temporary: a project with no items at all is unusual, so record how GitHub
-   * answers a few variations of the request. Counts only, never content.
-   */
-  private async reportEmptyBoard(fieldId: number): Promise<void> {
-    const count = async (path: string): Promise<string> => {
-      try {
-        const body: unknown = await (await this.github.request("GET", path)).json();
-        return Array.isArray(body) ? String(body.length) : `not a list: ${Object.keys(body as object).join(",")}`;
-      } catch (error) {
-        return error instanceof Error ? error.message : "failed";
-      }
-    };
-    const graphql = async (): Promise<string> => {
-      try {
-        const query = `query($org: String!, $number: Int!) { organization(login: $org) { projectV2(number: $number) { items(first: 20) { totalCount nodes { type isArchived } } } } }`;
-        const answer = await this.github.json<{
-          data?: { organization?: { projectV2?: { items?: { totalCount: number; nodes: { type: string; isArchived: boolean }[] } } } };
-          errors?: { message: string }[];
-        }>("POST", "/graphql", { query, variables: { org: this.org, number: Number(this.projectNumber) } });
-        const items = answer.data?.organization?.projectV2?.items;
-        if (!items) return `no items: ${(answer.errors ?? []).map((error) => error.message).join("; ")}`;
-        const types = new Map<string, number>();
-        for (const node of items.nodes) types.set(node.type, (types.get(node.type) ?? 0) + 1);
-        return `total ${items.totalCount}; first 20: ${[...types].map(([type, total]) => `${type} ${total}`).join(", ")}`;
-      } catch (error) {
-        return error instanceof Error ? error.message : "failed";
-      }
-    };
-    Sentry.logger.warn("The project returned no items", {
-      rest_plain: await count(`${this.base}/items?per_page=5`),
-      rest_field: await count(`${this.base}/items?per_page=5&fields[]=${fieldId}`),
-      graphql: await graphql(),
-    });
+    return { projectId: project.id, title: project.title, field: { id: field.id, name: fieldName }, columns };
   }
 
   /** Moves a card to another column. An empty option clears the value. */
-  async setOption(itemId: number, fieldId: number, optionId: string): Promise<void> {
-    await this.github.request("PATCH", `${this.base}/items/${itemId}`, {
-      fields: [{ id: fieldId, value: optionId === "" ? null : optionId }],
-    });
+  async setOption(projectId: string, itemId: string, fieldId: string, optionId: string): Promise<void> {
+    const ids = { project: projectId, item: itemId, field: fieldId };
+    if (optionId === "") await this.graphql(CLEAR_OPTION, ids);
+    else await this.graphql(SET_OPTION, { ...ids, option: optionId });
   }
 }

@@ -30,20 +30,24 @@ function projects(env: AppEnv): Projects {
 app.get("/", async (c) => {
   const board = await projects(c.env).board(c.env.BOARD_FIELD);
   track(c, "board viewed", { cards: board.columns.reduce((total, column) => total + column.cards.length, 0) });
-  return c.html(boardPage(`${c.env.GITHUB_ORG} project ${c.env.GITHUB_PROJECT_NUMBER}`, board));
+  return c.html(boardPage(board));
 });
+
+const NODE_ID = /^[A-Za-z0-9_-]{1,100}$/;
 
 app.post("/items/:id/move", async (c) => {
   // A write must come from this site's own pages.
   if (c.req.header("Origin") !== new URL(c.req.url).origin) return c.json({ error: "Cross-site request refused." }, 403);
 
-  const itemId = Number(c.req.param("id"));
-  const body = await c.req.json<{ fieldId?: unknown; optionId?: unknown }>().catch(() => ({}) as Record<string, unknown>);
-  if (!Number.isInteger(itemId) || !Number.isInteger(body.fieldId) || typeof body.optionId !== "string") {
-    return c.json({ error: "Expected an item id, a fieldId and an optionId." }, 400);
+  const itemId = c.req.param("id");
+  const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+  const { projectId, fieldId, optionId } = body;
+  const isId = (value: unknown): value is string => typeof value === "string" && NODE_ID.test(value);
+  if (!isId(itemId) || !isId(projectId) || !isId(fieldId) || !(optionId === "" || isId(optionId))) {
+    return c.json({ error: "Expected an item, a projectId, a fieldId and an optionId." }, 400);
   }
-  await projects(c.env).setOption(itemId, body.fieldId as number, body.optionId);
-  track(c, "card moved", { cleared: body.optionId === "" });
+  await projects(c.env).setOption(projectId, itemId, fieldId, optionId);
+  track(c, "card moved", { cleared: optionId === "" });
   return c.json({ ok: true });
 });
 

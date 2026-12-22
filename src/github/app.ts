@@ -115,16 +115,4 @@ export class GitHub {
   async json<T>(method: string, path: string, body?: unknown): Promise<T> {
     return (await this.request(method, path, body)).json() as Promise<T>;
   }
-
-  /** Follows `Link: rel="next"` until the list ends. */
-  async list<T>(path: string): Promise<T[]> {
-    const items: T[] = [];
-    let next: string | undefined = path;
-    while (next) {
-      const response = await this.request("GET", next);
-      items.push(...((await response.json()) as T[]));
-      next = /<([^>]+)>;\s*rel="next"/.exec(response.headers.get("Link") ?? "")?.[1];
-    }
-    return items;
-  }
 }

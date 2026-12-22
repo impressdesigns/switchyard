@@ -4,17 +4,25 @@ import { Avatar } from "../components/Avatar";
 import { BoardColumn } from "../components/Board";
 import { Filter, GitHubMark, Menu } from "../components/Controls";
 import { Facts } from "../components/Facts";
+import { ItemTable } from "../components/ItemTable";
 import { Layout, type Viewer } from "../components/Layout";
 import { Empty, Panel, PanelGrid } from "../components/Panel";
 import { Pill, Pills } from "../components/Pill";
 import { Progress } from "../components/Progress";
+import { Roadmap } from "../components/Roadmap";
 import { Row, Rows } from "../components/Rows";
 import { State } from "../components/State";
-import type { Column } from "../github/projects";
+import type { Field, Group } from "../github/project-views";
 
 const AVATAR = "https://github.com/octocat.png?size=48";
 
-const COLUMN: Column = {
+const FIELDS: [Field, ...Field[]] = [
+  { id: "title", name: "Title", dataType: "TITLE", options: [] },
+  { id: "assignees", name: "Assignees", dataType: "ASSIGNEES", options: [] },
+  { id: "target", name: "Target", dataType: "DATE", options: [] },
+];
+
+const COLUMN: Group = {
   optionId: "sample",
   name: "In progress",
   description: "Being worked on",
@@ -22,6 +30,7 @@ const COLUMN: Column = {
   cards: [
     {
       itemId: "sample-1",
+      values: { Target: [{ text: "2026-01-20", start: "2026-01-20" }] },
       kind: "ISSUE",
       title: "A card with everything on it",
       number: 12,
@@ -41,6 +50,7 @@ const COLUMN: Column = {
     },
     {
       itemId: "sample-2",
+      values: {},
       kind: "DRAFT_ISSUE",
       title: "A draft with nothing else",
       assignees: [],
@@ -127,6 +137,8 @@ export function ComponentsPage({ viewer }: { viewer: Viewer }) {
         </Panel>
         <BoardColumn column={COLUMN} columnField="Status" />
       </PanelGrid>
+      <ItemTable groups={[COLUMN]} fields={FIELDS} />
+      <Roadmap groups={[COLUMN]} start={FIELDS[2] ?? FIELDS[0]} today="2026-01-10" />
     </Layout>
   );
 }

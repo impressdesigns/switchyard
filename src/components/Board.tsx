@@ -3,6 +3,7 @@ import { Avatar } from "./Avatar";
 import { colorOf, Pill, Pills } from "./Pill";
 import { Progress } from "./Progress";
 import { State } from "./State";
+import { day } from "./words";
 
 function ReferenceLink({ to }: { to: Reference }) {
   return (
@@ -11,10 +12,6 @@ function ReferenceLink({ to }: { to: Reference }) {
       {[to.repository, `#${to.number}`].filter(Boolean).join(" ")}
     </a>
   );
-}
-
-function day(instant: string): string {
-  return instant.slice(0, 10);
 }
 
 interface BoardCardProps {

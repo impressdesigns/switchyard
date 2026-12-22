@@ -2,6 +2,7 @@
 
 import { Hono } from "hono";
 import { type AppBindings, github, render, viewerOf } from "../app";
+import { COMMIT } from "../forms";
 import {
   AUTO_MERGE,
   addReview,
@@ -41,8 +42,6 @@ pullRequests.get("/orgs/:org/:repo/pull/:number{[0-9]+}", async (c) => {
   track(c, "pull request viewed", { comments: found.commentCount, checks: found.checks.length });
   return render(c, <PullRequestPage pull={found} editing={choices} viewer={await viewerOf(c)} path={c.req.path} />);
 });
-
-const COMMIT = /^[0-9a-f]{40,64}$/;
 
 /** The writes that differ from an issue's. Comments, reactions, artifacts and the rest are the same for both. */
 async function own({ what, target, at, client, text, one, id, all }: Asked): Promise<{ anchor: string } | undefined> {

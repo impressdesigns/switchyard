@@ -1,5 +1,6 @@
 import type { Comment, Event, Part, Reaction, Review, TimelineItem } from "../github/timeline";
 import { Avatar } from "./Avatar";
+import { Act } from "./Editors";
 import { Pill } from "./Pill";
 import { Prose } from "./Prose";
 import { State } from "./State";
@@ -17,32 +18,6 @@ const FACES: Record<string, string> = {
 };
 const LOCK_REASONS = ["OFF_TOPIC", "TOO_HEATED", "RESOLVED", "SPAM"];
 const HIDE_REASONS = ["OUTDATED", "RESOLVED", "DUPLICATE", "OFF_TOPIC", "LOW_QUALITY", "SPAM", "ABUSE"];
-
-interface ActProps {
-  /** Where the record's edits post. */
-  action: string;
-  what: string;
-  /** The thing acted on, and anything else the write needs. */
-  values: Record<string, string>;
-  label: string;
-  title?: string;
-  pressed?: boolean;
-}
-
-/** A button that makes one change with no further input. */
-export function Act({ action, what, values, label, title, pressed }: ActProps) {
-  return (
-    <form class="act" method="post" action={action}>
-      <input type="hidden" name="what" value={what} />
-      {Object.entries(values).map(([name, value]) => (
-        <input type="hidden" name={name} value={value} />
-      ))}
-      <button class="button" type="submit" title={title} aria-pressed={pressed}>
-        {label}
-      </button>
-    </form>
-  );
-}
 
 /** Locks a conversation, with a reason if one is given, or unlocks it. */
 export function LockControl({ action, subject, locked }: { action: string; subject: string; locked: boolean }) {

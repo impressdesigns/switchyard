@@ -51,6 +51,7 @@
   font-weight: normal;
 }
 .roadmap-month {
+  white-space: nowrap;
   position: absolute;
   top: 6px;
   padding-left: 6px;

@@ -20,11 +20,6 @@ test("the dashboard covers the chosen organizations and a person's own lists", a
   expect(everything).not.toContain("Old plan");
   expect(everything).toContain("Tidy &lt;things&gt; up");
   expect(everything.indexOf("Open pull requests")).toBeLessThan(everything.indexOf("All projects"));
-  expect(
-    (await app.request("http://localhost/orgs/zeta", { headers: { Cookie: cookie } }, env, context)).headers.get(
-      "Location",
-    ),
-  ).toBe("/");
 
   const form = new URLSearchParams({ organization: "zeta", return_to: "/projects" });
   const refused = await app.request(

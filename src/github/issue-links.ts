@@ -2,6 +2,7 @@
 
 import type { GitHub } from "./app";
 import { issuePath } from "./projects";
+import { reference } from "./references";
 
 export const FIND = `
   query($owner: String!, $name: String!, $number: Int!) {
@@ -77,22 +78,15 @@ export const TRANSFER = `
   }
 `;
 
-const NAME = "[A-Za-z0-9._-]+";
-const URL_FORM = new RegExp(`^https://github\\.com/(${NAME})/(${NAME})/issues/([0-9]+)`);
-const SHORT_FORM = new RegExp(`^(?:(?:(${NAME})/)?(${NAME}))?#([0-9]+)$`);
-
-/**
- * The id of the issue someone named, as its address on GitHub, `owner/repo#12`,
- * `repo#12` or `#12`. A shorter form is read from the issue the page is about.
- */
+/** The id of the issue someone named. A short form is read from the issue the page is about. */
 export async function find(github: GitHub, named: string, owner: string, name: string): Promise<string | undefined> {
-  const match = URL_FORM.exec(named.trim()) ?? SHORT_FORM.exec(named.trim());
-  if (!match) return undefined;
+  const at = reference(named);
+  if (!at) return undefined;
   try {
     const answer = await github.graphql<{ repository?: { issue?: { id: string } | null } | null }>(FIND, {
-      owner: match[1] ?? owner,
-      name: match[2] ?? name,
-      number: Number(match[3]),
+      owner: at.owner ?? owner,
+      name: at.name ?? name,
+      number: at.number,
     });
     return answer.repository?.issue?.id;
   } catch {
@@ -144,7 +138,7 @@ export async function transfer(
   named: string,
   owner: string,
 ): Promise<string | undefined> {
-  const match = new RegExp(`^(?:(${NAME})/)?(${NAME})$`).exec(named.trim());
+  const match = /^(?:([A-Za-z0-9._-]+)\/)?([A-Za-z0-9._-]+)$/.exec(named.trim());
   if (!match) return undefined;
   const found = await github
     .graphql<{ repository?: { id: string } | null }>(FIND_REPOSITORY, { owner: match[1] ?? owner, name: match[2] })

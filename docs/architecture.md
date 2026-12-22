@@ -23,10 +23,12 @@ builds an `Authorization` header.
 
 ## Reading GitHub
 
-Projects go through GraphQL (`src/github/projects.ts`): the REST items
-endpoint lists nothing to an app installation for a project whose items
-GraphQL returns in full. Lists of issues and pull requests use GraphQL search
-(`src/github/work.ts`).
+Almost everything goes through GraphQL: one query reads a page, and the
+file that holds the query turns GitHub's answer into the model the page is
+given. Projects must: the REST items endpoint lists nothing to an app
+installation for a project whose items GraphQL returns in full. REST is kept
+for what GraphQL does not have: labels and milestones, an issue's artifacts,
+re-running checks and rendering Markdown.
 
 A read tolerates a partial answer. When GitHub withholds a part the caller
 may not see, that part is left empty and the rest is shown.
@@ -45,7 +47,7 @@ Each layer has one job, and a request passes through them in this order.
 | `src/components/`                                                | The shared pieces, each a typed function with its stylesheet beside it.                                                                 |
 | `src/styles/`                                                    | The tokens (every color, and the shared sizes), the base rules, and the list that joins all stylesheets into one.                       |
 | `src/client/`                                                    | Script that runs in the browser, as type-checked JavaScript.                                                                            |
-| `src/app.ts`                                                     | What routes share: the context types and how a request reaches GitHub.                                                                  |
+| `src/app.ts`, `src/forms.ts`                                     | What routes share: the context types, how a request reaches GitHub, and how a posted form is read and checked.                          |
 | `src/session.ts`, `src/telemetry.ts`, `src/instrument.server.ts` | The session cookie, PostHog and Sentry.                                                                                                 |
 | `cloudflare.config.ts`                                           | The Worker's bindings and deployment settings.                                                                                          |
 | `test/`                                                          | One test file per route file, with the stand-in for GitHub in `support.ts`.                                                             |
@@ -55,3 +57,12 @@ browser. The stylesheet and a page's scripts are sent inside the page, so
 there are no asset requests.
 
 `/components` draws every shared component with made-up data.
+
+## Changing something
+
+Every change is a `POST` from this site's own pages, read through `fields()`
+in `src/forms.ts`, which checks each value against the pattern its kind
+needs. A page's forms post to that page's own address with a `what` field
+naming the change, and the answer is a redirect back to the page. The one
+exception is a change made from a script, a dragged card or an edited table
+cell, which posts JSON to `/items/<item>/field`.

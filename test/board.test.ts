@@ -45,7 +45,7 @@ function page(nodes: unknown[], next: string | null) {
 }
 
 /** Stands in for GitHub, and records each GraphQL request it is sent. */
-function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; authorization?: string | null }[]) {
+function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; authorization?: string | null }[], board?: unknown[]) {
   return async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init);
     const path = new URL(request.url).pathname;
@@ -59,6 +59,7 @@ function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; a
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
+    if (board) return Response.json(board[0]);
     return Response.json(body.variables.after ? page([draft, archived], null) : page([issue], "cursor-1"));
   };
 }
@@ -166,4 +167,38 @@ test("a sign-in answer that does not match the one started is refused", async ()
   const callback = await app.request("http://localhost/auth/github/callback?code=abc&state=forged", { headers: { Cookie: cookies(login) } }, withSignIn, context);
 
   expect(callback.status).toBe(400);
+});
+
+test("a card shows what GitHub knows about it, and the View menu offers each field", async () => {
+  const rich = {
+    ...issue,
+    fieldValues: {
+      nodes: [
+        { name: "Done", color: "GREEN", field: { name: "Status" } },
+        { title: "Sprint 4", field: { name: "Iteration" } },
+        {},
+      ],
+    },
+    content: {
+      ...issue.content,
+      state: "OPEN",
+      createdAt: "2026-01-02T03:04:05Z",
+      milestone: { title: "Launch" },
+      issueType: { name: "Epic", color: "BLUE" },
+      issueFieldValues: { nodes: [{ name: "High", color: "red", field: { name: "Priority" } }] },
+      parent: { number: 2, title: "The bigger thing", url: "https://github.com/example/app/issues/2", state: "OPEN", repository: { name: "app" } },
+      subIssuesSummary: { total: 4, completed: 1, percentCompleted: 25 },
+      closedByPullRequestsReferences: { nodes: [{ number: 9, title: "Do it", url: "https://github.com/example/app/pull/9", state: "OPEN", isDraft: true, repository: { name: "app" } }] },
+    },
+  };
+  globalThis.fetch = fakeGitHub([], [page([rich], null)]) as typeof fetch;
+
+  const html = await (await app.request("http://localhost/", {}, env, context)).text();
+
+  for (const shown of ["Epic", "High", "Iteration: Sprint 4", "Milestone: Launch", "The bigger thing", "1 / 4", "#9", "Created: 2026-01-02"]) {
+    expect(html).toContain(shown);
+  }
+  for (const field of ["Status", "Priority", "Iteration", "Type", "Sub-issues progress", "Closed"]) {
+    expect(html).toContain(`data-field-toggle="${field}"`);
+  }
 });

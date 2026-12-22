@@ -4,8 +4,8 @@
  * secret signs everyone out.
  */
 
-import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import type { AppContext } from "./app";
 import type { AppEnv } from "./env";
 import { type OAuthClient, refresh, type UserTokens } from "./github/oauth";
 
@@ -14,8 +14,6 @@ export interface Session extends UserTokens {
   avatarUrl: string;
 }
 
-// Any of the app's contexts, whatever else they carry.
-type AppContext = Context<{ Bindings: AppEnv; Variables: any }>;
 
 const SESSION_COOKIE = "__Host-switchyard-session";
 const STATE_COOKIE = "__Host-switchyard-state";

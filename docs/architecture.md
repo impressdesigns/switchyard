@@ -36,12 +36,25 @@ may not see, that part is left empty and the rest is shown.
 
 ## Layout of the code
 
-| Path | Holds |
+Each layer has one job, and a request passes through them in this order.
+
+| Path | Job |
 | --- | --- |
-| `src/index.ts` | The routes, and the sign-in wall in front of them. |
-| `src/session.ts` | The encrypted session cookie. |
-| `src/github/` | Everything that talks to GitHub. |
-| `src/views/` | One file per page, on the shared `layout.ts`. |
-| `src/telemetry.ts`, `src/instrument.server.ts` | PostHog and Sentry. |
+| `src/index.ts` | Puts the middleware and the route files together. |
+| `src/middleware/` | What runs before every route: the session and the sign-in wall. |
+| `src/routes/` | One file per section of the site. A route checks what came in, asks `github/` for a model, and hands it to a page. It builds no markup. |
+| `src/github/` | The only code that talks to GitHub. It returns plain typed models, never GitHub's own shapes. |
+| `src/pages/` | One file per page. A page arranges components. |
+| `src/components/` | The shared pieces, each a typed function with its stylesheet beside it. |
+| `src/styles/` | The tokens (every color, and the shared sizes), the base rules, and the list that joins all stylesheets into one. |
+| `src/client/` | Script that runs in the browser, as type-checked JavaScript. |
+| `src/app.ts` | What routes share: the context types and how a request reaches GitHub. |
+| `src/session.ts`, `src/telemetry.ts`, `src/instrument.server.ts` | The session cookie, PostHog and Sentry. |
 | `cloudflare.config.ts` | The Worker's bindings and deployment settings. |
-| `test/` | Tests that drive the app against a stand-in for GitHub. |
+| `test/` | One test file per route file, with the stand-in for GitHub in `support.ts`. |
+
+Pages are rendered on the Worker with Hono's JSX; nothing is rendered in the
+browser. The stylesheet and a page's scripts are sent inside the page, so
+there are no asset requests.
+
+`/components` draws every shared component with made-up data.

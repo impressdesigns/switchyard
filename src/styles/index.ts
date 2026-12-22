@@ -1,0 +1,20 @@
+/**
+ * The site's one stylesheet, put together from the tokens, the base rules
+ * and each component's own file. It is small enough to send with every page.
+ */
+
+import avatar from "../components/Avatar.css?inline";
+import board from "../components/Board.css?inline";
+import controls from "../components/Controls.css?inline";
+import facts from "../components/Facts.css?inline";
+import layout from "../components/Layout.css?inline";
+import panel from "../components/Panel.css?inline";
+import pill from "../components/Pill.css?inline";
+import progress from "../components/Progress.css?inline";
+import rows from "../components/Rows.css?inline";
+import state from "../components/State.css?inline";
+import signIn from "../pages/SignIn.css?inline";
+import base from "./base.css?inline";
+import tokens from "./tokens.css?inline";
+
+export const stylesheet = [tokens, base, layout, panel, rows, facts, pill, avatar, state, progress, controls, board, signIn].join("\n");

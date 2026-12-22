@@ -288,6 +288,11 @@ function Side({ issue, editing, path }: { issue: Issue; editing: Editing; path: 
           ) : null}
         </SideItem>
       ) : null}
+      <SideItem title="Repository">
+        <a href={`/orgs/${issue.organization}/${issue.repository}/labels`}>Labels</a>
+        {" · "}
+        <a href={`/orgs/${issue.organization}/${issue.repository}/milestones`}>Milestones</a>
+      </SideItem>
       <SideItem title="Participants">
         {issue.participants.length > 0 ? (
           <span>

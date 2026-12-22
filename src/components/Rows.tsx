@@ -7,7 +7,8 @@ export function Rows({ children }: { children?: Child }) {
 
 interface RowProps {
   title: string;
-  href: string;
+  /** Where the title leads. Without it the row is only what it shows. */
+  href?: string;
   /** Drawn before the title, such as an avatar. */
   leading?: Child;
   /** Drawn right after the title, such as a pill. */
@@ -25,9 +26,13 @@ export function Row({ title, href, leading, badge, about, trailing, name }: RowP
     <li class="row" data-name={name}>
       {leading}
       <div class="row-main">
-        <a class="row-title" href={href}>
-          {title}
-        </a>{" "}
+        {href ? (
+          <a class="row-title" href={href}>
+            {title}
+          </a>
+        ) : (
+          title
+        )}{" "}
         {badge}
         {about ? <div class="row-about">{about}</div> : null}
       </div>

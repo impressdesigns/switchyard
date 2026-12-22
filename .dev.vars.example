@@ -1,6 +1,6 @@
 GITHUB_APP_ID=
 GITHUB_APP_INSTALLATION_ID=
-# PKCS#8 PEM, with newlines written as \n. See the README.
+# The app's private key, with newlines written as \n.
 GITHUB_APP_PRIVATE_KEY=
 # Optional telemetry.
 SENTRY_DSN=

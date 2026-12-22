@@ -12,7 +12,7 @@ export type Fetch = typeof fetch;
 export interface AppCredentials {
   appId: string;
   installationId: string;
-  /** PKCS#8 PEM. Literal `\n` sequences are accepted in place of newlines. */
+  /** The PEM as GitHub downloads it (PKCS#1) or PKCS#8. Literal `\n` sequences are accepted in place of newlines. */
   privateKey: string;
 }
 
@@ -23,14 +23,27 @@ function base64url(data: ArrayBuffer | string): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+function derLength(length: number): number[] {
+  if (length < 0x80) return [length];
+  const bytes: number[] = [];
+  for (let rest = length; rest > 0; rest >>= 8) bytes.unshift(rest & 0xff);
+  return [0x80 | bytes.length, ...bytes];
+}
+
+/** Wraps a PKCS#1 RSA key, the format GitHub hands out, in the PKCS#8 envelope WebCrypto reads. */
+function pkcs1ToPkcs8(pkcs1: Uint8Array): Uint8Array {
+  // version 0, then the rsaEncryption algorithm identifier with NULL parameters.
+  const prefix = [0x02, 0x01, 0x00, 0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+  const key = [0x04, ...derLength(pkcs1.length), ...pkcs1];
+  return Uint8Array.from([0x30, ...derLength(prefix.length + key.length), ...prefix, ...key]);
+}
+
 async function importPrivateKey(pem: string): Promise<CryptoKey> {
   const text = pem.replace(/\\n/g, "\n");
-  if (text.includes("BEGIN RSA PRIVATE KEY")) {
-    throw new Error("The private key is PKCS#1. Convert it to PKCS#8 first (see the README).");
-  }
   const body = text.replace(/-----[A-Z ]+-----/g, "").replace(/\s+/g, "");
   const der = Uint8Array.from(atob(body), (char) => char.charCodeAt(0));
-  return crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const pkcs8 = text.includes("BEGIN RSA PRIVATE KEY") ? pkcs1ToPkcs8(der) : der;
+  return crypto.subtle.importKey("pkcs8", pkcs8, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
 }
 
 export async function createAppJwt(credentials: AppCredentials, now = Date.now()): Promise<string> {

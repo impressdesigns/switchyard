@@ -14,13 +14,8 @@ column and the project's field changes on GitHub.
 1. Create a GitHub App in your organization with the organization permission
    **Projects: read and write** and the repository permissions **Issues: read**
    and **Pull requests: read**. Install it on the organization.
-2. Generate a private key for the app and convert it to PKCS#8, the format the
-   Worker runtime reads:
-
-   ```sh
-   openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in app.private-key.pem -out app.pkcs8.pem
-   ```
-
+2. Generate a private key for the app. The Worker reads the `.pem` file as
+   GitHub downloads it.
 3. Set `GITHUB_ORG` and `GITHUB_PROJECT_NUMBER` in `cloudflare.config.ts`.
 4. Copy `.dev.vars.example` to `.dev.vars` and fill it in, then:
 

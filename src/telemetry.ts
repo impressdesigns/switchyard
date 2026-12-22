@@ -13,7 +13,7 @@ export function viewer(c: Context): string | undefined {
 }
 
 /** Records one product event. Never delays or fails the response. */
-export function track(c: Context<{ Bindings: AppEnv }>, event: string, properties: Record<string, unknown> = {}): void {
+export function track(c: Context<{ Bindings: AppEnv; Variables: any }>, event: string, properties: Record<string, unknown> = {}): void {
   if (!c.env.POSTHOG_PROJECT_TOKEN) return;
   // A Worker can stop before a batch is sent, so each event goes out on its own.
   const posthog = new PostHog(c.env.POSTHOG_PROJECT_TOKEN, {

@@ -56,6 +56,14 @@ export interface Card {
   pullRequests: Reference[];
 }
 
+export interface ProjectSummary {
+  number: number;
+  title: string;
+  description: string;
+  closed: boolean;
+  items: number;
+}
+
 export interface Column {
   /** Empty for the column of cards that have no value. */
   optionId: string;
@@ -143,6 +151,26 @@ const BOARD = `
     }
   }
 `;
+
+const PROJECTS = `
+  query($org: String!, $after: String) {
+    organization(login: $org) {
+      projectsV2(first: 50, after: $after, orderBy: { field: TITLE, direction: ASC }) {
+        pageInfo { hasNextPage endCursor }
+        nodes { number title shortDescription closed items { totalCount } }
+      }
+    }
+  }
+`;
+
+interface ProjectsAnswer {
+  organization: {
+    projectsV2: {
+      pageInfo: { hasNextPage: boolean; endCursor: string | null };
+      nodes: ({ number: number; title: string; shortDescription: string | null; closed: boolean; items: { totalCount: number } } | null)[];
+    };
+  } | null;
+}
 
 const SET_OPTION = `
   mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
@@ -282,7 +310,6 @@ export class Projects {
   constructor(
     private readonly github: GitHub,
     private readonly org: string,
-    private readonly projectNumber: string,
   ) {}
 
   private async graphql<T>(query: string, variables: Record<string, unknown>, partial = false): Promise<T> {
@@ -299,16 +326,32 @@ export class Projects {
     return answer.data;
   }
 
-  /** The board, with one column per option of the named single select field. */
-  async board(fieldName: string): Promise<Board> {
-    const variables = { org: this.org, number: Number(this.projectNumber), field: fieldName };
+  /** Every project of the organization that the caller may see. */
+  async list(): Promise<ProjectSummary[]> {
+    const projects: ProjectSummary[] = [];
+    let after: string | null = null;
+    do {
+      const answer: ProjectsAnswer = await this.graphql<ProjectsAnswer>(PROJECTS, { org: this.org, after }, true);
+      const found = answer.organization?.projectsV2;
+      if (!found) throw new Error(`The organization ${this.org} was not found.`);
+      for (const node of found.nodes) {
+        if (node) projects.push({ number: node.number, title: node.title, description: node.shortDescription ?? "", closed: node.closed, items: node.items.totalCount });
+      }
+      after = found.pageInfo.hasNextPage ? found.pageInfo.endCursor : null;
+    } while (after);
+    return projects;
+  }
+
+  /** A project's board, with one column per option of the named single select field. */
+  async board(projectNumber: number, fieldName: string): Promise<Board | undefined> {
+    const variables = { org: this.org, number: projectNumber, field: fieldName };
     const items: ItemNode[] = [];
     let after: string | null = null;
     let project: NonNullable<NonNullable<BoardAnswer["organization"]>["projectV2"]>;
     do {
       const answer: BoardAnswer = await this.graphql<BoardAnswer>(BOARD, { ...variables, after }, true);
       const found = answer.organization?.projectV2;
-      if (!found) throw new Error(`Project ${this.projectNumber} was not found in ${this.org}.`);
+      if (!found) return undefined;
       project = found;
       items.push(...project.items.nodes);
       after = project.items.pageInfo.hasNextPage ? project.items.pageInfo.endCursor : null;

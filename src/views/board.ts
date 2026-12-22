@@ -1,18 +1,8 @@
-import { html, raw } from "hono/html";
+import { html } from "hono/html";
 import type { Board, Card, Column, Pill, Reference } from "../github/projects";
+import { layout, type Viewer } from "./layout";
 
 const STYLE = `
-:root { color-scheme: light dark; --bg: #f6f8fa; --panel: #fff; --line: #d1d9e0; --text: #1f2328; --muted: #59636e; }
-@media (prefers-color-scheme: dark) { :root { --bg: #010409; --panel: #0d1117; --line: #3d444d; --text: #f0f6fc; --muted: #9198a1; } }
-* { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--text); }
-header { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.account { display: flex; align-items: center; gap: 8px; color: inherit; }
-.account img { width: 20px; height: 20px; border-radius: 50%; }
-.account button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
-h1 { margin: 0; font-size: 16px; }
-html, body { height: 100%; }
-body { display: flex; flex-direction: column; }
 main { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 16px; overflow-x: auto; align-items: flex-start; }
 .column { flex: 0 0 320px; max-height: 100%; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 0 0; }
 .column.over { outline: 2px solid #0969da; }
@@ -31,13 +21,11 @@ main { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 16px; overflow
 .pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .pill { font-size: 12px; padding: 0 7px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--pill, var(--line)) 60%, transparent); background: color-mix(in srgb, var(--pill, transparent) 15%, transparent); color: color-mix(in srgb, var(--pill, var(--text)) 70%, var(--text)); }
 .pills:not(:has(.pill:not([hidden]))) { display: none; }
-.tools { display: flex; align-items: center; gap: 16px; }
 .view { position: relative; }
 .view summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; }
 .view summary::-webkit-details-marker { display: none; }
 .view .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 1; min-width: 220px; max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 .view label { display: flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; }
-[hidden] { display: none !important; }
 .line { color: var(--muted); font-size: 12px; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .progress { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-top: 6px; }
 .progress .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -205,38 +193,19 @@ function viewMenu(board: Board) {
   </details>`;
 }
 
-export interface Viewer {
-  /** Whether this deployment has GitHub sign-in set up. */
-  signInOffered: boolean;
-  person?: { login: string; avatarUrl: string };
-}
-
-function account(viewer: Viewer) {
-  if (!viewer.signInOffered) return "";
-  if (!viewer.person) return html`<a class="account" href="/auth/github/login">Sign in with GitHub</a>`;
-  return html`<form class="account" method="post" action="/auth/logout">
-    <img src="${viewer.person.avatarUrl}" alt="" />${viewer.person.login}
-    <button type="submit">Sign out</button>
-  </form>`;
-}
-
 export function boardPage(board: Board, viewer: Viewer) {
-  const title = board.title;
   // A column for cards with no value only earns its place when it has cards.
   const columns = board.columns.filter((entry) => entry.optionId !== "" || entry.cards.length > 0);
-  return html`<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${title}</title>
-    <style>${raw(STYLE)}</style>
-  </head>
-  <body data-project="${board.projectId}" data-field="${board.field.id}">
-    <header><h1>${title}</h1><span class="tools">${viewMenu(board)}${account(viewer)}</span></header>
-    <div id="error" role="alert"></div>
-    <main>${columns.map((entry) => column(entry, board.field.name))}</main>
-    <script>${raw(SCRIPT)}</script>
-  </body>
-</html>`;
+  return layout({
+    title: `${board.title} · Switchyard`,
+    section: "Projects",
+    heading: board.title,
+    viewer,
+    style: STYLE,
+    tools: viewMenu(board),
+    body: html`data-project="${board.projectId}" data-field="${board.field.id}"`,
+    content: html`<div id="error" role="alert"></div>
+      <main>${columns.map((entry) => column(entry, board.field.name))}</main>`,
+    script: SCRIPT,
+  });
 }

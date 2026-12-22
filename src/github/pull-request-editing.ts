@@ -21,7 +21,7 @@ export interface PullEditing {
   labels?: Selection;
   milestone?: Selection;
   status?: Selection;
-  /** People who can be asked, and the teams already asked. */
+  /** The people and the teams who can be asked. */
   reviewers?: { people: Selection; teams: Selection };
   projects: EditableProject[];
   /** The ways this repository merges, the usual one first, for someone who may push to it. */
@@ -38,6 +38,9 @@ export interface PullEditing {
 
 export const PULL_EDITING = `
   query($owner: String!, $name: String!, $number: Int!) {
+    organization(login: $owner) {
+      teams(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name } }
+    }
     repository(owner: $owner, name: $name) {
       viewerPermission viewerDefaultMergeMethod
       mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed autoMergeAllowed
@@ -69,6 +72,8 @@ interface Identified {
 }
 
 interface PullEditingAnswer {
+  /** Absent where the owner is a person, who has no teams. */
+  organization?: { teams?: List<{ id: string; name: string }> | null } | null;
   repository: {
     viewerPermission?: string | null;
     viewerDefaultMergeMethod?: string;
@@ -139,7 +144,11 @@ export async function pullEditing(github: GitHub, owner: string, name: string, n
   const asked = present(pull.reviewRequests).flatMap((request) =>
     request.requestedReviewer?.id ? [{ id: request.requestedReviewer.id, name: request.requestedReviewer.name }] : [],
   );
-  const teams = asked.flatMap((each) => (each.name ? [{ id: each.id, name: each.name }] : []));
+  const askedTeams = asked.flatMap((each) => (each.name ? [{ id: each.id, name: each.name }] : []));
+  const teams = [
+    ...askedTeams,
+    ...present(answer.organization?.teams).filter((team) => !askedTeams.some((each) => each.id === team.id)),
+  ];
   const allowed = [
     repository.mergeCommitAllowed ? "MERGE" : "",
     repository.squashMergeAllowed ? "SQUASH" : "",
@@ -167,7 +176,7 @@ export async function pullEditing(github: GitHub, owner: string, name: string, n
               people.filter((person) => person.name !== pull.author?.login),
               asked.filter((each) => !each.name),
             ),
-            teams: selection(teams, teams),
+            teams: selection(teams, askedTeams),
           }
         : undefined,
     projects: toEditableProjects(pull.projectItems),

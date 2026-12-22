@@ -49,7 +49,9 @@ export const REOPEN = `
   mutation($issue: ID!) { reopenIssue(input: { issueId: $issue }) { clientMutationId } }
 `;
 export const LOCK = `
-  mutation($id: ID!) { lockLockable(input: { lockableId: $id }) { clientMutationId } }
+  mutation($id: ID!, $reason: LockReason) {
+    lockLockable(input: { lockableId: $id, lockReason: $reason }) { clientMutationId }
+  }
 `;
 export const UNLOCK = `
   mutation($id: ID!) { unlockLockable(input: { lockableId: $id }) { clientMutationId } }
@@ -63,6 +65,7 @@ export const SUBSCRIBE = `
 export const REACTION_CONTENTS = ["THUMBS_UP", "THUMBS_DOWN", "LAUGH", "HOORAY", "CONFUSED", "HEART", "ROCKET", "EYES"];
 export const HIDE_REASONS = ["OUTDATED", "RESOLVED", "DUPLICATE", "OFF_TOPIC", "LOW_QUALITY", "SPAM", "ABUSE"];
 export const CLOSE_REASONS = ["COMPLETED", "NOT_PLANNED"];
+export const LOCK_REASONS = ["OFF_TOPIC", "TOO_HEATED", "RESOLVED", "SPAM"];
 
 /** Adds a comment and returns its id, to come back to it. */
 export async function addComment(github: GitHub, subject: string, body: string): Promise<string | undefined> {

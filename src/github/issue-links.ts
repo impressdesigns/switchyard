@@ -1,6 +1,7 @@
 /** An issue's ties to other issues, and its artifacts: the writes, and finding an issue someone names. */
 
 import type { GitHub } from "./app";
+import { issuePath } from "./projects";
 
 export const FIND = `
   query($owner: String!, $name: String!, $number: Int!) {
@@ -45,6 +46,34 @@ export const REMOVE_RELATED = `
 export const CLOSE_AS_DUPLICATE = `
   mutation($issue: ID!, $of: ID!) {
     closeIssue(input: { issueId: $issue, stateReason: DUPLICATE, duplicateIssueId: $of }) { clientMutationId }
+  }
+`;
+
+export const CREATE_BRANCH = `
+  mutation($issue: ID!, $from: GitObjectID!, $name: String) {
+    createLinkedBranch(input: { issueId: $issue, oid: $from, name: $name }) { clientMutationId }
+  }
+`;
+export const UNLINK_BRANCH = `
+  mutation($branch: ID!) { deleteLinkedBranch(input: { linkedBranchId: $branch }) { clientMutationId } }
+`;
+export const PIN = `
+  mutation($issue: ID!) { pinIssue(input: { issueId: $issue }) { clientMutationId } }
+`;
+export const UNPIN = `
+  mutation($issue: ID!) { unpinIssue(input: { issueId: $issue }) { clientMutationId } }
+`;
+export const DELETE_ISSUE = `
+  mutation($issue: ID!) { deleteIssue(input: { issueId: $issue }) { clientMutationId } }
+`;
+export const FIND_REPOSITORY = `
+  query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { id } }
+`;
+export const TRANSFER = `
+  mutation($issue: ID!, $repository: ID!) {
+    transferIssue(input: { issueId: $issue, repositoryId: $repository, createLabelsIfMissing: true }) {
+      issue { number repository { name owner { login } } }
+    }
   }
 `;
 
@@ -103,4 +132,27 @@ export async function updateArtifact(
 
 export async function deleteArtifact(github: GitHub, at: ArtifactAt, number: number): Promise<void> {
   await github.request("DELETE", artifactsPath(at.owner, at.name, at.issue, number));
+}
+
+/**
+ * Moves an issue to the repository someone named, as `owner/repo` or `repo`
+ * for one beside it, and answers with the issue's new address here.
+ */
+export async function transfer(
+  github: GitHub,
+  issue: string,
+  named: string,
+  owner: string,
+): Promise<string | undefined> {
+  const match = new RegExp(`^(?:(${NAME})/)?(${NAME})$`).exec(named.trim());
+  if (!match) return undefined;
+  const found = await github
+    .graphql<{ repository?: { id: string } | null }>(FIND_REPOSITORY, { owner: match[1] ?? owner, name: match[2] })
+    .catch(() => undefined);
+  if (!found?.repository) return undefined;
+  const answer = await github.graphql<{
+    transferIssue?: { issue?: { number: number; repository: { name: string; owner: { login: string } } } | null };
+  }>(TRANSFER, { issue, repository: found.repository.id });
+  const moved = answer.transferIssue?.issue;
+  return moved ? issuePath(moved.repository.owner.login, moved.repository.name, moved.number) : undefined;
 }

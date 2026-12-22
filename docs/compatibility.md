@@ -6,14 +6,14 @@ can be told from one that was never a goal.
 
 ## The goals
 
-| Part of GitHub | Goal |
-| --- | --- |
-| Projects | Everything. This is what Switchyard is for. |
-| Issues | Everything. |
-| Pull requests: conversation, checks, reviewers, merging | The common things, kept working. |
-| Pull requests: the diff and reviewing on it | Left out for now. |
-| Notifications | Later. |
-| Everything else (code, Actions, releases, wikis, settings) | Not a goal. |
+| Part of GitHub                                             | Goal                                        |
+| ---------------------------------------------------------- | ------------------------------------------- |
+| Projects                                                   | Everything. This is what Switchyard is for. |
+| Issues                                                     | Everything.                                 |
+| Pull requests: conversation, checks, reviewers, merging    | The common things, kept working.            |
+| Pull requests: the diff and reviewing on it                | Left out for now.                           |
+| Notifications                                              | Later.                                      |
+| Everything else (code, Actions, releases, wikis, settings) | Not a goal.                                 |
 
 "Everything" means every piece of data on the page can be read and changed
 here, without a trip to GitHub, wherever GitHub's API allows it.
@@ -55,14 +55,15 @@ interface on its own and is set aside until the rest is done.
 These cannot be built on the public API as it stood in December 2026. If
 GitHub adds them, they move up this page.
 
-| Feature | Why not |
-| --- | --- |
-| Uploading an image or file into a comment or description | There is no public upload endpoint for attachments. A link to a file hosted elsewhere works. |
-| Creating or editing saved replies | A person's saved replies can be read, not written. |
-| Creating or editing a project's built-in workflows | A project's workflows can be read and deleted, nothing more. |
-| A project's insights and charts | Not in the API. |
+| Feature                                                             | Why not                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Uploading an image or file into a comment or description            | There is no public upload endpoint for attachments. A link to a file hosted elsewhere works.                                                                                                                                    |
+| Converting an issue to a discussion                                 | The API has no call for it.                                                                                                                                                                                                     |
+| Creating or editing saved replies                                   | A person's saved replies can be read, not written.                                                                                                                                                                              |
+| Creating or editing a project's built-in workflows                  | A project's workflows can be read and deleted, nothing more.                                                                                                                                                                    |
+| A project's insights and charts                                     | Not in the API.                                                                                                                                                                                                                 |
 | Pages that update themselves the moment something changes on GitHub | GitHub gives a browser no feed of changes. A page here shows what GitHub held when it was loaded. Following changes would take webhooks and a store, and Switchyard [keeps no store](architecture.md#github-is-the-only-store). |
-| A feature GitHub has just released | New features often reach GitHub's pages before its API. Switchyard can only follow the API. |
+| A feature GitHub has just released                                  | New features often reach GitHub's pages before its API. Switchyard can only follow the API.                                                                                                                                     |
 
 Two more limits come from how Switchyard signs in rather than from the API:
 

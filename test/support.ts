@@ -84,6 +84,10 @@ export function fakeGitHub(
         ],
       });
     }
+    if (path.includes("/actions/runs/")) {
+      rest.push({ method: request.method, path });
+      return new Response("{}", { status: 201 });
+    }
     if (path.includes("/artifacts") && request.method !== "GET") {
       const gone = request.method === "DELETE";
       rest.push({ method: request.method, path, body: gone ? undefined : await request.json() });
@@ -98,6 +102,13 @@ export function fakeGitHub(
     if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
+    if (body.query.includes("transferIssue")) {
+      const repository = { name: "other", owner: { login: "example" } };
+      return Response.json({ data: { transferIssue: { issue: { number: 3, repository } } } });
+    }
+    if (body.query.includes("repository(owner: $owner, name: $name) { id }")) {
+      return Response.json({ data: { repository: { id: `R_${body.variables.name}` } } });
+    }
     if (body.query.includes("createIssue")) {
       const repository = { name: "app", owner: { login: "example" } };
       return Response.json({ data: { createIssue: { issue: { number: 13, repository } } } });
@@ -284,6 +295,7 @@ export function fakeGitHub(
                       status: "COMPLETED",
                       conclusion: "FAILURE",
                       detailsUrl: "https://ci.example/1",
+                      checkSuite: { workflowRun: { databaseId: 99 } },
                     },
                     { __typename: "CheckRun", name: "Tests", status: "IN_PROGRESS", conclusion: null },
                     { __typename: "StatusContext", context: "deploy/preview", statusState: "SUCCESS" },
@@ -397,6 +409,8 @@ export function fakeGitHub(
       return Response.json({
         data: {
           repository: {
+            viewerPermission: "WRITE",
+            defaultBranchRef: { target: { oid: "c".repeat(40) } },
             issue: {
               ...issue.content,
               id: "I_5",
@@ -432,13 +446,14 @@ export function fakeGitHub(
               closedByPullRequestsReferences: {
                 nodes: [{ ...other(9, "Do it"), state: undefined, pullRequestState: "OPEN", isDraft: true }],
               },
-              linkedBranches: { nodes: [{ ref: { name: "fix/thing" } }] },
+              linkedBranches: { nodes: [{ id: "LB_1", ref: { name: "fix/thing" } }] },
               participants: { nodes: [{ login: "octocat", avatarUrl: "https://avatars.example/octocat" }] },
               body: "The **body** as written",
               viewerCanUpdate: true,
               viewerCanClose: true,
               viewerCanReopen: true,
               viewerCanReact: true,
+              viewerCanDelete: true,
               viewerCanSubscribe: true,
               reactionGroups: [{ content: "ROCKET", viewerHasReacted: true, reactors: { totalCount: 2 } }],
               comments: { totalCount: 2 },

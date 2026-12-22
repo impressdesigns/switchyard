@@ -9,7 +9,7 @@ import { Progress } from "../components/Progress";
 import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { Act, Reactions, Timeline, Write } from "../components/Timeline";
+import { Act, LockControl, Reactions, Timeline, Write } from "../components/Timeline";
 import { day, words } from "../components/words";
 import type { Editing } from "../github/issue-editing";
 import type { Issue, Linked } from "../github/issues";
@@ -204,12 +204,37 @@ function Side({ issue, editing, path }: { issue: Issue; editing: Editing; path: 
       >
         {issue.related.length > 0 ? <LinkedList items={issue.related} /> : null}
       </SideItem>
-      <SideItem title="Development">
+      <SideItem
+        title="Development"
+        edit={
+          issue.can.push && issue.head ? (
+            <div class="edit-form">
+              {issue.branches.map((branch) => (
+                <Act
+                  action={action}
+                  what="branch-remove"
+                  values={{ ...hidden, branch: branch.id }}
+                  label={`Unlink ${branch.name}`}
+                />
+              ))}
+              <form class="act" method="post" action={action}>
+                <input type="hidden" name="what" value="branch-add" />
+                <input type="hidden" name="issue" value={issue.id} />
+                <input type="hidden" name="head" value={issue.head} />
+                <input class="field" name="name" placeholder="Branch name" aria-label="Branch name" />
+                <button class="button" type="submit">
+                  Create branch
+                </button>
+              </form>
+            </div>
+          ) : null
+        }
+      >
         {issue.pullRequests.length + issue.branches.length > 0 ? (
           <>
             <LinkedList items={issue.pullRequests} />
             {issue.branches.map((branch) => (
-              <code>{branch}</code>
+              <code>{branch.name}</code>
             ))}
           </>
         ) : null}
@@ -228,12 +253,38 @@ function Side({ issue, editing, path }: { issue: Issue; editing: Editing; path: 
       {issue.can.close || issue.can.reopen ? (
         <SideItem title="Conversation">
           {issue.locked ? "Locked" : "Open to comments"}
-          <Act
-            action={action}
-            what={issue.locked ? "unlock" : "lock"}
-            values={hidden}
-            label={issue.locked ? "Unlock" : "Lock"}
-          />
+          <LockControl action={action} subject={issue.id} locked={issue.locked} />
+        </SideItem>
+      ) : null}
+      {issue.can.push || issue.can.delete ? (
+        <SideItem
+          title="Manage"
+          edit={
+            <div class="edit-form">
+              {issue.can.push ? (
+                <form class="act" method="post" action={action}>
+                  <input type="hidden" name="what" value="transfer" />
+                  <input type="hidden" name="issue" value={issue.id} />
+                  <input class="field" name="named" placeholder="owner/repo" aria-label="Repository" required />
+                  <button class="button" type="submit">
+                    Transfer
+                  </button>
+                </form>
+              ) : null}
+              {issue.can.delete ? (
+                <Act action={action} what="delete" values={hidden} label="Delete this issue" />
+              ) : null}
+            </div>
+          }
+        >
+          {issue.can.push ? (
+            <Act
+              action={action}
+              what={issue.pinned ? "unpin" : "pin"}
+              values={hidden}
+              label={issue.pinned ? "Unpin" : "Pin"}
+            />
+          ) : null}
         </SideItem>
       ) : null}
       <SideItem title="Participants">

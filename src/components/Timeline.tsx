@@ -15,6 +15,7 @@ const FACES: Record<string, string> = {
   ROCKET: "🚀",
   EYES: "👀",
 };
+const LOCK_REASONS = ["OFF_TOPIC", "TOO_HEATED", "RESOLVED", "SPAM"];
 const HIDE_REASONS = ["OUTDATED", "RESOLVED", "DUPLICATE", "OFF_TOPIC", "LOW_QUALITY", "SPAM", "ABUSE"];
 
 interface ActProps {
@@ -38,6 +39,26 @@ export function Act({ action, what, values, label, title, pressed }: ActProps) {
       ))}
       <button class="button" type="submit" title={title} aria-pressed={pressed}>
         {label}
+      </button>
+    </form>
+  );
+}
+
+/** Locks a conversation, with a reason if one is given, or unlocks it. */
+export function LockControl({ action, subject, locked }: { action: string; subject: string; locked: boolean }) {
+  if (locked) return <Act action={action} what="unlock" values={{ issue: subject }} label="Unlock" />;
+  return (
+    <form class="act" method="post" action={action}>
+      <input type="hidden" name="what" value="lock" />
+      <input type="hidden" name="issue" value={subject} />
+      <select class="field" name="reason" aria-label="Why it is locked">
+        <option value="">No reason</option>
+        {LOCK_REASONS.map((reason) => (
+          <option value={reason}>{words(reason)}</option>
+        ))}
+      </select>
+      <button class="button" type="submit">
+        Lock
       </button>
     </form>
   );

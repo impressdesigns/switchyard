@@ -1,5 +1,6 @@
 /** Reading and writing an organization's project board through the REST API. */
 
+import * as Sentry from "@sentry/cloudflare";
 import type { GitHub } from "./app";
 
 interface Text {
@@ -108,6 +109,8 @@ export class Projects {
 
     const items = await this.github.list<ProjectItem>(`${this.base}/items?per_page=100&fields=${field.id}`);
 
+    if (items.length === 0) await this.reportEmptyBoard(field.id);
+
     const columns: Column[] = [
       { optionId: "", name: `No ${field.name}`, color: "GRAY", cards: [] },
       ...(field.options ?? []).map((option) => ({
@@ -123,6 +126,29 @@ export class Projects {
       (byOption.get(value?.id ?? "") ?? columns[0]!).cards.push(toCard(item));
     }
     return { field: { id: field.id, name: field.name }, columns };
+  }
+
+  /**
+   * Temporary: a project with no items at all is unusual, so record how GitHub
+   * answers a few variations of the request. Counts only, never content.
+   */
+  private async reportEmptyBoard(fieldId: number): Promise<void> {
+    const count = async (path: string): Promise<string> => {
+      try {
+        const body: unknown = await (await this.github.request("GET", path)).json();
+        return Array.isArray(body) ? String(body.length) : `not a list: ${Object.keys(body as object).join(",")}`;
+      } catch (error) {
+        return error instanceof Error ? error.message : "failed";
+      }
+    };
+    Sentry.logger.warn("The project returned no items", {
+      plain: await count(`${this.base}/items?per_page=5`),
+      fields_array: await count(`${this.base}/items?per_page=5&fields[]=${fieldId}`),
+      open_only: await count(`${this.base}/items?per_page=5&q=${encodeURIComponent("is:open")}`),
+      archived: await count(`${this.base}/items?per_page=5&q=${encodeURIComponent("is:archived")}`),
+      project: await count(this.base),
+      views: await count(`${this.base}/views?per_page=5`),
+    });
   }
 
   /** Moves a card to another column. An empty option clears the value. */

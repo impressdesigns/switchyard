@@ -12,7 +12,7 @@ export default defineConfig({
     name: "switchyard",
     // With a custom domain set, that is the only address the Worker answers on.
     ...(domain ? { domains: [domain], workersDev: false } : {}),
-    compatibilityDate: "2026-12-01",
+    compatibilityDate: "2026-12-22",
     entrypoint: "src/index.ts",
     observability: { enabled: true },
     env: {

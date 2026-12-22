@@ -31,6 +31,8 @@ export interface Check {
   /** SUCCESS, FAILURE, PENDING and the like, in GitHub's words. */
   state: string;
   url?: string;
+  /** The Actions workflow run it belongs to, when it has one, for running it again. */
+  run?: number;
 }
 
 export interface Reviewer {
@@ -130,7 +132,7 @@ export const PULL_REQUEST = `
           contexts(first: 100) {
             nodes {
               __typename
-              ... on CheckRun { name status conclusion detailsUrl }
+              ... on CheckRun { name status conclusion detailsUrl checkSuite { workflowRun { databaseId } } }
               ... on StatusContext { context statusState: state targetUrl }
             }
           }
@@ -169,6 +171,7 @@ interface CheckNode {
   status?: string;
   conclusion?: string | null;
   detailsUrl?: string | null;
+  checkSuite?: { workflowRun?: { databaseId?: number | null } | null } | null;
   context?: string;
   statusState?: string;
   targetUrl?: string | null;
@@ -241,6 +244,7 @@ function toCheck(node: CheckNode): Check {
     name: node.name ?? "",
     state: node.conclusion ?? node.status ?? "PENDING",
     url: node.detailsUrl ?? undefined,
+    run: node.checkSuite?.workflowRun?.databaseId ?? undefined,
   };
 }
 

@@ -8,7 +8,7 @@ import { Pill, Pills } from "../components/Pill";
 import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { Act, Reactions, Timeline, Write } from "../components/Timeline";
+import { Act, LockControl, Reactions, Timeline, Write } from "../components/Timeline";
 import { day, words } from "../components/words";
 import { type PullEditing, REVIEW_EVENTS, UPDATE_METHODS } from "../github/pull-request-editing";
 import type { Check, PullRequest } from "../github/pull-requests";
@@ -62,7 +62,10 @@ const VERDICTS: Record<string, string> = { COMMENT: "Comment", APPROVE: "Approve
 /** Where an open pull request stands on merging: reviews, conflicts and checks. */
 function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEditing; action: string }) {
   const hidden = { issue: pull.id, head: editing.head ?? "" };
-  const failed = pull.checks.filter((check) => outcome(check.state) === "failure").length;
+  const failing = pull.checks.filter((check) => outcome(check.state) === "failure");
+  const failed = failing.length;
+  // The workflow runs behind the failed checks. A check from outside Actions has none.
+  const failedRuns = [...new Set(failing.flatMap((check) => (check.run ? [check.run] : [])))];
   return (
     <Panel title="Merging">
       <ul class="checks">
@@ -95,7 +98,7 @@ function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEd
           ))}
         </ul>
       ) : null}
-      {editing.merge || editing.updateBranch ? (
+      {editing.merge || editing.updateBranch || (editing.push && failedRuns.length > 0) ? (
         <div class="write-row merge-row">
           {editing.merge ? (
             <form class="act" method="post" action={action}>
@@ -118,6 +121,14 @@ function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEd
           ) : null}
           {pull.autoMerge && editing.merge?.stopAuto ? (
             <Act action={action} what="auto-merge-stop" values={hidden} label="Turn off auto-merge" />
+          ) : null}
+          {editing.push && failedRuns.length > 0 ? (
+            <Act
+              action={action}
+              what="rerun"
+              values={{ issue: pull.id, runs: failedRuns.join(",") }}
+              label="Re-run failed checks"
+            />
           ) : null}
           {editing.updateBranch ? (
             <form class="act" method="post" action={action}>
@@ -273,12 +284,7 @@ function Side({ pull, editing, action }: { pull: PullRequest; editing: PullEditi
       {pull.can.close || pull.can.reopen ? (
         <SideItem title="Conversation">
           {pull.locked ? "Locked" : "Open to comments"}
-          <Act
-            action={action}
-            what={pull.locked ? "unlock" : "lock"}
-            values={hidden}
-            label={pull.locked ? "Unlock" : "Lock"}
-          />
+          <LockControl action={action} subject={pull.id} locked={pull.locked} />
         </SideItem>
       ) : null}
       <SideItem title="Participants">
@@ -320,6 +326,19 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
               <input type="hidden" name="what" value="title" />
               <input type="hidden" name="issue" value={pull.id} />
               <input class="field" name="title" value={pull.title} aria-label="Title" required />
+              <button class="button" type="submit">
+                Save
+              </button>
+            </form>
+          </details>
+        ) : null}
+        {pull.can.update && pull.state === "OPEN" ? (
+          <details class="issue-edit">
+            <summary>Change base</summary>
+            <form class="write" method="post" action={action}>
+              <input type="hidden" name="what" value="base" />
+              <input type="hidden" name="issue" value={pull.id} />
+              <input class="field" name="base" value={pull.base} aria-label="Base branch" required />
               <button class="button" type="submit">
                 Save
               </button>

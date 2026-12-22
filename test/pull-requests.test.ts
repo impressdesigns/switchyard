@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { edit, fakeGitHub, visit } from "./support";
+import { edit, fakeGitHub, rest, visit } from "./support";
 
 test("a pull request's page shows what GitHub holds for it", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
@@ -50,6 +50,8 @@ test("a pull request's page offers what the person may change", async () => {
     'name="what" value="merge"',
     "Turn off auto-merge",
     "Update branch",
+    'name="runs" value="99"',
+    "Change base",
     "Send review",
     "Convert to draft",
     'name="what" value="review-dismiss"',
@@ -153,4 +155,21 @@ test("a pull request's own changes go to GitHub as a pull request's", async () =
       ])
     ).status,
   ).toBe(400);
+
+  rest.length = 0;
+  await write([
+    ["what", "rerun"],
+    ["runs", "99,nonsense"],
+  ]);
+  expect(rest).toEqual([{ method: "POST", path: "/repos/example/app/actions/runs/99/rerun-failed-jobs" }]);
+  expect(
+    (
+      await write([
+        ["what", "base"],
+        ["base", "release"],
+      ])
+    ).variables,
+  ).toEqual({
+    input: { pullRequestId: "PR_7", baseRefName: "release" },
+  });
 });

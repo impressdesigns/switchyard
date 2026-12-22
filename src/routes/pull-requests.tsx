@@ -45,7 +45,7 @@ pullRequests.get("/orgs/:org/:repo/pull/:number{[0-9]+}", async (c) => {
 const COMMIT = /^[0-9a-f]{40,64}$/;
 
 /** The writes that differ from an issue's. Comments, reactions, artifacts and the rest are the same for both. */
-async function own({ what, target, client, text, one, id, all }: Asked): Promise<{ anchor: string } | undefined> {
+async function own({ what, target, at, client, text, one, id, all }: Asked): Promise<{ anchor: string } | undefined> {
   const update = (input: Record<string, unknown>) =>
     client.graphql(UPDATE_PULL, { input: { pullRequestId: target, ...input } });
   // The commit the page showed, so nothing pushed since is merged unseen.
@@ -111,6 +111,19 @@ async function own({ what, target, client, text, one, id, all }: Asked): Promise
       if (!id("review") || !text("message")) return undefined;
       await client.graphql(DISMISS_REVIEW, { review: id("review"), message: text("message") });
       return { anchor: `#${id("review")}` };
+    case "base":
+      if (!text("base")) return undefined;
+      await update({ baseRefName: text("base")?.trim() });
+      return done;
+    case "rerun": {
+      const runs = (text("runs") ?? "").split(",").filter((run) => /^[0-9]{1,20}$/.test(run));
+      if (runs.length === 0) return undefined;
+      // Running a workflow again is REST only.
+      for (const run of runs.slice(0, 20)) {
+        await client.request("POST", `/repos/${at.org}/${at.repo}/actions/runs/${run}/rerun-failed-jobs`);
+      }
+      return done;
+    }
     case "branch-delete":
       if (!id("branch")) return undefined;
       await client.graphql(DELETE_BRANCH, { branch: id("branch") });

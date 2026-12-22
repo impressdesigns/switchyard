@@ -21,13 +21,19 @@ import {
   ADD_SUB_ISSUE,
   ARTIFACT_TYPES,
   CLOSE_AS_DUPLICATE,
+  CREATE_BRANCH,
   createArtifact,
+  DELETE_ISSUE,
   deleteArtifact,
   find,
   MOVE_SUB_ISSUE,
+  PIN,
   REMOVE_BLOCKED_BY,
   REMOVE_RELATED,
   REMOVE_SUB_ISSUE,
+  transfer,
+  UNLINK_BRANCH,
+  UNPIN,
   updateArtifact,
 } from "../github/issue-links";
 import {
@@ -39,6 +45,7 @@ import {
   HIDE_COMMENT,
   HIDE_REASONS,
   LOCK,
+  LOCK_REASONS,
   PIN_COMMENT,
   REACTION_CONTENTS,
   REMOVE_REACTION,
@@ -59,6 +66,7 @@ export const issues = new Hono<AppBindings>();
 
 const REPOSITORY = /^[A-Za-z0-9._-]{1,100}$/;
 const NODE_ID = /^[A-Za-z0-9_=-]{1,200}$/;
+const COMMIT = /^[0-9a-f]{40,64}$/;
 const KINDS = new Set(["single", "multi", "text", "number", "date", "iteration"]);
 
 /** Each tie between this issue and another: the write, and which of the two goes where. */
@@ -153,6 +161,8 @@ export interface Asked {
   what: string;
   /** The id of the issue or pull request. */
   target: string;
+  /** The repository's owner and name, for a write that goes by address. */
+  at: { org: string; repo: string; number: number };
   client: GitHub;
   /** A value that is not blank. */
   text: (name: string) => string | undefined;
@@ -184,6 +194,8 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
     form.getAll(name).filter((each): each is string => typeof each === "string" && NODE_ID.test(each));
   const ids = all("id");
   let handled: { anchor: string } | undefined;
+  // Another page to show afterwards, when the issue has gone from this address.
+  let to: string | undefined;
   const what = form.get("what");
   const target = id("issue");
   const client = github(c);
@@ -234,7 +246,7 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
       own &&
       typeof what === "string" &&
       // biome-ignore lint/suspicious/noAssignInExpressions: the answer is both the test and the result.
-      (handled = await own({ what, target, client, text, one, id, all }))
+      (handled = await own({ what, target, at, client, text, one, id, all }))
     ) {
       anchor = handled.anchor;
     } else if (typeof what === "string" && what in TIES) {
@@ -253,8 +265,19 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
     } else if (what === "close" && one("reason", CLOSE_REASONS)) {
       await client.graphql(CLOSE, { issue: target, reason: one("reason", CLOSE_REASONS) });
     } else if (what === "reopen") await client.graphql(REOPEN, { issue: target });
-    else if (what === "lock") await client.graphql(LOCK, { id: target });
-    else if (what === "unlock") await client.graphql(UNLOCK, { id: target });
+    else if (what === "lock") await client.graphql(LOCK, { id: target, reason: one("reason", LOCK_REASONS) ?? null });
+    else if (what === "pin") await client.graphql(PIN, { issue: target });
+    else if (what === "unpin") await client.graphql(UNPIN, { issue: target });
+    else if (what === "branch-add" && COMMIT.test(text("head") ?? "")) {
+      await client.graphql(CREATE_BRANCH, { issue: target, from: text("head"), name: text("name")?.trim() ?? null });
+    } else if (what === "branch-remove" && id("branch")) await client.graphql(UNLINK_BRANCH, { branch: id("branch") });
+    else if (what === "transfer" && text("named")) {
+      to = await transfer(client, target, text("named") ?? "", at.org);
+      if (!to) return c.text("No repository by that name was found.", 400);
+    } else if (what === "delete") {
+      await client.graphql(DELETE_ISSUE, { issue: target });
+      to = "/issues";
+    } else if (what === "unlock") await client.graphql(UNLOCK, { id: target });
     else if (what === "subscribe" && one("state", ["SUBSCRIBED", "UNSUBSCRIBED"])) {
       await client.graphql(SUBSCRIBE, { id: target, state: one("state", ["SUBSCRIBED", "UNSUBSCRIBED"]) });
     } else if (what === "assignees") await setAssignees(client, target, ids);
@@ -272,5 +295,5 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
     return c.text(`GitHub did not make the change: ${error instanceof Error ? error.message : "unknown error"}`, 502);
   }
   track(c, isPullRequest ? "pull request edited" : "issue edited", { what: String(what) });
-  return c.redirect(`${(isPullRequest ? pullPath : issuePath)(at.org, at.repo, at.number)}${anchor}`, 303);
+  return c.redirect(to ?? `${(isPullRequest ? pullPath : issuePath)(at.org, at.repo, at.number)}${anchor}`, 303);
 }

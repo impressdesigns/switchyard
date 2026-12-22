@@ -65,7 +65,16 @@ export interface Issue {
   body: string;
   bodyHTML: string;
   /** What the signed-in person may do to the issue itself. */
-  can: { update: boolean; close: boolean; reopen: boolean; react: boolean; subscribe: boolean };
+  can: {
+    update: boolean;
+    close: boolean;
+    reopen: boolean;
+    react: boolean;
+    subscribe: boolean;
+    delete: boolean;
+    /** Pinning, transferring and making branches, which take write access to the repository. */
+    push: boolean;
+  };
   locked: boolean;
   pinned: boolean;
   subscription?: string;
@@ -82,7 +91,10 @@ export interface Issue {
   blocking: Linked[];
   related: Linked[];
   pullRequests: Linked[];
-  branches: string[];
+  /** Branches made for this issue. */
+  branches: { id: string; name: string }[];
+  /** The newest commit of the default branch, which a new branch for the issue starts from. */
+  head?: string;
   participants: Person[];
   reactions: Reaction[];
   /** Comments and the events between them, oldest first. */
@@ -99,9 +111,11 @@ export const ISSUE = `
   query($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       planningStatuses(first: 20) { nodes { name } }
+      viewerPermission
+      defaultBranchRef { target { oid } }
       issue(number: $number) {
         id title number url state stateReason createdAt updatedAt closedAt body bodyHTML
-        viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe
+        viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe viewerCanDelete
         locked isPinned viewerSubscription
         author { login avatarUrl }
         status { name }
@@ -125,7 +139,7 @@ export const ISSUE = `
         closedByPullRequestsReferences(first: 10) {
           nodes { number title url pullRequestState: state isDraft repository { name owner { login } } }
         }
-        linkedBranches(first: 10) { nodes { ref { name } } }
+        linkedBranches(first: 10) { nodes { id ref { name } } }
         participants(first: 20) { nodes { login avatarUrl } }
         ${REACTIONS}
         comments { totalCount }
@@ -154,6 +168,8 @@ export interface List<T> {
 interface IssueAnswer {
   repository: {
     planningStatuses?: List<{ name: string }> | null;
+    viewerPermission?: string | null;
+    defaultBranchRef?: { target?: { oid: string } | null } | null;
     issue: {
       id: string;
       title: string;
@@ -171,6 +187,7 @@ interface IssueAnswer {
       viewerCanReopen?: boolean;
       viewerCanReact?: boolean;
       viewerCanSubscribe?: boolean;
+      viewerCanDelete?: boolean;
       locked?: boolean;
       isPinned?: boolean | null;
       viewerSubscription?: string | null;
@@ -192,7 +209,7 @@ interface IssueAnswer {
       blocking?: List<LinkedNode> | null;
       relatesTo?: List<LinkedNode> | null;
       closedByPullRequestsReferences?: List<LinkedNode> | null;
-      linkedBranches?: List<{ ref?: { name: string } | null }> | null;
+      linkedBranches?: List<{ id: string; ref?: { name: string } | null }> | null;
       participants?: List<Person> | null;
       reactionGroups?: ReactionGroupNode[] | null;
       comments?: { totalCount: number } | null;
@@ -290,6 +307,8 @@ export async function issue(github: GitHub, owner: string, name: string, number:
       reopen: found.viewerCanReopen ?? false,
       react: found.viewerCanReact ?? false,
       subscribe: found.viewerCanSubscribe ?? false,
+      delete: found.viewerCanDelete ?? false,
+      push: ["WRITE", "MAINTAIN", "ADMIN"].includes(answer?.repository?.viewerPermission ?? ""),
     },
     locked: found.locked ?? false,
     pinned: found.isPinned ?? false,
@@ -319,7 +338,10 @@ export async function issue(github: GitHub, owner: string, name: string, number:
     blocking: present(found.blocking).map((node) => toLinked(node, true)),
     related: present(found.relatesTo).map((node) => toLinked(node, true)),
     pullRequests: present(found.closedByPullRequestsReferences).map((node) => toLinked(node, false)),
-    branches: present(found.linkedBranches).flatMap((branch) => (branch.ref ? [branch.ref.name] : [])),
+    branches: present(found.linkedBranches).flatMap((branch) =>
+      branch.ref ? [{ id: branch.id, name: branch.ref.name }] : [],
+    ),
+    head: answer?.repository?.defaultBranchRef?.target?.oid,
     participants: present(found.participants),
     reactions: toReactions(found.reactionGroups),
     timeline,

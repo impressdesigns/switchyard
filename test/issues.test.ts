@@ -39,7 +39,7 @@ test("an issue's page shows what GitHub holds for it", async () => {
   expect(page).not.toContain("<p>Buy things</p>");
   expect(page.match(/class="side-none"/g)).toHaveLength(2);
   // Milestone is the one part octocat may not change here.
-  expect(page.match(/<summary>Edit<\/summary>/g)).toHaveLength(11);
+  expect(page.match(/<summary>Edit<\/summary>/g)).toHaveLength(13);
   expect(page).toContain('name="was:F_2" value="2026-02-03"');
   expect(page).not.toContain("PF_0");
 });
@@ -271,4 +271,52 @@ test("ties to other issues are written the right way round, and artifacts go ove
     { method: "PATCH", path: "/repos/example/app/issues/5/artifacts/2", body: { name: "Mockup", body: "<p>New</p>" } },
     { method: "DELETE", path: "/repos/example/app/issues/5/artifacts/1", body: undefined },
   ]);
+});
+
+test("an issue can be moved, deleted and given a branch, and the page goes where the issue went", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const write = async (fields: [string, string][]) => {
+    sent.length = 0;
+    const response = await edit([["issue", "I_5"], ...fields]);
+    const made = sent.filter((each) => each.query.includes("mutation"));
+    return { status: response.status, to: response.headers.get("Location"), variables: made[0]?.variables };
+  };
+
+  const moved = await write([
+    ["what", "transfer"],
+    ["named", "other"],
+  ]);
+  expect(moved.to).toBe("/orgs/example/other/issues/3");
+  expect(moved.variables).toEqual({ issue: "I_5", repository: "R_other" });
+  expect((await write([["what", "delete"]])).to).toBe("/issues");
+  expect(
+    (
+      await write([
+        ["what", "branch-add"],
+        ["head", "c".repeat(40)],
+        ["name", " fix/it "],
+      ])
+    ).variables,
+  ).toEqual({
+    issue: "I_5",
+    from: "c".repeat(40),
+    name: "fix/it",
+  });
+  expect(
+    (
+      await write([
+        ["what", "branch-add"],
+        ["head", "main"],
+      ])
+    ).status,
+  ).toBe(400);
+  expect(
+    (
+      await write([
+        ["what", "lock"],
+        ["reason", "SPAM"],
+      ])
+    ).variables,
+  ).toEqual({ id: "I_5", reason: "SPAM" });
 });

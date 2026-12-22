@@ -5,7 +5,7 @@ import { Pill } from "../components/Pill";
 import { Row, Rows } from "../components/Rows";
 import { State } from "../components/State";
 import { day } from "../components/words";
-import type { Kind, Listed, Listing, RepositoryChoice } from "../github/lists";
+import type { Kind, Listed, Listing } from "../github/lists";
 
 const READY_MADE: Record<Kind, { name: string; filter: string }[]> = {
   issue: [
@@ -120,40 +120,6 @@ export function ListPage({ kind, listing, filter, viewer }: ListPageProps) {
           Next
         </a>
       ) : null}
-    </Layout>
-  );
-}
-
-interface NewIssuePageProps {
-  repositories: RepositoryChoice[];
-  /** The repository to start on, as owner/name. */
-  chosen?: string;
-  viewer: Viewer;
-}
-
-export function NewIssuePage({ repositories, chosen, viewer }: NewIssuePageProps) {
-  return (
-    <Layout title="New issue" section="Issues" viewer={viewer} path="/issues/new">
-      <Panel title="New issue">
-        {repositories.length === 0 ? (
-          <Empty>There is no repository you can open an issue in.</Empty>
-        ) : (
-          <form class="write new-issue" method="post" action="/issues/new">
-            <select class="field" name="repository" aria-label="Repository">
-              {repositories.map((repository) => (
-                <option value={repository.id} selected={repository.name === chosen}>
-                  {repository.name}
-                </option>
-              ))}
-            </select>
-            <input class="field" name="title" placeholder="Title" aria-label="Title" required />
-            <textarea class="field" name="body" rows={10} aria-label="Markdown" />
-            <button class="button" type="submit">
-              Open issue
-            </button>
-          </form>
-        )}
-      </Panel>
     </Layout>
   );
 }

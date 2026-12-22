@@ -1,3 +1,4 @@
+import preview from "../client/preview.js?raw";
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
 import { ChooseMany, ChooseOne, EditForm, FieldEditor } from "../components/Editors";
@@ -312,7 +313,14 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
   const action = `${path}/edit`;
   const hidden = { issue: issue.id };
   return (
-    <Layout title={`${issue.title} · ${issue.repository} #${issue.number}`} viewer={viewer} path={path} width="wide">
+    <Layout
+      title={`${issue.title} · ${issue.repository} #${issue.number}`}
+      viewer={viewer}
+      path={path}
+      width="wide"
+      data={{ repository: `${issue.organization}/${issue.repository}` }}
+      scripts={[preview]}
+    >
       <header class="issue-head">
         <h1 class="issue-title">
           {issue.title} <span class="issue-number">#{issue.number}</span>
@@ -401,6 +409,12 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
             {issue.can.update ? (
               <div class="sub-issue">
                 <Ties action={action} issue={issue.id} what="sub" items={[]} />
+                <a
+                  class="button"
+                  href={`/orgs/${issue.organization}/${issue.repository}/issues/new?parent=${issue.id}`}
+                >
+                  New sub-issue
+                </a>
               </div>
             ) : null}
           </Panel>

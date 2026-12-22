@@ -181,15 +181,14 @@ export async function list(
 }
 
 export interface RepositoryChoice {
-  id: string;
-  /** owner/name */
+  owner: string;
   name: string;
 }
 
 export const REPOSITORIES = `
   query($query: String!) {
     search(query: $query, type: REPOSITORY, first: 100) {
-      nodes { ... on Repository { id nameWithOwner hasIssuesEnabled viewerCanCreateIssues } }
+      nodes { ... on Repository { name owner { login } hasIssuesEnabled viewerCanCreateIssues } }
     }
   }
 `;
@@ -197,8 +196,8 @@ export const REPOSITORIES = `
 interface RepositoriesAnswer {
   search?: {
     nodes: ({
-      id?: string;
-      nameWithOwner?: string;
+      name?: string;
+      owner?: { login: string };
       hasIssuesEnabled?: boolean;
       viewerCanCreateIssues?: boolean;
     } | null)[];
@@ -220,30 +219,135 @@ export async function repositories(github: GitHub, orgs: string[]): Promise<Repo
   return answers
     .flatMap((answer) => answer.search?.nodes ?? [])
     .flatMap((node) =>
-      node?.id && node.nameWithOwner && node.hasIssuesEnabled && node.viewerCanCreateIssues
-        ? [{ id: node.id, name: node.nameWithOwner }]
+      node?.name && node.owner && node.hasIssuesEnabled && node.viewerCanCreateIssues
+        ? [{ owner: node.owner.login, name: node.name }]
         : [],
     );
 }
 
-export const CREATE_ISSUE = `
-  mutation($repository: ID!, $title: String!, $body: String) {
-    createIssue(input: { repositoryId: $repository, title: $title, body: $body }) {
-      issue { number repository { name owner { login } } }
+export interface Named {
+  id: string;
+  name: string;
+  color?: string;
+  avatarUrl?: string;
+}
+
+export interface Template {
+  /** Its file, which names it in an address. */
+  file: string;
+  name: string;
+  about?: string;
+  title?: string;
+  body?: string;
+}
+
+/** What a new issue in one repository can be given as it is opened. */
+export interface NewIssueChoices {
+  repository: string;
+  types: Named[];
+  labels: Named[];
+  people: Named[];
+  milestones: Named[];
+  templates: Template[];
+}
+
+export const NEW_ISSUE = `
+  query($owner: String!, $name: String!) {
+    repository(owner: $owner, name: $name) {
+      id hasIssuesEnabled viewerCanCreateIssues viewerPermission
+      issueTypes(first: 50) { nodes { id name color } }
+      labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color } }
+      assignableUsers(first: 100) { nodes { id login avatarUrl } }
+      milestones(first: 50, states: [OPEN]) { nodes { id title } }
+      issueTemplates { filename name about title body }
     }
   }
 `;
 
-/** Opens an issue and returns the address of its page here. */
-export async function createIssue(
+interface Nodes<T> {
+  nodes: (T | null)[];
+}
+
+interface TemplateNode {
+  filename: string;
+  name: string;
+  about?: string | null;
+  title?: string | null;
+  body?: string | null;
+}
+
+interface NewIssueAnswer {
+  repository?: {
+    id: string;
+    hasIssuesEnabled?: boolean;
+    viewerCanCreateIssues?: boolean;
+    viewerPermission?: string | null;
+    issueTypes?: Nodes<Named> | null;
+    labels?: Nodes<Named> | null;
+    assignableUsers?: Nodes<{ id: string; login: string; avatarUrl: string }> | null;
+    milestones?: Nodes<{ id: string; title: string }> | null;
+    issueTemplates?: TemplateNode[] | null;
+  } | null;
+}
+
+function all<T>(list: Nodes<T> | null | undefined): T[] {
+  return (list?.nodes ?? []).filter((node): node is T => node !== null);
+}
+
+/**
+ * The choices for a new issue in a repository, or nothing where the person
+ * may not open one. Labels, people and milestones are offered to those who
+ * may set them, which takes triage access; GitHub drops them from anyone else.
+ */
+export async function newIssueChoices(
   github: GitHub,
-  repository: string,
-  title: string,
-  body: string | undefined,
-): Promise<string | undefined> {
+  owner: string,
+  name: string,
+): Promise<NewIssueChoices | undefined> {
+  const answer = await github.graphql<NewIssueAnswer>(NEW_ISSUE, { owner, name }, true).catch(() => undefined);
+  const repository = answer?.repository;
+  if (!repository?.hasIssuesEnabled || !repository.viewerCanCreateIssues) return undefined;
+  const sorts = ["TRIAGE", "WRITE", "MAINTAIN", "ADMIN"].includes(repository.viewerPermission ?? "");
+  return {
+    repository: repository.id,
+    types: all(repository.issueTypes),
+    labels: sorts ? all(repository.labels) : [],
+    people: sorts
+      ? all(repository.assignableUsers).map((user) => ({ id: user.id, name: user.login, avatarUrl: user.avatarUrl }))
+      : [],
+    milestones: sorts ? all(repository.milestones).map((each) => ({ id: each.id, name: each.title })) : [],
+    templates: (repository.issueTemplates ?? []).map((template) => ({
+      file: template.filename,
+      name: template.name,
+      about: template.about ?? undefined,
+      title: template.title ?? undefined,
+      body: template.body ?? undefined,
+    })),
+  };
+}
+
+export interface NewIssue {
+  repositoryId: string;
+  title: string;
+  body?: string;
+  issueTypeId?: string;
+  labelIds?: string[];
+  assigneeIds?: string[];
+  milestoneId?: string;
+  parentIssueId?: string;
+}
+
+export const CREATE_ISSUE = `
+  mutation($input: CreateIssueInput!) {
+    createIssue(input: $input) { issue { number repository { name owner { login } } } }
+  }
+`;
+
+/** Opens an issue and returns the address of its page here. */
+export async function createIssue(github: GitHub, input: NewIssue): Promise<string | undefined> {
   const answer = await github.graphql<{
     createIssue?: { issue?: { number: number; repository: { name: string; owner: { login: string } } } | null };
-  }>(CREATE_ISSUE, { repository, title, body });
+  }>(CREATE_ISSUE, { input });
   const made = answer.createIssue?.issue;
   return made ? issuePath(made.repository.owner.login, made.repository.name, made.number) : undefined;
 }

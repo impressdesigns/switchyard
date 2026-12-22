@@ -1,3 +1,4 @@
+import preview from "../client/preview.js?raw";
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
 import { ChooseMany, ChooseOne, EditForm, FieldEditor } from "../components/Editors";
@@ -314,7 +315,14 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
   const hidden = { issue: pull.id };
   const state = pull.isDraft && pull.state === "OPEN" ? "Draft" : words(pull.state);
   return (
-    <Layout title={`${pull.title} · ${pull.repository} #${pull.number}`} viewer={viewer} path={path} width="wide">
+    <Layout
+      title={`${pull.title} · ${pull.repository} #${pull.number}`}
+      viewer={viewer}
+      path={path}
+      width="wide"
+      data={{ repository: `${pull.organization}/${pull.repository}` }}
+      scripts={[preview]}
+    >
       <header class="issue-head">
         <h1 class="issue-title">
           {pull.title} <span class="issue-number">#{pull.number}</span>

@@ -71,6 +71,8 @@ export interface PullRequest {
   can: { update: boolean; close: boolean; reopen: boolean; react: boolean; subscribe: boolean };
   locked: boolean;
   subscription?: string;
+  /** Whether the signed-in person opened it. */
+  mine: boolean;
   base: string;
   /** The branch the changes come from, with its owner when that is a fork. */
   head: string;
@@ -113,7 +115,7 @@ export const PULL_REQUEST = `
       pullRequest(number: $number) {
         id title number url state isDraft createdAt mergedAt body bodyHTML
         viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe
-        locked viewerSubscription
+        locked viewerSubscription viewerDidAuthor
         author { login avatarUrl }
         mergedBy { login }
         planningStatus { name }
@@ -192,6 +194,7 @@ interface PullRequestAnswer {
       viewerCanSubscribe?: boolean;
       locked?: boolean;
       viewerSubscription?: string | null;
+      viewerDidAuthor?: boolean;
       author?: Person | null;
       mergedBy?: { login: string } | null;
       planningStatus?: { name: string } | null;
@@ -305,6 +308,7 @@ export async function pullRequest(
     },
     locked: found.locked ?? false,
     subscription: found.viewerSubscription ?? undefined,
+    mine: found.viewerDidAuthor ?? false,
     base: found.baseRefName,
     head:
       found.isCrossRepository && found.headRepositoryOwner

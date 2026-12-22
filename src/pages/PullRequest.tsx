@@ -1,5 +1,6 @@
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
+import { ChooseMany, ChooseOne, EditForm, FieldEditor } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
 import { LinkedList, People } from "../components/Linked";
 import { Panel } from "../components/Panel";
@@ -9,6 +10,7 @@ import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
 import { Act, Reactions, Timeline, Write } from "../components/Timeline";
 import { day, words } from "../components/words";
+import { type PullEditing, REVIEW_EVENTS, UPDATE_METHODS } from "../github/pull-request-editing";
 import type { Check, PullRequest } from "../github/pull-requests";
 
 const PASSED = new Set(["SUCCESS"]);
@@ -54,8 +56,12 @@ const MERGE_STATES: Record<string, string> = {
   UNKNOWN: "GitHub is still working out whether it can merge",
 };
 
+const HOW: Record<string, string> = { MERGE: "Merge commit", SQUASH: "Squash", REBASE: "Rebase" };
+const VERDICTS: Record<string, string> = { COMMENT: "Comment", APPROVE: "Approve", REQUEST_CHANGES: "Request changes" };
+
 /** Where an open pull request stands on merging: reviews, conflicts and checks. */
-function Merging({ pull }: { pull: PullRequest }) {
+function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEditing; action: string }) {
+  const hidden = { issue: pull.id, head: editing.head ?? "" };
   const failed = pull.checks.filter((check) => outcome(check.state) === "failure").length;
   return (
     <Panel title="Merging">
@@ -89,6 +95,47 @@ function Merging({ pull }: { pull: PullRequest }) {
           ))}
         </ul>
       ) : null}
+      {editing.merge || editing.updateBranch ? (
+        <div class="write-row merge-row">
+          {editing.merge ? (
+            <form class="act" method="post" action={action}>
+              <input type="hidden" name="issue" value={pull.id} />
+              <input type="hidden" name="head" value={editing.head ?? ""} />
+              <select class="field" name="method" aria-label="How to merge">
+                {editing.merge.methods.map((method) => (
+                  <option value={method}>{HOW[method] ?? words(method)}</option>
+                ))}
+              </select>
+              <button class="button" type="submit" name="what" value="merge">
+                Merge
+              </button>
+              {editing.merge.auto && !pull.autoMerge ? (
+                <button class="button" type="submit" name="what" value="auto-merge">
+                  Merge when ready
+                </button>
+              ) : null}
+            </form>
+          ) : null}
+          {pull.autoMerge && editing.merge?.stopAuto ? (
+            <Act action={action} what="auto-merge-stop" values={hidden} label="Turn off auto-merge" />
+          ) : null}
+          {editing.updateBranch ? (
+            <form class="act" method="post" action={action}>
+              <input type="hidden" name="what" value="update-branch" />
+              <input type="hidden" name="issue" value={pull.id} />
+              <input type="hidden" name="head" value={editing.head ?? ""} />
+              <select class="field" name="method" aria-label="How to update the branch">
+                {UPDATE_METHODS.map((method) => (
+                  <option value={method}>{words(method)}</option>
+                ))}
+              </select>
+              <button class="button" type="submit">
+                Update branch
+              </button>
+            </form>
+          ) : null}
+        </div>
+      ) : null}
     </Panel>
   );
 }
@@ -101,11 +148,23 @@ const REVIEWS: Record<string, string> = {
   DISMISSED: "dismissed",
 };
 
-function Side({ pull, action }: { pull: PullRequest; action: string }) {
+function Side({ pull, editing, action }: { pull: PullRequest; editing: PullEditing; action: string }) {
   const hidden = { issue: pull.id };
   return (
     <>
-      <SideItem title="Reviewers">
+      <SideItem
+        title="Reviewers"
+        edit={
+          editing.reviewers ? (
+            <EditForm action={action} what="reviewers" hidden={hidden}>
+              <ChooseMany name="person" {...editing.reviewers.people} />
+              {editing.reviewers.teams.options.length > 0 ? (
+                <ChooseMany name="team" {...editing.reviewers.teams} />
+              ) : null}
+            </EditForm>
+          ) : null
+        }
+      >
         {pull.reviewers.length > 0
           ? pull.reviewers.map((reviewer) => (
               <span class="side-person">
@@ -115,8 +174,28 @@ function Side({ pull, action }: { pull: PullRequest; action: string }) {
             ))
           : null}
       </SideItem>
-      <SideItem title="Assignees">{pull.assignees.length > 0 ? <People people={pull.assignees} /> : null}</SideItem>
-      <SideItem title="Labels">
+      <SideItem
+        title="Assignees"
+        edit={
+          editing.assignees ? (
+            <EditForm action={action} what="assignees" hidden={hidden}>
+              <ChooseMany name="id" {...editing.assignees} />
+            </EditForm>
+          ) : null
+        }
+      >
+        {pull.assignees.length > 0 ? <People people={pull.assignees} /> : null}
+      </SideItem>
+      <SideItem
+        title="Labels"
+        edit={
+          editing.labels ? (
+            <EditForm action={action} what="labels" hidden={hidden}>
+              <ChooseMany name="id" {...editing.labels} />
+            </EditForm>
+          ) : null
+        }
+      >
         {pull.labels.length > 0 ? (
           <Pills>
             {pull.labels.map((label) => (
@@ -125,7 +204,18 @@ function Side({ pull, action }: { pull: PullRequest; action: string }) {
           </Pills>
         ) : null}
       </SideItem>
-      <SideItem title="Status">{pull.status}</SideItem>
+      <SideItem
+        title="Status"
+        edit={
+          editing.status ? (
+            <EditForm action={action} what="status" hidden={hidden}>
+              <ChooseOne name="id" label="Status" clearable={false} {...editing.status} />
+            </EditForm>
+          ) : null
+        }
+      >
+        {pull.status}
+      </SideItem>
       <SideItem title="Projects">
         {pull.projects.length > 0
           ? pull.projects.map((project) => (
@@ -140,7 +230,34 @@ function Side({ pull, action }: { pull: PullRequest; action: string }) {
             ))
           : null}
       </SideItem>
-      <SideItem title="Milestone">{pull.milestone}</SideItem>
+      {editing.projects
+        .filter((project) => project.fields.length > 0)
+        .map((project) => (
+          <SideItem
+            title={`${project.title} fields`}
+            edit={
+              <EditForm action={action} what="project" hidden={{ project: project.projectId, item: project.itemId }}>
+                {project.fields.map((field) => (
+                  <FieldEditor field={field} />
+                ))}
+              </EditForm>
+            }
+          >
+            {project.fields.filter((field) => field.current.length > 0).length} of {project.fields.length} set
+          </SideItem>
+        ))}
+      <SideItem
+        title="Milestone"
+        edit={
+          editing.milestone ? (
+            <EditForm action={action} what="milestone" hidden={hidden}>
+              <ChooseOne name="id" label="Milestone" {...editing.milestone} />
+            </EditForm>
+          ) : null
+        }
+      >
+        {pull.milestone}
+      </SideItem>
       <SideItem title="Development">{pull.issues.length > 0 ? <LinkedList items={pull.issues} /> : null}</SideItem>
       <SideItem title="Notifications">
         {pull.subscription ? words(pull.subscription) : null}
@@ -181,12 +298,14 @@ function Side({ pull, action }: { pull: PullRequest; action: string }) {
 
 interface PullRequestPageProps {
   pull: PullRequest;
+  editing: PullEditing;
   viewer: Viewer;
   path: string;
 }
 
-export function PullRequestPage({ pull, viewer, path }: PullRequestPageProps) {
+export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPageProps) {
   const action = `${path}/edit`;
+  const hidden = { issue: pull.id };
   const state = pull.isDraft && pull.state === "OPEN" ? "Draft" : words(pull.state);
   return (
     <Layout title={`${pull.title} · ${pull.repository} #${pull.number}`} viewer={viewer} path={path} width="wide">
@@ -194,6 +313,19 @@ export function PullRequestPage({ pull, viewer, path }: PullRequestPageProps) {
         <h1 class="issue-title">
           {pull.title} <span class="issue-number">#{pull.number}</span>
         </h1>
+        {pull.can.update ? (
+          <details class="issue-edit">
+            <summary>Edit title</summary>
+            <form class="write" method="post" action={action}>
+              <input type="hidden" name="what" value="title" />
+              <input type="hidden" name="issue" value={pull.id} />
+              <input class="field" name="title" value={pull.title} aria-label="Title" required />
+              <button class="button" type="submit">
+                Save
+              </button>
+            </form>
+          </details>
+        ) : null}
         <div class="issue-about">
           <span class="issue-state issue-state-named">
             <State {...pull} />
@@ -218,12 +350,22 @@ export function PullRequestPage({ pull, viewer, path }: PullRequestPageProps) {
           </a>
         </div>
       </header>
-      <WithSide side={<Side pull={pull} action={action} />}>
+      <WithSide side={<Side pull={pull} editing={editing} action={action} />}>
         <section class="panel">
           <div class="comment-head">
             {pull.author ? <Avatar src={pull.author.avatarUrl} size="small" /> : null}
             <strong>{pull.author?.login ?? "ghost"}</strong>
             <time datetime={pull.createdAt}>{day(pull.createdAt)}</time>
+            {pull.can.update ? (
+              <details class="more more-end">
+                <summary class="button" title="Change the description">
+                  …
+                </summary>
+                <div class="more-items">
+                  <Write action={action} what="body" values={hidden} body={pull.body} label="Save" optional />
+                </div>
+              </details>
+            ) : null}
           </div>
           <Prose html={pull.bodyHTML} />
           <Reactions action={action} subject={pull.id} reactions={pull.reactions} can={pull.can.react} />
@@ -251,10 +393,53 @@ export function PullRequestPage({ pull, viewer, path }: PullRequestPageProps) {
           </ul>
         </Panel>
         <Artifacts artifacts={pull.artifacts} action={pull.can.update ? action : undefined} />
-        <Timeline items={pull.timeline} action={action} />
-        {pull.state === "OPEN" ? <Merging pull={pull} /> : null}
+        <Timeline items={pull.timeline} action={action} dismiss={editing.push ? pull.id : undefined} />
+        {pull.state === "OPEN" ? <Merging pull={pull} editing={editing} action={action} /> : null}
+        {pull.state === "OPEN" && !pull.mine ? (
+          <Panel title="Review">
+            <form class="write" method="post" action={action}>
+              <input type="hidden" name="what" value="review" />
+              <input type="hidden" name="issue" value={pull.id} />
+              <textarea class="field" name="body" rows={4} aria-label="Markdown" />
+              <span class="act">
+                <select class="field" name="event" aria-label="Verdict">
+                  {REVIEW_EVENTS.map((event) => (
+                    <option value={event}>{VERDICTS[event]}</option>
+                  ))}
+                </select>
+                <button class="button" type="submit">
+                  Send review
+                </button>
+              </span>
+            </form>
+          </Panel>
+        ) : null}
         <section class="panel">
-          <Write action={action} what="comment" values={{ issue: pull.id }} label="Comment" />
+          <Write action={action} what="comment" values={hidden} label="Comment" />
+          <div class="write-row">
+            {pull.state === "OPEN" && pull.can.update ? (
+              <Act
+                action={action}
+                what={pull.isDraft ? "ready" : "draft"}
+                values={hidden}
+                label={pull.isDraft ? "Ready for review" : "Convert to draft"}
+              />
+            ) : null}
+            {pull.state === "OPEN" && pull.can.close ? (
+              <Act action={action} what="close" values={hidden} label="Close" />
+            ) : null}
+            {pull.state === "CLOSED" && pull.can.reopen ? (
+              <Act action={action} what="reopen" values={hidden} label="Reopen" />
+            ) : null}
+            {editing.branch ? (
+              <Act
+                action={action}
+                what="branch-delete"
+                values={{ ...hidden, branch: editing.branch }}
+                label="Delete branch"
+              />
+            ) : null}
+          </div>
         </section>
       </WithSide>
     </Layout>

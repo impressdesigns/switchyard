@@ -103,6 +103,49 @@ export function fakeGitHub(
       const { name, number } = body.variables;
       return Response.json({ data: { repository: { issue: { id: `I_${name}_${number}` } } } });
     }
+    if (body.query.includes("viewerCanUpdateBranch")) {
+      const people = [
+        { id: "U_1", login: "octocat", avatarUrl: "https://avatars.example/octocat" },
+        { id: "U_2", login: "hubot", avatarUrl: "https://avatars.example/hubot" },
+      ];
+      return Response.json({
+        data: {
+          repository: {
+            viewerPermission: "WRITE",
+            viewerDefaultMergeMethod: "SQUASH",
+            mergeCommitAllowed: true,
+            squashMergeAllowed: true,
+            rebaseMergeAllowed: false,
+            autoMergeAllowed: true,
+            assignableUsers: { nodes: people },
+            labels: { nodes: [{ id: "L_1", name: "chore", color: "ededed" }] },
+            milestones: { nodes: [{ id: "M_1", title: "Launch" }] },
+            planningStatuses: { nodes: [{ id: "S_1", name: "In review" }] },
+            pullRequest: {
+              state: "OPEN",
+              isDraft: false,
+              headRefOid: "a".repeat(40),
+              headRef: { id: "REF_1" },
+              author: { login: "octocat" },
+              viewerCanAssign: true,
+              viewerCanLabel: true,
+              viewerCanUpdate: true,
+              viewerCanSetPlanningStatus: true,
+              viewerCanUpdateBranch: true,
+              viewerCanEnableAutoMerge: true,
+              viewerCanDisableAutoMerge: true,
+              viewerCanDeleteHeadRef: true,
+              assignees: { nodes: [{ id: "U_1" }] },
+              labels: { nodes: [{ id: "L_1" }] },
+              milestone: null,
+              planningStatus: { id: "S_1" },
+              reviewRequests: { nodes: [{ requestedReviewer: { id: "T_1", name: "Platform" } }] },
+              projectItems: { nodes: [] },
+            },
+          },
+        },
+      });
+    }
     if (body.query.includes("viewerCanAssign")) {
       return Response.json({
         data: {

@@ -2,6 +2,7 @@
 
 import { Hono } from "hono";
 import { type AppBindings, type AppContext, github, organization, render, sameOrigin, viewerOf } from "../app";
+import type { GitHub } from "../github/app";
 import {
   editing,
   type FieldChange,
@@ -145,10 +146,32 @@ function changedFields(form: FormData): FieldChange[] {
   return changes;
 }
 
-issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", (c) => change(c, false));
+issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", (c) => change(c));
 
-/** Makes the one change a form on an issue's or a pull request's page asks for, then shows the page again. */
-export async function change(c: AppContext, isPullRequest: boolean): Promise<Response> {
+/** A form's request, read and checked, for a page's own writes. */
+export interface Asked {
+  what: string;
+  /** The id of the issue or pull request. */
+  target: string;
+  client: GitHub;
+  /** A value that is not blank. */
+  text: (name: string) => string | undefined;
+  /** One of a fixed set of words. */
+  one: (name: string, allowed: string[]) => string | undefined;
+  id: (name: string) => string | undefined;
+  /** Every id sent under a name. */
+  all: (name: string) => string[];
+}
+
+/** A page's own writes. It answers with where on the page to come back to, or nothing when the change is not its. */
+export type Own = (asked: Asked) => Promise<{ anchor: string } | undefined>;
+
+/**
+ * Makes the one change a form on an issue's or a pull request's page asks for, then shows the page again.
+ * A pull request's page passes the writes that are its own, which are tried before an issue's.
+ */
+export async function change(c: AppContext, own?: Own): Promise<Response> {
+  const isPullRequest = own !== undefined;
   if (!sameOrigin(c)) return c.text("Cross-site request refused.", 403);
   const at = named(c);
   if (!at) return c.notFound();
@@ -157,7 +180,10 @@ export async function change(c: AppContext, isPullRequest: boolean): Promise<Res
     const value = form.get(name);
     return typeof value === "string" && NODE_ID.test(value) ? value : undefined;
   };
-  const ids = form.getAll("id").filter((each): each is string => typeof each === "string" && NODE_ID.test(each));
+  const all = (name: string) =>
+    form.getAll(name).filter((each): each is string => typeof each === "string" && NODE_ID.test(each));
+  const ids = all("id");
+  let handled: { anchor: string } | undefined;
   const what = form.get("what");
   const target = id("issue");
   const client = github(c);
@@ -204,7 +230,14 @@ export async function change(c: AppContext, isPullRequest: boolean): Promise<Res
       await updateArtifact(client, artifactAt, artifactNumber, { name: text("name") ?? "", body: text("body") ?? "" });
     } else if (what === "artifact-delete" && artifactNumber) await deleteArtifact(client, artifactAt, artifactNumber);
     else if (!target) return c.text("The request names no issue.", 400);
-    else if (typeof what === "string" && what in TIES) {
+    else if (
+      own &&
+      typeof what === "string" &&
+      // biome-ignore lint/suspicious/noAssignInExpressions: the answer is both the test and the result.
+      (handled = await own({ what, target, client, text, one, id, all }))
+    ) {
+      anchor = handled.anchor;
+    } else if (typeof what === "string" && what in TIES) {
       // The other issue comes as an id from a button, or as words someone typed.
       const other = id("other") ?? (await find(client, text("named") ?? "", at.org, at.repo));
       if (!other) return c.text("No issue by that name was found.", 400);

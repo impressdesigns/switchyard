@@ -36,3 +36,11 @@
 .issue-state-named {
   text-transform: capitalize;
 }
+.merge-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.merge-row .button,
+.write .act .button {
+  white-space: nowrap;
+}

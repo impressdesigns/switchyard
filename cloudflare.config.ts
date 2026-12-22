@@ -16,7 +16,7 @@ export default defineConfig({
     entrypoint: "src/index.ts",
     observability: { enabled: true },
     env: {
-      // The organization and the number of the project board to show.
+      // The organization to show without sign-in.
       GITHUB_ORG: bindings.text(process.env.GITHUB_ORG ?? ""),
       // The GitHub App that reads and writes the project. Neither id is a secret.
       GITHUB_APP_ID: bindings.text(process.env.GITHUB_APP_ID ?? ""),

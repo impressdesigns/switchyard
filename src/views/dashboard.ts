@@ -40,19 +40,20 @@ function workPanel(title: string, list: WorkList | undefined, empty: string) {
 export function dashboardPage(organization: string, projects: ProjectSummary[], work: Work, viewer: Viewer) {
   const open = projects.filter((project) => !project.closed);
   return layout({
-    title: "Switchyard",
+    title: `${organization} · Switchyard`,
+    organization,
     viewer,
     style: STYLE,
     content: html`<main>
       <div class="grid">
         <section class="panel">
-          <h2>Projects <span class="total">${open.length}</span><a href="/projects">All projects</a></h2>
+          <h2>Projects <span class="total">${open.length}</span><a href="/orgs/${organization}/projects">All projects</a></h2>
           ${open.length === 0
             ? html`<div class="empty">There are no open projects you can see in ${organization}.</div>`
             : html`<ul>
                 ${open.map(
                   (project) => html`<li>
-                    <a href="/projects/${project.number}">${project.title}</a>
+                    <a href="/orgs/${organization}/projects/${project.number}">${project.title}</a>
                     <div class="about">${project.items} ${project.items === 1 ? "item" : "items"}${project.description ? ` · ${project.description}` : ""}</div>
                   </li>`,
                 )}

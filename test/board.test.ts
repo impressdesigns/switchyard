@@ -55,6 +55,16 @@ function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; a
       return Response.json({ access_token: "user-token", expires_in: 28800, refresh_token: "r", refresh_token_expires_in: 15_000_000 });
     }
     if (path === "/rate_limit") return Response.json({ resources: { graphql: { limit: 5000, remaining: 4990, reset: 1_800_000_000 } } });
+    if (path === "/user/installations") {
+      const names = request.headers.get("Authorization") === "Bearer user-token" ? ["zeta", "Alpha"] : [];
+      return Response.json({
+        total_count: names.length + 1,
+        installations: [
+          ...names.map((login) => ({ target_type: "Organization", account: { login, avatar_url: `https://avatars.example/${login}` } })),
+          { target_type: "User", account: { login: "octocat", avatar_url: "" } },
+        ],
+      });
+    }
     if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
@@ -86,7 +96,7 @@ function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; a
 
 test("the board shows each card under its column, across pages", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const html = await (await app.request("/projects/1", {}, env, context)).text();
+  const html = await (await app.request("/orgs/example/projects/1", {}, env, context)).text();
 
   expect(html).toContain("<title>Roadmap · Switchyard</title>");
   expect(html.indexOf("Done")).toBeLessThan(html.indexOf("Ship &lt;the&gt; thing"));
@@ -165,7 +175,7 @@ test("a signed-in person moves a card under their own name", async () => {
   const session = cookies(callback);
   expect(session).not.toContain("user-token");
 
-  const board = await (await app.request("http://localhost/projects/1", { headers: { Cookie: session } }, withSignIn, context)).text();
+  const board = await (await app.request("http://localhost/orgs/example/projects/1", { headers: { Cookie: session } }, withSignIn, context)).text();
   expect(board).toContain("octocat");
 
   sent.length = 0;
@@ -213,7 +223,7 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
   };
   globalThis.fetch = fakeGitHub([], [page([rich], null)]) as typeof fetch;
 
-  const html = await (await app.request("http://localhost/projects/1", {}, env, context)).text();
+  const html = await (await app.request("http://localhost/orgs/example/projects/1", {}, env, context)).text();
 
   for (const shown of ["Epic", "High", "Iteration: Sprint 4", "Milestone: Launch", "The bigger thing", "1 / 4", "#9", "Created: 2026-01-02"]) {
     expect(html).toContain(shown);
@@ -226,16 +236,16 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
 test("where sign-in is set up, a visitor sees only the sign-in page, then lands where they were going", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
-  const wall = await app.request("http://localhost/projects/1", {}, withSignIn, context);
+  const wall = await app.request("http://localhost/orgs/example/projects/1", {}, withSignIn, context);
   expect(wall.status).toBe(401);
   const page = await wall.text();
   expect(page).toContain("Sign in with GitHub");
   expect(page).not.toContain("Ship");
 
-  const login = await app.request("http://localhost/auth/github/login?return_to=%2Fprojects%2F1", {}, withSignIn, context);
+  const login = await app.request("http://localhost/auth/github/login?return_to=%2Forgs%2Fexample%2Fprojects%2F1", {}, withSignIn, context);
   const state = new URL(login.headers.get("Location")!).searchParams.get("state");
   const callback = await app.request(`http://localhost/auth/github/callback?code=abc&state=${state}`, { headers: { Cookie: cookies(login) } }, withSignIn, context);
-  expect(callback.headers.get("Location")).toBe("/projects/1");
+  expect(callback.headers.get("Location")).toBe("/orgs/example/projects/1");
 
   const elsewhere = await app.request("http://localhost/auth/github/login?return_to=%2F%2Fevil.example", {}, withSignIn, context);
   const back = await app.request(
@@ -250,8 +260,8 @@ test("where sign-in is set up, a visitor sees only the sign-in page, then lands 
 test("the projects page lists the organization's projects", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
-  const page = await (await app.request("http://localhost/projects", {}, env, context)).text();
-  expect(page).toContain('href="/projects/1"');
+  const page = await (await app.request("http://localhost/orgs/example/projects", {}, env, context)).text();
+  expect(page).toContain('href="/orgs/example/projects/1"');
   expect(page).toContain("What is next");
   expect(page.indexOf("Closed")).toBeLessThan(page.indexOf("Old plan"));
 });
@@ -259,8 +269,10 @@ test("the projects page lists the organization's projects", async () => {
 test("the home page is a dashboard, with a person's own lists only once they are signed in", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
-  const asApp = await (await app.request("http://localhost/", {}, env, context)).text();
-  expect(asApp).toContain('href="/projects/1"');
+  expect((await app.request("http://localhost/", {}, env, context)).headers.get("Location")).toBe("/orgs/example");
+  expect((await app.request("http://localhost/orgs/another", {}, env, context)).status).toBe(404);
+  const asApp = await (await app.request("http://localhost/orgs/example", {}, env, context)).text();
+  expect(asApp).toContain('href="/orgs/example/projects/1"');
   expect(asApp).not.toContain("Old plan");
   expect(asApp).toContain("Tidy &lt;things&gt; up");
   expect(asApp).toContain("See all on GitHub");
@@ -271,7 +283,13 @@ test("the home page is a dashboard, with a person's own lists only once they are
   const callback = await app.request(`http://localhost/auth/github/callback?code=abc&state=${state}`, { headers: { Cookie: cookies(login) } }, withSignIn, context);
   const signedIn = { headers: { Cookie: cookies(callback) } };
 
-  const asPerson = await (await app.request("http://localhost/", signedIn, withSignIn, context)).text();
+  const picker = await (await app.request("http://localhost/", signedIn, withSignIn, context)).text();
+  expect(picker.indexOf('href="/orgs/Alpha"')).toBeGreaterThan(0);
+  expect(picker.indexOf('href="/orgs/Alpha"')).toBeLessThan(picker.indexOf('href="/orgs/zeta"'));
+  expect(picker).not.toContain('href="/orgs/octocat"');
+
+  const asPerson = await (await app.request("http://localhost/orgs/zeta", signedIn, withSignIn, context)).text();
+  expect(asPerson).toContain('href="/orgs/zeta/projects/1"');
   expect(asPerson).toContain("Assigned to you");
   expect(asPerson).toContain("Nobody is waiting on your review.");
 

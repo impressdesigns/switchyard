@@ -26,6 +26,9 @@ body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); c
 header { padding: 0 16px; min-height: 48px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; gap: 20px; }
 header a { color: inherit; text-decoration: none; }
 .brand { font-weight: 600; font-size: 16px; }
+.organization { font-weight: 600; }
+.organization::before { content: "/"; color: var(--muted); font-weight: normal; margin-right: 20px; }
+.organization:hover { color: var(--accent); }
 nav { display: flex; gap: 4px; align-self: stretch; }
 nav a { display: flex; align-items: center; padding: 0 10px; color: var(--muted); border-bottom: 2px solid transparent; }
 nav a:hover { color: var(--text); }
@@ -41,7 +44,7 @@ h1::before { content: "/"; color: var(--muted); font-weight: normal; margin-righ
 `;
 
 /** The sections of the site, in the order the navigation lists them. */
-const SECTIONS = [{ name: "Projects", href: "/projects" }] as const;
+const SECTIONS = [{ name: "Projects", path: "/projects" }] as const;
 export type Section = (typeof SECTIONS)[number]["name"];
 
 function account(viewer: Viewer) {
@@ -55,6 +58,8 @@ function account(viewer: Viewer) {
 
 export interface Page {
   title: string;
+  /** The organization the page is about. Without one, the page has no navigation. */
+  organization?: string;
   /** The section of the navigation this page belongs to, if any. */
   section?: Section;
   viewer: Viewer;
@@ -81,7 +86,15 @@ export function layout(page: Page) {
   <body ${page.body ?? ""}>
     <header>
       <a class="brand" href="/">Switchyard</a>
-      <nav>${SECTIONS.map((section) => html`<a href="${section.href}" ${section.name === page.section ? raw('aria-current="page"') : ""}>${section.name}</a>`)}</nav>
+      ${page.organization
+        ? html`<a class="organization" href="/orgs" title="Switch organization">${page.organization}</a>
+            <nav>
+              ${SECTIONS.map(
+                (section) =>
+                  html`<a href="/orgs/${page.organization}${section.path}" ${section.name === page.section ? raw('aria-current="page"') : ""}>${section.name}</a>`,
+              )}
+            </nav>`
+        : ""}
       ${page.heading ? html`<h1>${page.heading}</h1>` : ""}
       <span class="tools">${page.tools ?? ""}<a class="quiet" href="/status">Status</a>${account(page.viewer)}</span>
     </header>

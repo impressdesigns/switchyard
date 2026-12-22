@@ -2,8 +2,9 @@ import * as Sentry from "@sentry/cloudflare";
 import { type Context, Hono } from "hono";
 import type { AppEnv } from "./env";
 import { GitHub, GitHubError } from "./github/app";
+import { organizations } from "./github/organizations";
 import { authorizeUrl, exchangeCode, type OAuthClient } from "./github/oauth";
-import { Projects } from "./github/projects";
+import { Projects, setOption } from "./github/projects";
 import { clearSession, oauthClient, readSession, type Session, takeState, writeSession, writeState } from "./session";
 import { track, viewer } from "./telemetry";
 import { rateLimit, work } from "./github/work";
@@ -12,6 +13,7 @@ import { dashboardPage } from "./views/dashboard";
 import { factsPage } from "./views/status";
 import type { Viewer } from "./views/layout";
 import { loginPage } from "./views/login";
+import { organizationsPage } from "./views/organizations";
 import { projectsPage } from "./views/projects";
 
 interface Variables {
@@ -46,10 +48,21 @@ app.use(async (c, next) => {
   return c.html(loginPage(localPath(url.pathname + url.search)), 401);
 });
 
+// What the app needs to act as itself, which it does only without sign-in.
 const REQUIRED = ["GITHUB_ORG", "GITHUB_APP_ID", "GITHUB_APP_INSTALLATION_ID", "GITHUB_APP_PRIVATE_KEY"] as const;
 
-function projects(c: AppContext): Projects {
-  return new Projects(github(c), c.env.GITHUB_ORG);
+const ORGANIZATION = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+
+/**
+ * The organization a page is about, from its address. A signed-in person may
+ * name any: GitHub shows them only what they may see. Without sign-in the app
+ * serves the one organization it was set up for.
+ */
+function organization(c: AppContext): string | undefined {
+  const name = c.req.param("org") ?? "";
+  if (!ORGANIZATION.test(name)) return undefined;
+  if (c.get("session")) return name;
+  return name.toLowerCase() === c.env.GITHUB_ORG.toLowerCase() ? c.env.GITHUB_ORG : undefined;
 }
 
 function who(c: AppContext): Viewer {
@@ -63,20 +76,35 @@ function sameOrigin(c: AppContext): boolean {
 
 /** The client that reads and writes as the signed-in person, or as the app without sign-in. */
 function github(c: AppContext): GitHub {
+  const session = c.get("session");
+  if (session) return GitHub.asUser(session.accessToken);
   const env = c.env;
   const missing = REQUIRED.filter((name) => !env[name]);
   if (missing.length > 0) throw new Error(`Not configured: ${missing.join(", ")} must be set.`);
-  const session = c.get("session");
-  return session
-    ? GitHub.asUser(session.accessToken)
-    : GitHub.asInstallation({ appId: env.GITHUB_APP_ID, installationId: env.GITHUB_APP_INSTALLATION_ID, privateKey: env.GITHUB_APP_PRIVATE_KEY });
+  return GitHub.asInstallation({ appId: env.GITHUB_APP_ID, installationId: env.GITHUB_APP_INSTALLATION_ID, privateKey: env.GITHUB_APP_PRIVATE_KEY });
 }
 
+// The home page goes straight to the organization when there is only one.
 app.get("/", async (c) => {
+  if (!c.get("session")) return c.redirect(`/orgs/${c.env.GITHUB_ORG}`);
+  const list = await organizations(github(c));
+  if (list.length === 1) return c.redirect(`/orgs/${list[0]!.login}`);
+  return c.html(organizationsPage(list, who(c)));
+});
+
+app.get("/orgs", async (c) => {
+  const list = c.get("session") ? await organizations(github(c)) : [{ login: c.env.GITHUB_ORG, avatarUrl: `https://github.com/${c.env.GITHUB_ORG}.png?size=48` }];
+  return c.html(organizationsPage(list, who(c)));
+});
+
+app.get("/orgs/:org", async (c) => {
+  const org = organization(c);
+  if (!org) return c.notFound();
   const client = github(c);
-  const [list, lists] = await Promise.all([new Projects(client, c.env.GITHUB_ORG).list(), work(client, c.env.GITHUB_ORG, Boolean(c.get("session")))]);
+  const [list, lists] = await Promise.all([new Projects(client, org).list(), work(client, org, Boolean(c.get("session")))]);
+  if (!list) return c.notFound();
   track(c, "dashboard viewed", { projects: list.length, pull_requests: lists.pullRequests.total });
-  return c.html(dashboardPage(c.env.GITHUB_ORG, list, lists, who(c)));
+  return c.html(dashboardPage(org, list, lists, who(c)));
 });
 
 function instant(milliseconds: number | undefined): string | undefined {
@@ -97,7 +125,7 @@ app.get("/status", async (c) => {
         {
           title: "Settings",
           facts: [
-            ["Organization", c.env.GITHUB_ORG],
+            ["Organization without sign-in", c.env.GITHUB_ORG],
             ["Board field", c.env.BOARD_FIELD],
             ["GitHub sign-in", c.get("client") ? "on" : "off"],
             ["Sentry", set(c.env.SENTRY_DSN)],
@@ -159,17 +187,20 @@ app.get("/session", (c) => {
   );
 });
 
-app.get("/projects", async (c) => {
-  const list = await projects(c).list();
+app.get("/orgs/:org/projects", async (c) => {
+  const org = organization(c);
+  const list = org && (await new Projects(github(c), org).list());
+  if (!org || !list) return c.notFound();
   track(c, "projects viewed", { projects: list.length });
-  return c.html(projectsPage(c.env.GITHUB_ORG, list, who(c)));
+  return c.html(projectsPage(org, list, who(c)));
 });
 
-app.get("/projects/:number{[0-9]+}", async (c) => {
-  const board = await projects(c).board(Number(c.req.param("number")), c.env.BOARD_FIELD);
-  if (!board) return c.notFound();
+app.get("/orgs/:org/projects/:number{[0-9]+}", async (c) => {
+  const org = organization(c);
+  const board = org && (await new Projects(github(c), org).board(Number(c.req.param("number")), c.env.BOARD_FIELD));
+  if (!org || !board) return c.notFound();
   track(c, "board viewed", { cards: board.columns.reduce((total, column) => total + column.cards.length, 0) });
-  return c.html(boardPage(board, who(c)));
+  return c.html(boardPage(org, board, who(c)));
 });
 
 app.get("/auth/github/login", (c) => {
@@ -213,7 +244,7 @@ app.post("/items/:id/move", async (c) => {
   if (!isId(itemId) || !isId(projectId) || !isId(fieldId) || !(optionId === "" || isId(optionId))) {
     return c.json({ error: "Expected an item, a projectId, a fieldId and an optionId." }, 400);
   }
-  await projects(c).setOption(projectId, itemId, fieldId, optionId);
+  await setOption(github(c), projectId, itemId, fieldId, optionId);
   track(c, "card moved", { cleared: optionId === "" });
   return c.json({ ok: true });
 });

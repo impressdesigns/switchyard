@@ -16,11 +16,11 @@ h2:not(:first-child) { margin-top: 32px; color: var(--muted); }
 .empty { color: var(--muted); }
 `;
 
-function list(projects: ProjectSummary[]) {
+function list(organization: string, projects: ProjectSummary[]) {
   return html`<ul class="list">
     ${projects.map(
       (project) => html`<li>
-        <a href="/projects/${project.number}">${project.title}</a>
+        <a href="/orgs/${organization}/projects/${project.number}">${project.title}</a>
         <span class="about">${project.description}</span>
         <span class="count">${project.items} ${project.items === 1 ? "item" : "items"}</span>
       </li>`,
@@ -33,13 +33,14 @@ export function projectsPage(organization: string, projects: ProjectSummary[], v
   const closed = projects.filter((project) => project.closed);
   return layout({
     title: "Projects · Switchyard",
+    organization,
     section: "Projects",
     viewer,
     style: STYLE,
     content: html`<main>
-      <h2>Projects in ${organization}</h2>
-      ${open.length > 0 ? list(open) : html`<p class="empty">There are no open projects you can see.</p>`}
-      ${closed.length > 0 ? html`<h2>Closed</h2>${list(closed)}` : ""}
+      <h2>Projects</h2>
+      ${open.length > 0 ? list(organization, open) : html`<p class="empty">There are no open projects you can see.</p>`}
+      ${closed.length > 0 ? html`<h2>Closed</h2>${list(organization, closed)}` : ""}
     </main>`,
   });
 }

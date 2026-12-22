@@ -33,7 +33,7 @@ export function loginPage(returnTo: string) {
         </svg>
       </div>
       <h1>Switchyard</h1>
-      <p>Sign in to see your organization's work.</p>
+      <p>Sign in to see your organizations' work.</p>
       <a class="button" href="${href}">${GITHUB_MARK} Sign in with GitHub</a>
       <p class="note">You see and change only what your GitHub account allows.</p>
     </main>

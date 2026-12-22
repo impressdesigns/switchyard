@@ -23,11 +23,10 @@ export default defineConfig({
       BOARD_FIELD: bindings.text("Status"),
       POSTHOG_HOST: bindings.text("https://us.i.posthog.com"),
 
-      // Set with `cf workers secret put`.
-      GITHUB_APP_ID: bindings.secret(),
-      GITHUB_APP_INSTALLATION_ID: bindings.secret(),
-      GITHUB_APP_PRIVATE_KEY: bindings.secret(),
-      // Optional secrets, read when present: SENTRY_DSN, SENTRY_ENVIRONMENT, POSTHOG_PROJECT_TOKEN.
+      // Secrets are set on the Worker with `cf workers secret put` and are not
+      // declared here, so a first deploy can go out before they exist:
+      //   GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY
+      //   and, optionally, SENTRY_DSN, SENTRY_ENVIRONMENT, POSTHOG_PROJECT_TOKEN
 
       // Lets Sentry name each release after the deployed version.
       CF_VERSION_METADATA: bindings.versionMetadata(),

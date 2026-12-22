@@ -7,20 +7,10 @@ import { Progress } from "../components/Progress";
 import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
+import { Act, Reactions, Timeline, Write } from "../components/Timeline";
 import type { Editing } from "../github/issue-editing";
-import type { Artifact, Comment, Issue, Linked } from "../github/issues";
+import type { Artifact, Issue, Linked } from "../github/issues";
 import type { Person } from "../github/projects";
-
-const REACTIONS: Record<string, string> = {
-  THUMBS_UP: "👍",
-  THUMBS_DOWN: "👎",
-  LAUGH: "😄",
-  HOORAY: "🎉",
-  CONFUSED: "😕",
-  HEART: "❤️",
-  ROCKET: "🚀",
-  EYES: "👀",
-};
 
 function day(instant: string): string {
   return instant.slice(0, 10);
@@ -54,23 +44,6 @@ function LinkedList({ items }: { items: Linked[] }) {
         </span>
       ))}
     </>
-  );
-}
-
-function CommentPanel({ comment }: { comment: Comment }) {
-  return (
-    <section class="panel" id={comment.id}>
-      <div class="comment-head">
-        {comment.author ? <Avatar src={comment.author.avatarUrl} size="small" /> : null}
-        <strong>{comment.author?.login ?? "ghost"}</strong>
-        <time datetime={comment.createdAt}>{day(comment.createdAt)}</time>
-      </div>
-      {comment.hidden ? (
-        <div class="comment-hidden">Hidden as {words(comment.hidden)}</div>
-      ) : (
-        <Prose html={comment.bodyHTML} />
-      )}
-    </section>
   );
 }
 
@@ -233,7 +206,28 @@ function Side({ issue, editing, path }: { issue: Issue; editing: Editing; path: 
           </>
         ) : null}
       </SideItem>
-      <SideItem title="Notifications">{issue.subscription ? words(issue.subscription) : null}</SideItem>
+      <SideItem title="Notifications">
+        {issue.subscription ? words(issue.subscription) : null}
+        {issue.can.subscribe ? (
+          <Act
+            action={action}
+            what="subscribe"
+            values={{ ...hidden, state: issue.subscription === "SUBSCRIBED" ? "UNSUBSCRIBED" : "SUBSCRIBED" }}
+            label={issue.subscription === "SUBSCRIBED" ? "Unsubscribe" : "Subscribe"}
+          />
+        ) : null}
+      </SideItem>
+      {issue.can.close || issue.can.reopen ? (
+        <SideItem title="Conversation">
+          {issue.locked ? "Locked" : "Open to comments"}
+          <Act
+            action={action}
+            what={issue.locked ? "unlock" : "lock"}
+            values={hidden}
+            label={issue.locked ? "Unlock" : "Lock"}
+          />
+        </SideItem>
+      ) : null}
       <SideItem title="Participants">
         {issue.participants.length > 0 ? (
           <span>
@@ -256,12 +250,27 @@ interface IssuePageProps {
 
 export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
   const state = issue.stateReason && issue.state === "CLOSED" ? words(issue.stateReason) : words(issue.state);
+  const action = `${path}/edit`;
+  const hidden = { issue: issue.id };
   return (
     <Layout title={`${issue.title} · ${issue.repository} #${issue.number}`} viewer={viewer} path={path} width="wide">
       <header class="issue-head">
         <h1 class="issue-title">
           {issue.title} <span class="issue-number">#{issue.number}</span>
         </h1>
+        {issue.can.update ? (
+          <details class="issue-edit">
+            <summary>Edit title</summary>
+            <form class="write" method="post" action={action}>
+              <input type="hidden" name="what" value="title" />
+              <input type="hidden" name="issue" value={issue.id} />
+              <input class="field" name="title" value={issue.title} aria-label="Title" required />
+              <button class="button" type="submit">
+                Save
+              </button>
+            </form>
+          </details>
+        ) : null}
         <div class="issue-about">
           <span class="issue-state">
             <State {...issue} />
@@ -286,15 +295,19 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
             {issue.author ? <Avatar src={issue.author.avatarUrl} size="small" /> : null}
             <strong>{issue.author?.login ?? "ghost"}</strong>
             <time datetime={issue.createdAt}>{day(issue.createdAt)}</time>
+            {issue.can.update ? (
+              <details class="more more-end">
+                <summary class="button" title="Change the description">
+                  …
+                </summary>
+                <div class="more-items">
+                  <Write action={action} what="body" values={hidden} body={issue.body} label="Save" optional />
+                </div>
+              </details>
+            ) : null}
           </div>
           <Prose html={issue.bodyHTML} />
-          {issue.reactions.length > 0 ? (
-            <div class="reactions">
-              {issue.reactions.map((reaction) => (
-                <Pill text={`${REACTIONS[reaction.content] ?? reaction.content} ${reaction.count}`} quiet />
-              ))}
-            </div>
-          ) : null}
+          <Reactions action={action} subject={issue.id} reactions={issue.reactions} can={issue.can.react} />
         </section>
         {issue.subIssues.length > 0 ? (
           <Panel title="Sub-issues" count={issue.subIssues.length}>
@@ -319,9 +332,31 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
             ))}
           </Panel>
         ) : null}
-        {issue.comments.map((comment) => (
-          <CommentPanel comment={comment} />
-        ))}
+        <Timeline items={issue.timeline} action={action} />
+        <section class="panel">
+          <Write action={action} what="comment" values={hidden} label="Comment" />
+          <div class="write-row">
+            {issue.state === "OPEN" && issue.can.close ? (
+              <>
+                <Act
+                  action={action}
+                  what="close"
+                  values={{ ...hidden, reason: "COMPLETED" }}
+                  label="Close as completed"
+                />
+                <Act
+                  action={action}
+                  what="close"
+                  values={{ ...hidden, reason: "NOT_PLANNED" }}
+                  label="Close as not planned"
+                />
+              </>
+            ) : null}
+            {issue.state === "CLOSED" && issue.can.reopen ? (
+              <Act action={action} what="reopen" values={hidden} label="Reopen" />
+            ) : null}
+          </div>
+        </section>
       </WithSide>
     </Layout>
   );

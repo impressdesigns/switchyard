@@ -47,7 +47,7 @@ export interface Editing {
   projects: EditableProject[];
 }
 
-const EDITING = `
+export const EDITING = `
   query($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       assignableUsers(first: 100) { nodes { id login avatarUrl } }
@@ -288,32 +288,32 @@ export async function editing(github: GitHub, owner: string, name: string, numbe
   };
 }
 
-const UPDATE = `
+export const UPDATE = `
   mutation($input: UpdateIssueInput!) { updateIssue(input: $input) { clientMutationId } }
 `;
-const SET_TYPE = `
+export const SET_TYPE = `
   mutation($issue: ID!, $type: ID) {
     updateIssueIssueType(input: { issueId: $issue, issueTypeId: $type }) { clientMutationId }
   }
 `;
-const SET_STATUS = `
+export const SET_STATUS = `
   mutation($issue: ID!, $status: ID!) {
     setIssueStatus(input: { issueId: $issue, statusId: $status }) { clientMutationId }
   }
 `;
-const SET_FIELDS = `
+export const SET_FIELDS = `
   mutation($issue: ID!, $fields: [IssueFieldCreateOrUpdateInput!]!) {
     setIssueFieldValue(input: { issueId: $issue, issueFields: $fields }) { clientMutationId }
   }
 `;
-const SET_PROJECT_FIELD = `
+export const SET_PROJECT_FIELD = `
   mutation($project: ID!, $item: ID!, $field: ID!, $value: ProjectV2FieldValue!) {
     updateProjectV2ItemFieldValue(input: { projectId: $project, itemId: $item, fieldId: $field, value: $value }) {
       clientMutationId
     }
   }
 `;
-const CLEAR_PROJECT_FIELD = `
+export const CLEAR_PROJECT_FIELD = `
   mutation($project: ID!, $item: ID!, $field: ID!) {
     clearProjectV2ItemFieldValue(input: { projectId: $project, itemId: $item, fieldId: $field }) { clientMutationId }
   }

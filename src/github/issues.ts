@@ -12,21 +12,21 @@ import {
   toPills,
   type ValueNode,
 } from "./projects";
+import {
+  MORE_TIMELINE,
+  REACTIONS,
+  type Reaction,
+  type ReactionGroupNode,
+  TIMELINE,
+  type TimelineItem,
+  type TimelinePage,
+  toReactions,
+  toTimeline,
+} from "./timeline";
 
 /** Another issue or pull request, with the page for it here when it is an issue. */
 export interface Linked extends Reference {
   path?: string;
-}
-
-export interface Comment {
-  id: string;
-  author?: Person;
-  createdAt: string;
-  /** HTML as GitHub renders and sanitizes it. */
-  bodyHTML: string;
-  /** Why it is hidden, when it is. */
-  hidden?: string;
-  url: string;
 }
 
 export interface ProjectPlace {
@@ -58,7 +58,11 @@ export interface Issue {
   createdAt: string;
   updatedAt: string;
   closedAt?: string;
+  /** The Markdown as written, for editing. */
+  body: string;
   bodyHTML: string;
+  /** What the signed-in person may do to the issue itself. */
+  can: { update: boolean; close: boolean; reopen: boolean; react: boolean; subscribe: boolean };
   locked: boolean;
   pinned: boolean;
   subscription?: string;
@@ -77,20 +81,24 @@ export interface Issue {
   pullRequests: Linked[];
   branches: string[];
   participants: Person[];
-  reactions: { content: string; count: number }[];
-  comments: Comment[];
+  reactions: Reaction[];
+  /** Comments and the events between them, oldest first. */
+  timeline: TimelineItem[];
   commentCount: number;
   artifacts: Artifact[];
 }
 
+const MOST_PAGES = 10;
+
 const LINKED = "number title url state stateReason repository { name owner { login } }";
 
-const ISSUE = `
+export const ISSUE = `
   query($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       planningStatuses(first: 20) { nodes { name } }
       issue(number: $number) {
-        id title number url state stateReason createdAt updatedAt closedAt bodyHTML
+        id title number url state stateReason createdAt updatedAt closedAt body bodyHTML
+        viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe
         locked isPinned viewerSubscription
         author { login avatarUrl }
         status { name }
@@ -116,11 +124,9 @@ const ISSUE = `
         }
         linkedBranches(first: 10) { nodes { ref { name } } }
         participants(first: 20) { nodes { login avatarUrl } }
-        reactionGroups { content reactors { totalCount } }
-        comments(first: 100) {
-          totalCount
-          nodes { id url createdAt bodyHTML isMinimized minimizedReason author { login avatarUrl } }
-        }
+        ${REACTIONS}
+        comments { totalCount }
+        timelineItems(first: 100) { ${TIMELINE} }
       }
     }
   }
@@ -154,7 +160,13 @@ interface IssueAnswer {
       createdAt: string;
       updatedAt: string;
       closedAt?: string | null;
+      body?: string;
       bodyHTML: string;
+      viewerCanUpdate?: boolean;
+      viewerCanClose?: boolean;
+      viewerCanReopen?: boolean;
+      viewerCanReact?: boolean;
+      viewerCanSubscribe?: boolean;
       locked?: boolean;
       isPinned?: boolean | null;
       viewerSubscription?: string | null;
@@ -178,19 +190,9 @@ interface IssueAnswer {
       closedByPullRequestsReferences?: List<LinkedNode> | null;
       linkedBranches?: List<{ ref?: { name: string } | null }> | null;
       participants?: List<Person> | null;
-      reactionGroups?: { content: string; reactors: { totalCount: number } }[] | null;
-      comments?: {
-        totalCount: number;
-        nodes: ({
-          id: string;
-          url: string;
-          createdAt: string;
-          bodyHTML: string;
-          isMinimized: boolean;
-          minimizedReason?: string | null;
-          author?: Person | null;
-        } | null)[];
-      } | null;
+      reactionGroups?: ReactionGroupNode[] | null;
+      comments?: { totalCount: number } | null;
+      timelineItems?: TimelinePage | null;
     } | null;
   } | null;
 }
@@ -246,6 +248,18 @@ export async function issue(github: GitHub, owner: string, name: string, number:
   console.log(
     `Planning statuses in ${owner}/${name}: ${offered.join(", ") || "none"}; this issue: ${found.status?.name ?? "none"}`,
   );
+  const timeline = toTimeline(found.timelineItems?.nodes ?? [], found.number);
+  // A long issue's timeline comes in pages; this reads up to a thousand entries.
+  let page = found.timelineItems?.pageInfo;
+  for (let pages = 1; page?.hasNextPage && page.endCursor && pages < MOST_PAGES; pages++) {
+    const more = await github.graphql<{ node?: { timelineItems?: TimelinePage } | null }>(
+      MORE_TIMELINE,
+      { id: found.id, after: page.endCursor },
+      true,
+    );
+    timeline.push(...toTimeline(more.node?.timelineItems?.nodes ?? [], found.number));
+    page = more.node?.timelineItems?.pageInfo;
+  }
   const fields = toPills(found.issueFieldValues?.nodes, new Set());
   const taken = new Set([...SHOWN_ELSEWHERE, ...fields.map((pill) => pill.field ?? "")]);
   return {
@@ -262,7 +276,15 @@ export async function issue(github: GitHub, owner: string, name: string, number:
     createdAt: found.createdAt,
     updatedAt: found.updatedAt,
     closedAt: found.closedAt ?? undefined,
+    body: found.body ?? "",
     bodyHTML: found.bodyHTML,
+    can: {
+      update: found.viewerCanUpdate ?? false,
+      close: found.viewerCanClose ?? false,
+      reopen: found.viewerCanReopen ?? false,
+      react: found.viewerCanReact ?? false,
+      subscribe: found.viewerCanSubscribe ?? false,
+    },
     locked: found.locked ?? false,
     pinned: found.isPinned ?? false,
     subscription: found.viewerSubscription ?? undefined,
@@ -293,17 +315,8 @@ export async function issue(github: GitHub, owner: string, name: string, number:
     pullRequests: present(found.closedByPullRequestsReferences).map((node) => toLinked(node, false)),
     branches: present(found.linkedBranches).flatMap((branch) => (branch.ref ? [branch.ref.name] : [])),
     participants: present(found.participants),
-    reactions: (found.reactionGroups ?? [])
-      .map((group) => ({ content: group.content, count: group.reactors.totalCount }))
-      .filter((group) => group.count > 0),
-    comments: present(found.comments).map((comment) => ({
-      id: comment.id,
-      author: comment.author ?? undefined,
-      createdAt: comment.createdAt,
-      bodyHTML: comment.bodyHTML,
-      hidden: comment.isMinimized ? (comment.minimizedReason ?? "hidden") : undefined,
-      url: comment.url,
-    })),
+    reactions: toReactions(found.reactionGroups),
+    timeline,
     commentCount: found.comments?.totalCount ?? 0,
     artifacts: attached,
   };

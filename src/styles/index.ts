@@ -15,6 +15,7 @@ import prose from "../components/Prose.css?inline";
 import rows from "../components/Rows.css?inline";
 import side from "../components/Side.css?inline";
 import state from "../components/State.css?inline";
+import timeline from "../components/Timeline.css?inline";
 import issue from "../pages/Issue.css?inline";
 import signIn from "../pages/SignIn.css?inline";
 import base from "./base.css?inline";
@@ -35,6 +36,7 @@ export const stylesheet = [
   board,
   side,
   prose,
+  timeline,
   issue,
   signIn,
 ].join("\n");

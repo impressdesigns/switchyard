@@ -26,15 +26,20 @@ test("an issue's page shows what GitHub holds for it", async () => {
     "🚀 2",
     "First thoughts",
     "Hidden as spam",
+    "added",
+    "mentioned this in",
+    'href="/orgs/example/app/issues/12"',
+    "First *thoughts*",
+    "Reopen",
     "Rollout plan",
     "1. Ship &lt;it&gt;",
   ]) {
     expect(page).toContain(shown);
   }
-  expect(page).not.toContain("Buy things");
+  expect(page).not.toContain("<p>Buy things</p>");
   expect(page.match(/class="side-none"/g)).toHaveLength(2);
   // Milestone is the one part octocat may not change here.
-  expect(page.match(/<summary>Edit<\/summary>/g)).toHaveLength(6);
+  expect(page.match(/<summary>Edit<\/summary>/g)).toHaveLength(7);
   expect(page).toContain('name="was:F_2" value="2026-02-03"');
   expect(page).not.toContain("PF_0");
 });
@@ -119,4 +124,60 @@ test("the side column's forms write only what changed, each to its own place", a
     { project: "PVT_1", item: "PVTI_1", field: "PF_1" },
     { project: "PVT_1", item: "PVTI_1", field: "PF_2", value: { iterationId: "it1" } },
   ]);
+});
+
+test("the conversation's forms write to GitHub and come back to where they were", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const write = async (fields: [string, string][]) => {
+    sent.length = 0;
+    const response = await edit(fields);
+    const made = sent.filter((each) => each.query.includes("mutation"));
+    return {
+      to: response.headers.get("Location"),
+      status: response.status,
+      variables: made[0]?.variables,
+      query: made[0]?.query,
+    };
+  };
+
+  const edited = await write([
+    ["what", "comment-edit"],
+    ["id", "IC_1"],
+    ["body", "Better"],
+  ]);
+  expect(edited.to).toBe("/orgs/example/app/issues/5#IC_1");
+  expect(edited.variables).toEqual({ id: "IC_1", body: "Better" });
+
+  const reacted = await write([
+    ["what", "react"],
+    ["subject", "IC_1"],
+    ["content", "HEART"],
+    ["on", "1"],
+  ]);
+  expect(reacted.query).toContain("addReaction");
+  const unreacted = await write([
+    ["what", "react"],
+    ["issue", "I_5"],
+    ["subject", "I_5"],
+    ["content", "ROCKET"],
+    ["on", ""],
+  ]);
+  expect(unreacted.query).toContain("removeReaction");
+  expect(unreacted.to).toBe("/orgs/example/app/issues/5");
+
+  const closed = await write([
+    ["what", "close"],
+    ["issue", "I_5"],
+    ["reason", "NOT_PLANNED"],
+  ]);
+  expect(closed.variables).toEqual({ issue: "I_5", reason: "NOT_PLANNED" });
+
+  const refused = await write([
+    ["what", "close"],
+    ["issue", "I_5"],
+    ["reason", "BECAUSE"],
+  ]);
+  expect(refused.status).toBe(400);
+  expect(refused.variables).toBeUndefined();
 });

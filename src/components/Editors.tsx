@@ -37,7 +37,7 @@ function ChoiceLabel({ choice }: { choice: Choice }) {
       </>
     );
   }
-  return choice.color ? <Pill text={choice.name} color={choice.color} /> : <>{choice.name}</>;
+  return choice.color ? <Pill text={choice.name} color={choice.color} /> : <span>{choice.name}</span>;
 }
 
 /** Any number of the choices, as checkboxes. */

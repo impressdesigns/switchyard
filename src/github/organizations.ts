@@ -20,7 +20,7 @@ interface InstallationsAnswer {
 export async function organizations(github: GitHub): Promise<Organization[]> {
   const found: Organization[] = [];
   for (let page = 1, seen = 0; ; page++) {
-    const answer = await github.json<InstallationsAnswer>("GET", `/user/installations?per_page=100&page=${page}`);
+    const answer = await github.rest<InstallationsAnswer>("GET", `/user/installations?per_page=100&page=${page}`);
     for (const installation of answer.installations) {
       if (installation.target_type === "Organization" && installation.account) {
         found.push({ login: installation.account.login, avatarUrl: installation.account.avatar_url });

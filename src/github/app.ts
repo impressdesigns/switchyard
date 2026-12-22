@@ -1,50 +1,32 @@
-/** A small client for GitHub's API, acting as the signed-in person. */
+/**
+ * GitHub's API as the signed-in person. The requests themselves are
+ * Octokit's; this file only says who is asking and how a page reads an
+ * answer.
+ */
 
-const API = "https://api.github.com";
+import { Octokit } from "@octokit/core";
+import { GraphqlResponseError } from "@octokit/graphql";
+
+export { RequestError as GitHubError } from "@octokit/request-error";
+
 const API_VERSION = "2026-03-10";
 const USER_AGENT = "switchyard";
 
-export type Fetch = typeof fetch;
-
-export class GitHubError extends Error {
-  constructor(
-    readonly status: number,
-    readonly path: string,
-    readonly body: string,
-  ) {
-    super(`GitHub answered ${status} for ${path}`);
-  }
-}
-
 /** Reads and writes with one person's token, so GitHub shows and records things as them. */
 export class GitHub {
-  private constructor(
-    private readonly token: string,
-    private readonly fetcher: Fetch,
-  ) {}
+  private constructor(private readonly octokit: Octokit) {}
 
-  static asUser(token: string, fetcher: Fetch = fetch): GitHub {
-    return new GitHub(token, fetcher);
+  static asUser(token: string): GitHub {
+    return new GitHub(new Octokit({ auth: token, userAgent: USER_AGENT }));
   }
 
-  async request(method: string, path: string, body?: unknown): Promise<Response> {
-    const response = await this.fetcher(path.startsWith("http") ? path : `${API}${path}`, {
-      method,
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": API_VERSION,
-        "User-Agent": USER_AGENT,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
+  /** One REST call: what GitHub answered, read as JSON where it is JSON. */
+  async rest<T = unknown>(method: string, path: string, body?: Record<string, unknown>): Promise<T> {
+    const answer = await this.octokit.request(`${method} ${path}`, {
+      ...body,
+      headers: { "x-github-api-version": API_VERSION },
     });
-    if (!response.ok) throw new GitHubError(response.status, path, await response.text());
-    return response;
-  }
-
-  async json<T>(method: string, path: string, body?: unknown): Promise<T> {
-    return (await this.request(method, path, body)).json() as Promise<T>;
+    return answer.data as T;
   }
 
   /**
@@ -53,19 +35,16 @@ export class GitHub {
    * comes back empty.
    */
   async graphql<T>(query: string, variables: Record<string, unknown>, partial = false): Promise<T> {
-    const answer = await this.json<{ data?: T; errors?: { message: string }[] }>("POST", "/graphql", {
-      query,
-      variables,
-    });
-    if (answer.data && partial && answer.errors?.length) {
-      console.warn("GitHub answered in part:", answer.errors.map((error) => error.message).join("; "));
-      return answer.data;
+    try {
+      return await this.octokit.graphql<T>(query, variables);
+    } catch (error) {
+      if (!(error instanceof GraphqlResponseError)) throw error;
+      const messages = (error.errors ?? []).map((each) => each.message).join("; ");
+      if (partial && error.data) {
+        console.warn("GitHub answered in part:", messages);
+        return error.data as T;
+      }
+      throw new Error(`GitHub refused the request: ${messages || "no data"}`);
     }
-    if (answer.errors?.length || !answer.data) {
-      throw new Error(
-        `GitHub refused the request: ${(answer.errors ?? []).map((error) => error.message).join("; ") || "no data"}`,
-      );
-    }
-    return answer.data;
   }
 }

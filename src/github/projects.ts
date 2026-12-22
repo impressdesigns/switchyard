@@ -147,7 +147,7 @@ export const ITEM_CONTENT = `
   }
 `;
 
-const PROJECTS = `
+export const PROJECTS = `
   query($org: String!, $after: String) {
     organization(login: $org) {
       projectsV2(first: 50, after: $after, orderBy: { field: TITLE, direction: ASC }) {

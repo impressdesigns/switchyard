@@ -7,7 +7,7 @@ test("the lists show what a search finds, and open each thing here", async () =>
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
 
   const issues = await (await visit("/issues")).text();
-  expect(sent.at(-1)?.variables.query).toBe("org:Alpha org:zeta is:issue archived:false is:open sort:updated-desc");
+  expect(sent.at(-1)?.variables.search).toBe("org:Alpha org:zeta is:issue archived:false is:open sort:updated-desc");
   for (const shown of [
     "Ship &lt;the&gt; thing",
     'href="/orgs/example/app/issues/5"',
@@ -25,7 +25,7 @@ test("the lists show what a search finds, and open each thing here", async () =>
     await visit("/pulls?q=is%3Amerged+org%3Aelsewhere+is%3Aissue+label%3Abug&after=Y3Vyc29yOjUw")
   ).text();
   expect(sent.at(-1)?.variables).toEqual({
-    query: "org:Alpha org:zeta is:pr archived:false is:merged label:bug sort:updated-desc",
+    search: "org:Alpha org:zeta is:pr archived:false is:merged label:bug sort:updated-desc",
     after: "Y3Vyc29yOjUw",
   });
   expect(pulls).toContain('href="/orgs/example/app/pull/7"');

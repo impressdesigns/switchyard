@@ -44,8 +44,8 @@ const COMMON = `
 `;
 
 export const LIST = `
-  query($query: String!, $after: String) {
-    search(query: $query, type: ISSUE, first: 50, after: $after) {
+  query($search: String!, $after: String) {
+    search(query: $search, type: ISSUE, first: 50, after: $after) {
       issueCount
       pageInfo { hasNextPage endCursor }
       nodes {
@@ -166,7 +166,7 @@ export async function list(
     searches.map((group) =>
       github.graphql<ListAnswer>(
         LIST,
-        { query: `${group.map((org) => `org:${org}`).join(" ")} ${rest}`, after: one ? (after ?? null) : null },
+        { search: `${group.map((org) => `org:${org}`).join(" ")} ${rest}`, after: one ? (after ?? null) : null },
         true,
       ),
     ),
@@ -186,8 +186,8 @@ export interface RepositoryChoice {
 }
 
 export const REPOSITORIES = `
-  query($query: String!) {
-    search(query: $query, type: REPOSITORY, first: 100) {
+  query($search: String!) {
+    search(query: $search, type: REPOSITORY, first: 100) {
       nodes { ... on Repository { name owner { login } hasIssuesEnabled viewerCanCreateIssues } }
     }
   }
@@ -211,7 +211,7 @@ export async function repositories(github: GitHub, orgs: string[]): Promise<Repo
     groups(orgs, rest).map((group) =>
       github.graphql<RepositoriesAnswer>(
         REPOSITORIES,
-        { query: `${group.map((org) => `org:${org}`).join(" ")} ${rest}` },
+        { search: `${group.map((org) => `org:${org}`).join(" ")} ${rest}` },
         true,
       ),
     ),

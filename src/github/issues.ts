@@ -240,7 +240,7 @@ export function toLinked(node: LinkedNode, isIssue: boolean): Linked {
 /** Artifacts have no GraphQL type. A repository without them answers 404, which is no artifacts. */
 export async function artifacts(github: GitHub, owner: string, name: string, number: number): Promise<Artifact[]> {
   try {
-    const answer = await github.json<unknown>("GET", `/repos/${owner}/${name}/issues/${number}/artifacts`);
+    const answer = await github.rest<unknown>("GET", `/repos/${owner}/${name}/issues/${number}/artifacts`);
     const list = Array.isArray(answer) ? answer : ((answer as { artifacts?: unknown[] }).artifacts ?? []);
     return (list as Partial<Artifact>[]).map((each) => ({
       number: each.number ?? 0,

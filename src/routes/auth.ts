@@ -24,7 +24,7 @@ auth.get("/auth/github/callback", async (c) => {
     return c.text("That sign-in link has expired. Go back and try again.", 400);
 
   const tokens = await exchangeCode(client, code, new URL("/auth/github/callback", c.req.url).toString());
-  const user = await GitHub.asUser(tokens.accessToken).json<{ login: string; avatar_url: string }>("GET", "/user");
+  const user = await GitHub.asUser(tokens.accessToken).rest<{ login: string; avatar_url: string }>("GET", "/user");
   await writeSession(c, client, { ...tokens, login: user.login, avatarUrl: user.avatar_url });
   track(c, "signed in");
   return c.redirect(localPath(returnTo));

@@ -107,7 +107,7 @@ test("a pull request's own changes go to GitHub as a pull request's", async () =
     ["head", head],
   ]);
   expect(merged.query).toContain("mergePullRequest");
-  expect(merged.variables).toEqual({ pull: "PR_7", method: "SQUASH", head });
+  expect(merged.variables).toEqual({ pull: "PR_7", how: "SQUASH", head });
 
   const titled = await write([
     ["what", "title"],

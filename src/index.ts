@@ -28,7 +28,11 @@ app.route("/", status);
 
 app.onError((error, c) => {
   if (error instanceof GitHubError) {
-    Sentry.logger.error("GitHub refused a request", { status: error.status, path: error.path, body: error.body });
+    Sentry.logger.error("GitHub refused a request", {
+      status: error.status,
+      path: new URL(error.request.url).pathname,
+      body: JSON.stringify(error.response?.data ?? ""),
+    });
     return c.json({ error: error.message }, 502);
   }
   return c.json({ error: error.message }, 500);

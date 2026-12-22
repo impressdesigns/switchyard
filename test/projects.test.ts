@@ -155,7 +155,7 @@ test("a signed-in person moves a card under their own name", async () => {
 
   sent.length = 0;
   expect((await move(goodMove, "http://localhost", session)).status).toBe(200);
-  expect(sent[0]?.authorization).toBe("Bearer user-token");
+  expect(sent[0]?.authorization).toBe("token user-token");
 });
 
 test("nobody moves a card without signing in", async () => {

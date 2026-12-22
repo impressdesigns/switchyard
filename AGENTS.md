@@ -39,15 +39,21 @@ Run `npm run lint`, `npm run check` and `npm test` before every push.
 
 ## Working with GitHub's API
 
-- Every request goes through the `GitHub` client in `src/github/app.ts`.
+- Every request goes through the `GitHub` client in `src/github/app.ts`,
+  which is a thin layer over Octokit. Sign-in uses `@octokit/oauth-methods`.
+  Do not hand-write what an Octokit package already does.
 - Projects are read and written through GraphQL. Do not move project items to
   REST: it lists nothing to an app installation here.
 - A value from an address or a form is checked against a strict pattern
   before it goes into a GraphQL variable or a search query. See
   `ORGANIZATION` and `NODE_ID` in `src/index.ts`.
-- Check a new or changed GraphQL query against GitHub's published schema
-  before pushing: a field that does not exist fails the whole query, and the
-  tests' stand-in for GitHub will not notice.
+- A query or mutation is an exported string in `src/github/`, so that
+  `test/queries.test.ts` checks it against GitHub's schema as Octokit
+  publishes it (`@octokit/graphql-schema`). A field that does not exist fails
+  the whole query, and the tests' stand-in for GitHub will not notice. When
+  GitHub adds something, update that package.
+- No GraphQL variable is named `query`, `method` or `url`: Octokit keeps
+  those names for itself.
 - A page's read passes `partial` so that one withheld field does not blank
   the page.
 

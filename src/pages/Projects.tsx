@@ -18,13 +18,25 @@ function ProjectRows({ organization, projects }: { organization: string; project
   );
 }
 
-export function ProjectsPage({ organization, projects, viewer }: { organization: string; projects: ProjectSummary[]; viewer: Viewer }) {
+export function ProjectsPage({
+  organization,
+  projects,
+  viewer,
+}: {
+  organization: string;
+  projects: ProjectSummary[];
+  viewer: Viewer;
+}) {
   const open = projects.filter((project) => !project.closed);
   const closed = projects.filter((project) => project.closed);
   return (
     <Layout title="Projects" organization={organization} section="Projects" viewer={viewer}>
       <Panel title="Projects" count={open.length}>
-        {open.length > 0 ? <ProjectRows organization={organization} projects={open} /> : <Empty>There are no open projects you can see.</Empty>}
+        {open.length > 0 ? (
+          <ProjectRows organization={organization} projects={open} />
+        ) : (
+          <Empty>There are no open projects you can see.</Empty>
+        )}
       </Panel>
       {closed.length > 0 ? (
         <Panel title="Closed" count={closed.length}>

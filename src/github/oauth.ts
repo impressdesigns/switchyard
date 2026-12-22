@@ -41,7 +41,9 @@ async function tokenRequest(client: OAuthClient, grant: Record<string, string>, 
     error_description?: string;
   };
   if (!response.ok || !answer.access_token) {
-    throw new Error(`GitHub did not sign the person in: ${answer.error_description ?? answer.error ?? response.status}`);
+    throw new Error(
+      `GitHub did not sign the person in: ${answer.error_description ?? answer.error ?? response.status}`,
+    );
   }
   const now = Date.now();
   return {
@@ -53,7 +55,12 @@ async function tokenRequest(client: OAuthClient, grant: Record<string, string>, 
 }
 
 /** Trades the code GitHub sent back to the callback for the person's tokens. */
-export function exchangeCode(client: OAuthClient, code: string, redirectUri: string, fetcher: Fetch = fetch): Promise<UserTokens> {
+export function exchangeCode(
+  client: OAuthClient,
+  code: string,
+  redirectUri: string,
+  fetcher: Fetch = fetch,
+): Promise<UserTokens> {
   return tokenRequest(client, { code, redirect_uri: redirectUri }, fetcher);
 }
 

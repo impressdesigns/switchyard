@@ -13,6 +13,7 @@ npm run dev
 ## Before a pull request
 
 ```sh
+npm run lint    # formatting and lint, with Biome (npm run format fixes what it can)
 npm run check   # generate the Worker's types, then type-check
 npm test        # the tests, against a stand-in for GitHub
 npm run build   # build the Worker

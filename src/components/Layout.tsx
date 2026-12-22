@@ -80,7 +80,17 @@ export interface LayoutProps extends Omit<DocumentProps, "title"> {
 }
 
 /** A page with the site's header. Its children are the page's content. */
-export function Layout({ title, viewer, organization, section, heading, tools, width = "narrow", children, ...document }: LayoutProps) {
+export function Layout({
+  title,
+  viewer,
+  organization,
+  section,
+  heading,
+  tools,
+  width = "narrow",
+  children,
+  ...document
+}: LayoutProps) {
   return (
     <Document title={title ? `${title} · Switchyard` : "Switchyard"} {...document}>
       <header class="header">
@@ -94,7 +104,10 @@ export function Layout({ title, viewer, organization, section, heading, tools, w
             </a>
             <nav class="header-nav">
               {SECTIONS.map((entry) => (
-                <a href={`/orgs/${organization}${entry.path}`} aria-current={entry.name === section ? "page" : undefined}>
+                <a
+                  href={`/orgs/${organization}${entry.path}`}
+                  aria-current={entry.name === section ? "page" : undefined}
+                >
                   {entry.name}
                 </a>
               ))}

@@ -24,7 +24,12 @@ interface PillProps {
 export function Pill({ text, color, field, quiet }: PillProps) {
   const drawn = colorOf(color);
   return (
-    <span class={["pill", quiet && "pill-quiet", drawn.class].filter(Boolean).join(" ")} style={drawn.style} title={field} data-f={field}>
+    <span
+      class={["pill", quiet && "pill-quiet", drawn.class].filter(Boolean).join(" ")}
+      style={drawn.style}
+      title={field}
+      data-f={field}
+    >
       {text}
     </span>
   );

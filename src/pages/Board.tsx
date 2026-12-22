@@ -7,13 +7,27 @@ import type { Board } from "../github/projects";
 
 // Fields every card can carry, in the order the View menu lists them. Those
 // in HIDDEN_AT_FIRST start switched off, as they do on GitHub's own boards.
-const BUILT_IN = ["Assignees", "Labels", "Linked pull requests", "Reviewers", "Repository", "Milestone", "Type", "Parent issue", "Sub-issues progress", "Created", "Updated", "Closed"];
+const BUILT_IN = [
+  "Assignees",
+  "Labels",
+  "Linked pull requests",
+  "Reviewers",
+  "Repository",
+  "Milestone",
+  "Type",
+  "Parent issue",
+  "Sub-issues progress",
+  "Created",
+  "Updated",
+  "Closed",
+];
 const HIDDEN_AT_FIRST = new Set(["Created", "Updated", "Closed"]);
 
 /** Every field the View menu offers: the board's own, the built-in ones, then whatever the cards carry. */
 function viewFieldsOf(board: Board): { name: string; shown: boolean }[] {
   const names = new Set([board.field.name, ...BUILT_IN]);
-  for (const column of board.columns) for (const card of column.cards) for (const value of card.fields) if (value.field) names.add(value.field);
+  for (const column of board.columns)
+    for (const card of column.cards) for (const value of card.fields) if (value.field) names.add(value.field);
   return [...names].map((name) => ({ name, shown: name !== board.field.name && !HIDDEN_AT_FIRST.has(name) }));
 }
 

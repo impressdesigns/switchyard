@@ -8,13 +8,15 @@ before changing how the Worker talks to GitHub.
 
 ```sh
 npm install      # dependencies, from the committed lockfile
+npm run lint     # Biome: formatting and lint
+npm run format   # apply Biome's formatting and safe fixes
 npm run check    # cf workers types, then tsc for the Worker and for src/client
 npm test         # vitest
 npm run build    # cf build
 npm run dev      # cf dev
 ```
 
-Run `npm run check` and `npm test` before every push.
+Run `npm run lint`, `npm run check` and `npm test` before every push.
 
 ## Rules that do not bend
 

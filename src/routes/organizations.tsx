@@ -15,7 +15,8 @@ export const organizations = new Hono<AppBindings>();
 organizations.get("/", async (c) => {
   if (!c.get("session")) return c.redirect(`/orgs/${c.env.GITHUB_ORG}`);
   const list = await listOrganizations(github(c));
-  if (list.length === 1) return c.redirect(`/orgs/${list[0]!.login}`);
+  const [only, ...others] = list;
+  if (only && others.length === 0) return c.redirect(`/orgs/${only.login}`);
   return render(c, <OrganizationsPage organizations={list} viewer={viewerOf(c)} />);
 });
 
@@ -30,7 +31,10 @@ organizations.get("/orgs/:org", async (c) => {
   const org = organization(c);
   if (!org) return c.notFound();
   const client = github(c);
-  const [projects, lists] = await Promise.all([new Projects(client, org).list(), work(client, org, Boolean(c.get("session")))]);
+  const [projects, lists] = await Promise.all([
+    new Projects(client, org).list(),
+    work(client, org, Boolean(c.get("session"))),
+  ]);
   if (!projects) return c.notFound();
   track(c, "dashboard viewed", { projects: projects.length, pull_requests: lists.pullRequests.total });
   return render(c, <DashboardPage organization={org} projects={projects} work={lists} viewer={viewerOf(c)} />);

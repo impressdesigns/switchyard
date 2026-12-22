@@ -1,3 +1,15 @@
-.state { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: var(--muted); }
-.state-open { background: var(--open); }
-.state-closed, .state-merged { background: var(--done); }
+.state {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  background: var(--muted);
+}
+.state-open {
+  background: var(--open);
+}
+.state-closed,
+.state-merged {
+  background: var(--done);
+}

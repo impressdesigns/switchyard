@@ -38,7 +38,11 @@ for (const column of document.querySelectorAll(".column")) {
     const response = await fetch(`/items/${card.dataset.item}/move`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ projectId: document.body.dataset.project, fieldId: document.body.dataset.field, optionId: column.dataset.option }),
+      body: JSON.stringify({
+        projectId: document.body.dataset.project,
+        fieldId: document.body.dataset.field,
+        optionId: column.dataset.option,
+      }),
     }).catch(() => undefined);
     card.classList.remove("busy");
 

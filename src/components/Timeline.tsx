@@ -239,7 +239,15 @@ const VERDICTS: Record<string, string> = {
   DISMISSED: "left a review that was dismissed",
 };
 
-function ReviewEntry({ review }: { review: Review }) {
+interface ReviewEntryProps {
+  review: Review;
+  action: string;
+  /** The pull request's id, when the viewer may dismiss its reviews. */
+  dismiss?: string;
+}
+
+function ReviewEntry({ review, action, dismiss }: ReviewEntryProps) {
+  const standing = review.state === "APPROVED" || review.state === "CHANGES_REQUESTED";
   return (
     <>
       <div class="event" id={review.id}>
@@ -253,6 +261,24 @@ function ReviewEntry({ review }: { review: Review }) {
           ) : null}{" "}
           <time datetime={review.createdAt}>{day(review.createdAt)}</time>
         </span>
+        {dismiss && standing ? (
+          <details class="more more-end">
+            <summary class="button" title="Change this review">
+              …
+            </summary>
+            <div class="more-items">
+              <form class="act" method="post" action={action}>
+                <input type="hidden" name="what" value="review-dismiss" />
+                <input type="hidden" name="issue" value={dismiss} />
+                <input type="hidden" name="review" value={review.id} />
+                <input class="field" name="message" placeholder="Why" aria-label="Why it is dismissed" required />
+                <button class="button" type="submit">
+                  Dismiss
+                </button>
+              </form>
+            </div>
+          </details>
+        ) : null}
       </div>
       {review.bodyHTML ? (
         <section class="panel">
@@ -264,14 +290,14 @@ function ReviewEntry({ review }: { review: Review }) {
 }
 
 /** Comments, reviews and the events between them, oldest first. */
-export function Timeline({ items, action }: { items: TimelineItem[]; action: string }) {
+export function Timeline({ items, action, dismiss }: { items: TimelineItem[]; action: string; dismiss?: string }) {
   return (
     <>
       {items.map((item) =>
         item.kind === "comment" ? (
           <CommentEntry comment={item} action={action} />
         ) : item.kind === "review" ? (
-          <ReviewEntry review={item} />
+          <ReviewEntry review={item} action={action} dismiss={dismiss} />
         ) : (
           <EventEntry event={item} />
         ),

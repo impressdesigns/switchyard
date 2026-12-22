@@ -47,6 +47,34 @@ export interface Editing {
   projects: EditableProject[];
 }
 
+/** The projects an issue or pull request is in, with each project's fields and what they hold. */
+export const EDITABLE_PROJECT_ITEMS = `
+projectItems(first: 10) {
+          nodes {
+            id
+            project {
+              id title viewerCanUpdate
+              fields(first: 50) {
+                nodes {
+                  ... on ProjectV2Field { id name dataType }
+                  ... on ProjectV2SingleSelectField { id name dataType options { id name color } }
+                  ... on ProjectV2IterationField { id name dataType configuration { iterations { id title } } }
+                }
+              }
+            }
+            fieldValues(first: 50) {
+              nodes {
+                ... on ProjectV2ItemFieldSingleSelectValue { optionId field { ... on Node { id } } }
+                ... on ProjectV2ItemFieldTextValue { text field { ... on Node { id } } }
+                ... on ProjectV2ItemFieldNumberValue { number field { ... on Node { id } } }
+                ... on ProjectV2ItemFieldDateValue { date field { ... on Node { id } } }
+                ... on ProjectV2ItemFieldIterationValue { iterationId field { ... on Node { id } } }
+              }
+            }
+          }
+        }
+`;
+
 export const EDITING = `
   query($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
@@ -82,36 +110,13 @@ export const EDITING = `
             ... on IssueFieldDateValue { date: value field { ... on Node { id } } }
           }
         }
-        projectItems(first: 10) {
-          nodes {
-            id
-            project {
-              id title viewerCanUpdate
-              fields(first: 50) {
-                nodes {
-                  ... on ProjectV2Field { id name dataType }
-                  ... on ProjectV2SingleSelectField { id name dataType options { id name color } }
-                  ... on ProjectV2IterationField { id name dataType configuration { iterations { id title } } }
-                }
-              }
-            }
-            fieldValues(first: 50) {
-              nodes {
-                ... on ProjectV2ItemFieldSingleSelectValue { optionId field { ... on Node { id } } }
-                ... on ProjectV2ItemFieldTextValue { text field { ... on Node { id } } }
-                ... on ProjectV2ItemFieldNumberValue { number field { ... on Node { id } } }
-                ... on ProjectV2ItemFieldDateValue { date field { ... on Node { id } } }
-                ... on ProjectV2ItemFieldIterationValue { iterationId field { ... on Node { id } } }
-              }
-            }
-          }
-        }
+        ${EDITABLE_PROJECT_ITEMS}
       }
     }
   }
 `;
 
-interface List<T> {
+export interface List<T> {
   nodes: (T | null)[];
 }
 
@@ -138,6 +143,12 @@ interface FieldNode {
   configuration?: { iterations: { id: string; title: string }[] };
 }
 
+export interface ProjectItemNode {
+  id: string;
+  project?: { id: string; title: string; viewerCanUpdate: boolean; fields?: List<FieldNode> | null } | null;
+  fieldValues?: List<ValueNode> | null;
+}
+
 interface EditingAnswer {
   repository: {
     assignableUsers?: List<{ id: string; login: string; avatarUrl: string }> | null;
@@ -159,11 +170,7 @@ interface EditingAnswer {
       issueType?: Identified | null;
       status?: Identified | null;
       issueFieldValues?: List<ValueNode> | null;
-      projectItems?: List<{
-        id: string;
-        project?: { id: string; title: string; viewerCanUpdate: boolean; fields?: List<FieldNode> | null } | null;
-        fieldValues?: List<ValueNode> | null;
-      }> | null;
+      projectItems?: List<ProjectItemNode> | null;
     } | null;
   } | null;
 }
@@ -229,6 +236,22 @@ function toFields(fields: FieldNode[], kinds: Record<string, FieldKind>, values:
   });
 }
 
+/** The projects whose fields the person may change, each with those fields. */
+export function toEditableProjects(items: List<ProjectItemNode> | null | undefined): EditableProject[] {
+  return present(items).flatMap((item) =>
+    item.project?.viewerCanUpdate
+      ? [
+          {
+            itemId: item.id,
+            projectId: item.project.id,
+            title: item.project.title,
+            fields: toFields(present(item.project.fields), PROJECT_FIELD_KINDS, present(item.fieldValues)),
+          },
+        ]
+      : [],
+  );
+}
+
 /**
  * The choices for an issue's side column. Anything GitHub withholds, or that
  * the person may not change, is left out, and the page shows that part as read.
@@ -273,18 +296,7 @@ export async function editing(github: GitHub, owner: string, name: string, numbe
     fields: issue.viewerCanSetFields
       ? toFields(present(repository.issueFields), ISSUE_FIELD_KINDS, present(issue.issueFieldValues))
       : undefined,
-    projects: present(issue.projectItems).flatMap((item) =>
-      item.project?.viewerCanUpdate
-        ? [
-            {
-              itemId: item.id,
-              projectId: item.project.id,
-              title: item.project.title,
-              fields: toFields(present(item.project.fields), PROJECT_FIELD_KINDS, present(item.fieldValues)),
-            },
-          ]
-        : [],
-    ),
+    projects: toEditableProjects(issue.projectItems),
   };
 }
 

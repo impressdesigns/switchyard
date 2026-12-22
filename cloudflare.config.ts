@@ -19,14 +19,17 @@ export default defineConfig({
       // The organization and the number of the project board to show.
       GITHUB_ORG: bindings.text(process.env.GITHUB_ORG ?? ""),
       GITHUB_PROJECT_NUMBER: bindings.text(process.env.GITHUB_PROJECT_NUMBER ?? ""),
+      // The GitHub App that reads and writes the project. Neither id is a secret.
+      GITHUB_APP_ID: bindings.text(process.env.GITHUB_APP_ID ?? ""),
+      GITHUB_APP_INSTALLATION_ID: bindings.text(process.env.GITHUB_APP_INSTALLATION_ID ?? ""),
+      SENTRY_ENVIRONMENT: bindings.text(process.env.SENTRY_ENVIRONMENT ?? ""),
       // The single select field whose options become the board's columns.
       BOARD_FIELD: bindings.text("Status"),
       POSTHOG_HOST: bindings.text("https://us.i.posthog.com"),
 
       // Secrets are set on the Worker with `cf workers secret put` and are not
       // declared here, so a first deploy can go out before they exist:
-      //   GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY
-      //   and, optionally, SENTRY_DSN, SENTRY_ENVIRONMENT, POSTHOG_PROJECT_TOKEN
+      //   GITHUB_APP_PRIVATE_KEY and, optionally, SENTRY_DSN, POSTHOG_PROJECT_TOKEN
 
       // Lets Sentry name each release after the deployed version.
       CF_VERSION_METADATA: bindings.versionMetadata(),

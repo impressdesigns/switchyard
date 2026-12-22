@@ -6,6 +6,29 @@
 
 import type { GitHub } from "./app";
 
+export interface Person {
+  login: string;
+  avatarUrl: string;
+}
+
+/** A named value shown as a pill: an issue type, a label, or a field's value. */
+export interface Pill {
+  /** The field the value belongs to, when it has one. */
+  field?: string;
+  text: string;
+  /** One of GitHub's named colors, or a six digit hex color from a label. */
+  color?: string;
+}
+
+export interface Reference {
+  repository?: string;
+  number: number;
+  title: string;
+  url: string;
+  state?: string;
+  isDraft?: boolean;
+}
+
 export interface Card {
   itemId: string;
   kind: string;
@@ -14,14 +37,30 @@ export interface Card {
   url?: string;
   repository?: string;
   state?: string;
-  assignees: { login: string; avatarUrl: string }[];
-  labels: { name: string; color: string }[];
+  stateReason?: string;
+  isDraft?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  closedAt?: string;
+  assignees: Person[];
+  /** People asked to review a pull request. */
+  reviewers: Person[];
+  type?: Pill;
+  /** Values of the organization's issue fields, then of the project's own fields. */
+  fields: Pill[];
+  labels: Pill[];
+  milestone?: string;
+  parent?: Reference;
+  subIssues?: { total: number; completed: number; percentCompleted: number };
+  /** Pull requests that will close this issue. */
+  pullRequests: Reference[];
 }
 
 export interface Column {
   /** Empty for the column of cards that have no value. */
   optionId: string;
   name: string;
+  description: string;
   color: string;
   cards: Card[];
 }
@@ -33,11 +72,37 @@ export interface Board {
   columns: Column[];
 }
 
-const CONTENT = `
-  title number url state
+const SHARED = `
+  title number url createdAt updatedAt closedAt
   repository { name }
   assignees(first: 5) { nodes { login avatarUrl } }
   labels(first: 10) { nodes { name color } }
+  milestone { title }
+`;
+
+const ISSUE = `
+  ${SHARED}
+  state stateReason
+  issueType { name color }
+  issueFieldValues(first: 20) {
+    nodes {
+      ... on IssueFieldSingleSelectValue { name color field { ... on IssueFieldCommon { name } } }
+      ... on IssueFieldMultiSelectValue { options { name color } field { ... on IssueFieldCommon { name } } }
+      ... on IssueFieldTextValue { text: value field { ... on IssueFieldCommon { name } } }
+      ... on IssueFieldNumberValue { number: value field { ... on IssueFieldCommon { name } } }
+      ... on IssueFieldDateValue { date: value field { ... on IssueFieldCommon { name } } }
+    }
+  }
+  parent { number title url state repository { name } }
+  subIssuesSummary { total completed percentCompleted }
+  closedByPullRequestsReferences(first: 5) { nodes { number title url state isDraft repository { name } } }
+`;
+
+const PULL_REQUEST = `
+  ${SHARED}
+  pullRequestState: state
+  isDraft
+  reviewRequests(first: 5) { nodes { requestedReviewer { ... on User { login avatarUrl } } } }
 `;
 
 const BOARD = `
@@ -47,7 +112,7 @@ const BOARD = `
         id
         title
         field(name: $field) {
-          ... on ProjectV2SingleSelectField { id name options { id name color } }
+          ... on ProjectV2SingleSelectField { id name options { id name color description } }
         }
         items(first: 100, after: $after) {
           pageInfo { hasNextPage endCursor }
@@ -58,9 +123,18 @@ const BOARD = `
             fieldValueByName(name: $field) {
               ... on ProjectV2ItemFieldSingleSelectValue { optionId }
             }
+            fieldValues(first: 20) {
+              nodes {
+                ... on ProjectV2ItemFieldSingleSelectValue { name color field { ... on ProjectV2FieldCommon { name } } }
+                ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { name } } }
+                ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { name } } }
+                ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { name } } }
+                ... on ProjectV2ItemFieldIterationValue { title field { ... on ProjectV2FieldCommon { name } } }
+              }
+            }
             content {
-              ... on Issue { ${CONTENT} }
-              ... on PullRequest { ${CONTENT} }
+              ... on Issue { ${ISSUE} }
+              ... on PullRequest { ${PULL_REQUEST} }
               ... on DraftIssue { title }
             }
           }
@@ -84,19 +158,55 @@ const CLEAR_OPTION = `
   }
 `;
 
+/** One value of an issue field or a project field, in whichever shape its type has. */
+interface ValueNode {
+  field?: { name?: string } | null;
+  name?: string;
+  color?: string;
+  options?: { name: string; color: string }[];
+  text?: string | null;
+  number?: number | null;
+  date?: string | null;
+  title?: string;
+}
+
+interface ReferenceNode {
+  number: number;
+  title: string;
+  url: string;
+  state?: string;
+  isDraft?: boolean;
+  repository?: { name: string };
+}
+
 interface ItemNode {
   id: string;
   type: string;
   isArchived: boolean;
   fieldValueByName: { optionId?: string } | null;
+  fieldValues?: { nodes: (ValueNode | null)[] } | null;
   content: {
     title?: string;
     number?: number;
     url?: string;
     state?: string;
+    /** A pull request's state, under its own name: the two states are different types. */
+    pullRequestState?: string;
+    stateReason?: string | null;
+    isDraft?: boolean;
+    createdAt?: string;
+    updatedAt?: string;
+    closedAt?: string | null;
     repository?: { name: string };
-    assignees?: { nodes: { login: string; avatarUrl: string }[] };
+    assignees?: { nodes: Person[] };
     labels?: { nodes: { name: string; color: string }[] };
+    milestone?: { title: string } | null;
+    issueType?: { name: string; color: string } | null;
+    issueFieldValues?: { nodes: (ValueNode | null)[] } | null;
+    parent?: ReferenceNode | null;
+    subIssuesSummary?: { total: number; completed: number; percentCompleted: number } | null;
+    closedByPullRequestsReferences?: { nodes: (ReferenceNode | null)[] } | null;
+    reviewRequests?: { nodes: ({ requestedReviewer: Partial<Person> | null } | null)[] } | null;
   } | null;
 }
 
@@ -105,14 +215,40 @@ interface BoardAnswer {
     projectV2: {
       id: string;
       title: string;
-      field: { id?: string; name?: string; options?: { id: string; name: string; color: string }[] } | null;
+      field: { id?: string; name?: string; options?: { id: string; name: string; color: string; description?: string }[] } | null;
       items: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ItemNode[] };
     } | null;
   } | null;
 }
 
-function toCard(item: ItemNode): Card {
+// Fields a card already shows in a place of its own.
+const SHOWN_ELSEWHERE = new Set(["Title", "Assignees", "Labels", "Milestone", "Repository", "Reviewers", "Linked pull requests", "Parent issue", "Sub-issues progress"]);
+
+function toPills(nodes: (ValueNode | null)[] | undefined, skip: Set<string>): Pill[] {
+  const pills: Pill[] = [];
+  for (const node of nodes ?? []) {
+    const field = node?.field?.name;
+    // A value of a kind this query does not ask about comes back empty.
+    if (!node || !field || skip.has(field)) continue;
+    if (node.options) pills.push(...node.options.map((option) => ({ field, text: option.name, color: option.color })));
+    else if (node.name !== undefined) pills.push({ field, text: node.name, color: node.color });
+    else {
+      const value = node.text ?? node.number ?? node.date ?? node.title;
+      if (value !== undefined && value !== null && value !== "") pills.push({ field, text: `${field}: ${value}` });
+    }
+  }
+  return pills;
+}
+
+function toReference(node: ReferenceNode): Reference {
+  return { repository: node.repository?.name, number: node.number, title: node.title, url: node.url, state: node.state, isDraft: node.isDraft };
+}
+
+function toCard(item: ItemNode, boardField: string): Card {
   const content = item.content ?? {};
+  const issueFields = toPills(content.issueFieldValues?.nodes, new Set());
+  // A project field that mirrors an issue field of the same name would show twice.
+  const taken = new Set([boardField, ...SHOWN_ELSEWHERE, ...issueFields.map((pill) => pill.field ?? "")]);
   return {
     itemId: item.id,
     kind: item.type,
@@ -121,9 +257,24 @@ function toCard(item: ItemNode): Card {
     number: content.number,
     url: content.url,
     repository: content.repository?.name,
-    state: content.state,
+    state: content.state ?? content.pullRequestState,
+    createdAt: content.createdAt,
+    updatedAt: content.updatedAt,
+    closedAt: content.closedAt ?? undefined,
+    stateReason: content.stateReason ?? undefined,
+    isDraft: content.isDraft,
     assignees: content.assignees?.nodes ?? [],
-    labels: content.labels?.nodes ?? [],
+    reviewers: (content.reviewRequests?.nodes ?? []).flatMap((request) => {
+      const reviewer = request?.requestedReviewer;
+      return reviewer?.login && reviewer.avatarUrl ? [{ login: reviewer.login, avatarUrl: reviewer.avatarUrl }] : [];
+    }),
+    type: content.issueType ? { text: content.issueType.name, color: content.issueType.color } : undefined,
+    fields: [...issueFields, ...toPills(item.fieldValues?.nodes, taken)],
+    labels: (content.labels?.nodes ?? []).map((label) => ({ text: label.name, color: label.color })),
+    milestone: content.milestone?.title,
+    parent: content.parent ? toReference(content.parent) : undefined,
+    subIssues: content.subIssuesSummary && content.subIssuesSummary.total > 0 ? content.subIssuesSummary : undefined,
+    pullRequests: (content.closedByPullRequestsReferences?.nodes ?? []).flatMap((node) => (node ? [toReference(node)] : [])),
   };
 }
 
@@ -134,8 +285,14 @@ export class Projects {
     private readonly projectNumber: string,
   ) {}
 
-  private async graphql<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+  private async graphql<T>(query: string, variables: Record<string, unknown>, partial = false): Promise<T> {
     const answer = await this.github.json<{ data?: T; errors?: { message: string }[] }>("POST", "/graphql", { query, variables });
+    // A board is still worth showing when GitHub withholds part of it, such
+    // as a field the app may not read: those parts come back empty.
+    if (answer.data && partial && answer.errors?.length) {
+      console.warn("GitHub answered in part:", answer.errors.map((error) => error.message).join("; "));
+      return answer.data;
+    }
     if (answer.errors?.length || !answer.data) {
       throw new Error(`GitHub refused the request: ${(answer.errors ?? []).map((error) => error.message).join("; ") || "no data"}`);
     }
@@ -149,7 +306,7 @@ export class Projects {
     let after: string | null = null;
     let project: NonNullable<NonNullable<BoardAnswer["organization"]>["projectV2"]>;
     do {
-      const answer: BoardAnswer = await this.graphql<BoardAnswer>(BOARD, { ...variables, after });
+      const answer: BoardAnswer = await this.graphql<BoardAnswer>(BOARD, { ...variables, after }, true);
       const found = answer.organization?.projectV2;
       if (!found) throw new Error(`Project ${this.projectNumber} was not found in ${this.org}.`);
       project = found;
@@ -161,13 +318,13 @@ export class Projects {
     if (!field?.id || !field.options) throw new Error(`The project has no single select field named "${fieldName}".`);
 
     const columns: Column[] = [
-      { optionId: "", name: `No ${fieldName}`, color: "GRAY", cards: [] },
-      ...field.options.map((option) => ({ optionId: option.id, name: option.name, color: option.color, cards: [] as Card[] })),
+      { optionId: "", name: `No ${fieldName}`, description: "", color: "GRAY", cards: [] },
+      ...field.options.map((option) => ({ optionId: option.id, name: option.name, description: option.description ?? "", color: option.color, cards: [] as Card[] })),
     ];
     const byOption = new Map(columns.map((column) => [column.optionId, column]));
     for (const item of items) {
       if (item.isArchived) continue;
-      (byOption.get(item.fieldValueByName?.optionId ?? "") ?? columns[0]!).cards.push(toCard(item));
+      (byOption.get(item.fieldValueByName?.optionId ?? "") ?? columns[0]!).cards.push(toCard(item, fieldName));
     }
     return { projectId: project.id, title: project.title, field: { id: field.id, name: fieldName }, columns };
   }

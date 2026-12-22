@@ -34,11 +34,27 @@
   }
 }
 /* GitHub's named colors, for project options, issue types and field values. */
-.color-BLUE { --color: #0969da; }
-.color-GRAY { --color: #818b98; }
-.color-GREEN { --color: #1a7f37; }
-.color-ORANGE { --color: #bc4c00; }
-.color-PINK { --color: #bf3989; }
-.color-PURPLE { --color: #8250df; }
-.color-RED { --color: #cf222e; }
-.color-YELLOW { --color: #9a6700; }
+.color-BLUE {
+  --color: #0969da;
+}
+.color-GRAY {
+  --color: #818b98;
+}
+.color-GREEN {
+  --color: #1a7f37;
+}
+.color-ORANGE {
+  --color: #bc4c00;
+}
+.color-PINK {
+  --color: #bf3989;
+}
+.color-PURPLE {
+  --color: #8250df;
+}
+.color-RED {
+  --color: #cf222e;
+}
+.color-YELLOW {
+  --color: #9a6700;
+}

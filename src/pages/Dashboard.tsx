@@ -8,7 +8,11 @@ import type { Work, WorkList } from "../github/work";
 function WorkPanel({ title, list, empty }: { title: string; list?: WorkList; empty: string }) {
   if (!list) return null;
   return (
-    <Panel title={title} count={list.total} action={list.total > list.items.length ? { label: "See all on GitHub", href: list.url } : undefined}>
+    <Panel
+      title={title}
+      count={list.total}
+      action={list.total > list.items.length ? { label: "See all on GitHub", href: list.url } : undefined}
+    >
       {list.items.length === 0 ? (
         <Empty>{empty}</Empty>
       ) : (
@@ -21,7 +25,8 @@ function WorkPanel({ title, list, empty }: { title: string; list?: WorkList; emp
               about={
                 <>
                   {item.repository} #{item.number}
-                  {item.author ? ` by ${item.author}` : ""} · updated <time datetime={item.updatedAt}>{item.updatedAt.slice(0, 10)}</time>
+                  {item.author ? ` by ${item.author}` : ""} · updated{" "}
+                  <time datetime={item.updatedAt}>{item.updatedAt.slice(0, 10)}</time>
                 </>
               }
             />
@@ -44,7 +49,11 @@ export function DashboardPage({ organization, projects, work, viewer }: Dashboar
   return (
     <Layout title={organization} organization={organization} viewer={viewer} width="wide">
       <PanelGrid>
-        <Panel title="Projects" count={open.length} action={{ label: "All projects", href: `/orgs/${organization}/projects` }}>
+        <Panel
+          title="Projects"
+          count={open.length}
+          action={{ label: "All projects", href: `/orgs/${organization}/projects` }}
+        >
           {open.length === 0 ? (
             <Empty>There are no open projects you can see in {organization}.</Empty>
           ) : (
@@ -59,7 +68,11 @@ export function DashboardPage({ organization, projects, work, viewer }: Dashboar
             </Rows>
           )}
         </Panel>
-        <WorkPanel title="Waiting on your review" list={work.reviewRequested} empty="Nobody is waiting on your review." />
+        <WorkPanel
+          title="Waiting on your review"
+          list={work.reviewRequested}
+          empty="Nobody is waiting on your review."
+        />
         <WorkPanel title="Assigned to you" list={work.assigned} empty="Nothing open is assigned to you." />
         <WorkPanel title="Open pull requests" list={work.pullRequests} empty="There are no open pull requests." />
       </PanelGrid>

@@ -1,5 +1,20 @@
-.facts { margin: 0; }
-.fact { display: flex; gap: var(--gap); padding: 8px var(--gap); }
-.fact + .fact { border-top: 1px solid var(--line); }
-.fact dt { flex: 0 0 200px; color: var(--muted); }
-.fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.facts {
+  margin: 0;
+}
+.fact {
+  display: flex;
+  gap: var(--gap);
+  padding: 8px var(--gap);
+}
+.fact + .fact {
+  border-top: 1px solid var(--line);
+}
+.fact dt {
+  flex: 0 0 200px;
+  color: var(--muted);
+}
+.fact dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

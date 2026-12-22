@@ -74,7 +74,11 @@ function toList(answer: ListAnswer | undefined | null, query: string): WorkList 
       updatedAt: node.updatedAt ?? "",
     });
   }
-  return { total: answer?.issueCount ?? 0, items, url: `https://github.com/search?type=issues&q=${encodeURIComponent(query)}` };
+  return {
+    total: answer?.issueCount ?? 0,
+    items,
+    url: `https://github.com/search?type=issues&q=${encodeURIComponent(query)}`,
+  };
 }
 
 export interface Work {
@@ -95,7 +99,11 @@ export async function work(github: GitHub, org: string, personal: boolean): Prom
     review: `${scope} is:pr review-requested:@me`,
     assigned: `${scope} assignee:@me`,
   };
-  const answer = await github.graphql<{ pulls?: ListAnswer; review?: ListAnswer; assigned?: ListAnswer }>(LISTS, { ...queries, personal }, true);
+  const answer = await github.graphql<{ pulls?: ListAnswer; review?: ListAnswer; assigned?: ListAnswer }>(
+    LISTS,
+    { ...queries, personal },
+    true,
+  );
   return {
     pullRequests: toList(answer.pulls, queries.pulls),
     reviewRequested: personal ? toList(answer.review, queries.review) : undefined,
@@ -112,7 +120,10 @@ export interface RateLimit {
 
 /** How much of the caller's hourly GraphQL allowance is left. Asking is free. */
 export async function rateLimit(github: GitHub): Promise<RateLimit> {
-  const answer = await github.json<{ resources: { graphql: { limit: number; remaining: number; reset: number } } }>("GET", "/rate_limit");
+  const answer = await github.json<{ resources: { graphql: { limit: number; remaining: number; reset: number } } }>(
+    "GET",
+    "/rate_limit",
+  );
   const { limit, remaining, reset } = answer.resources.graphql;
   return { limit, remaining, resetsAt: reset * 1000 };
 }

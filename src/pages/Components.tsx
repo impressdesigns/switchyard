@@ -39,7 +39,16 @@ const COLUMN: Column = {
       subIssues: { total: 4, completed: 1, percentCompleted: 25 },
       pullRequests: [{ repository: "app", number: 15, title: "Do it", url: "#", state: "OPEN", isDraft: true }],
     },
-    { itemId: "sample-2", kind: "DRAFT_ISSUE", title: "A draft with nothing else", assignees: [], reviewers: [], fields: [], labels: [], pullRequests: [] },
+    {
+      itemId: "sample-2",
+      kind: "DRAFT_ISSUE",
+      title: "A draft with nothing else",
+      assignees: [],
+      reviewers: [],
+      fields: [],
+      labels: [],
+      pullRequests: [],
+    },
   ],
 };
 
@@ -49,19 +58,38 @@ const COLUMN: Column = {
  */
 export function ComponentsPage({ viewer }: { viewer: Viewer }) {
   return (
-    <Layout title="Components" heading="Components" viewer={viewer} width="wide" scripts={[filter, viewFields]} tools={<Menu label="Menu">A menu's choices go here.</Menu>}>
+    <Layout
+      title="Components"
+      heading="Components"
+      viewer={viewer}
+      width="wide"
+      scripts={[filter, viewFields]}
+      tools={<Menu label="Menu">A menu's choices go here.</Menu>}
+    >
       <PanelGrid>
         <Panel title="Panel with rows" count={2} action={{ label: "An action", href: "#" }}>
           <Rows>
             <Row title="A row" href="#" about="A quieter second line" trailing="3 items" name="a row" />
-            <Row title="A row with more" href="#" leading={<Avatar src={AVATAR} size="square" />} badge={<Pill text="Draft" quiet />} name="a row with more" />
+            <Row
+              title="A row with more"
+              href="#"
+              leading={<Avatar src={AVATAR} size="square" />}
+              badge={<Pill text="Draft" quiet />}
+              name="a row with more"
+            />
           </Rows>
         </Panel>
         <Panel title="Empty panel" count={0}>
           <Empty>What a panel says when it has nothing to list.</Empty>
         </Panel>
         <Panel title="Facts">
-          <Facts facts={[["A label", "a value"], ["A number", 42], ["Nothing read", undefined]]} />
+          <Facts
+            facts={[
+              ["A label", "a value"],
+              ["A number", 42],
+              ["Nothing read", undefined],
+            ]}
+          />
         </Panel>
         <Panel title="Pills, states and progress">
           <Empty>
@@ -73,8 +101,8 @@ export function ComponentsPage({ viewer }: { viewer: Viewer }) {
               <Pill text="no color" />
             </Pills>
             <p>
-              <State state="OPEN" /> open <State state="OPEN" isDraft /> draft <State state="CLOSED" /> closed <State state="MERGED" /> merged{" "}
-              <State state="CLOSED" stateReason="NOT_PLANNED" /> not planned
+              <State state="OPEN" /> open <State state="OPEN" isDraft /> draft <State state="CLOSED" /> closed{" "}
+              <State state="MERGED" /> merged <State state="CLOSED" stateReason="NOT_PLANNED" /> not planned
             </p>
             <Progress completed={1} total={4} percent={25} />
           </Empty>
@@ -88,11 +116,12 @@ export function ComponentsPage({ viewer }: { viewer: Viewer }) {
               </button>
             </p>
             <p>
-              <a class="button button-primary" href="#">
+              <a class="button button-primary" href="/components">
                 <GitHubMark /> A primary button
               </a>
             </p>
-            <Avatar src={AVATAR} name="octocat" /> <Avatar src={AVATAR} name="octocat" size="small" outlined /> <Avatar src={AVATAR} name="octocat" size="square" />
+            <Avatar src={AVATAR} name="octocat" /> <Avatar src={AVATAR} name="octocat" size="small" outlined />{" "}
+            <Avatar src={AVATAR} name="octocat" size="square" />
           </Empty>
         </Panel>
         <BoardColumn column={COLUMN} columnField="Status" />

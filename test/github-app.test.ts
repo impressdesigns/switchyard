@@ -10,5 +10,12 @@ test("a private key in the format GitHub downloads signs a token", async () => {
 
   const [header, payload, signature] = jwt.split(".") as [string, string, string];
   const bytes = Uint8Array.from(atob(signature.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
-  expect(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", pair.publicKey, bytes, new TextEncoder().encode(`${header}.${payload}`))).toBe(true);
+  expect(
+    await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      pair.publicKey,
+      bytes,
+      new TextEncoder().encode(`${header}.${payload}`),
+    ),
+  ).toBe(true);
 });

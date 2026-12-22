@@ -36,7 +36,11 @@ export function github(c: AppContext): GitHub {
   const env = c.env;
   const missing = REQUIRED.filter((name) => !env[name]);
   if (missing.length > 0) throw new Error(`Not configured: ${missing.join(", ")} must be set.`);
-  return GitHub.asInstallation({ appId: env.GITHUB_APP_ID, installationId: env.GITHUB_APP_INSTALLATION_ID, privateKey: env.GITHUB_APP_PRIVATE_KEY });
+  return GitHub.asInstallation({
+    appId: env.GITHUB_APP_ID,
+    installationId: env.GITHUB_APP_INSTALLATION_ID,
+    privateKey: env.GITHUB_APP_PRIVATE_KEY,
+  });
 }
 
 const ORGANIZATION = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -56,7 +60,10 @@ export function organization(c: AppContext): string | undefined {
 /** Who the page is drawn for. */
 export function viewerOf(c: AppContext): Viewer {
   const session = c.get("session");
-  return { signInOffered: Boolean(c.get("client")), person: session && { login: session.login, avatarUrl: session.avatarUrl } };
+  return {
+    signInOffered: Boolean(c.get("client")),
+    person: session && { login: session.login, avatarUrl: session.avatarUrl },
+  };
 }
 
 /** Whether a request that changes something came from this site's own pages. */

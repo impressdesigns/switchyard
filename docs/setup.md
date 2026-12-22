@@ -30,22 +30,22 @@ For GitHub sign-in, which most deployments want, see
 of the build, so the repository names no organization or domain. Set them
 where the build runs:
 
-| Variable | Value |
-| --- | --- |
-| `GITHUB_APP_ID` | The app's ID. |
-| `GITHUB_APP_CLIENT_ID` | The app's client ID, for GitHub sign-in. Optional. |
-| `GITHUB_ORG` | The organization to show without sign-in. |
-| `GITHUB_APP_INSTALLATION_ID` | The ID of the app's installation on that organization. |
-| `SWITCHYARD_DOMAIN` | A custom domain to serve on; the workers.dev address is then turned off. Optional. |
-| `SENTRY_ENVIRONMENT` | Optional. |
+| Variable                     | Value                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| `GITHUB_APP_ID`              | The app's ID.                                                                      |
+| `GITHUB_APP_CLIENT_ID`       | The app's client ID, for GitHub sign-in. Optional.                                 |
+| `GITHUB_ORG`                 | The organization to show without sign-in.                                          |
+| `GITHUB_APP_INSTALLATION_ID` | The ID of the app's installation on that organization.                             |
+| `SWITCHYARD_DOMAIN`          | A custom domain to serve on; the workers.dev address is then turned off. Optional. |
+| `SENTRY_ENVIRONMENT`         | Optional.                                                                          |
 
 Secrets are set on the Worker, never in the build:
 
-| Secret | Value |
-| --- | --- |
-| `GITHUB_APP_PRIVATE_KEY` | The app's private key. |
-| `GITHUB_APP_CLIENT_SECRET` | The app's client secret, for GitHub sign-in. Optional. |
-| `SENTRY_DSN`, `POSTHOG_PROJECT_TOKEN` | See [Telemetry](telemetry.md). Optional. |
+| Secret                                | Value                                                  |
+| ------------------------------------- | ------------------------------------------------------ |
+| `GITHUB_APP_PRIVATE_KEY`              | The app's private key.                                 |
+| `GITHUB_APP_CLIENT_SECRET`            | The app's client secret, for GitHub sign-in. Optional. |
+| `SENTRY_DSN`, `POSTHOG_PROJECT_TOKEN` | See [Telemetry](telemetry.md). Optional.               |
 
 ```sh
 cf workers secret put GITHUB_APP_PRIVATE_KEY

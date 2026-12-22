@@ -1,4 +1,19 @@
-.avatar { width: 20px; height: 20px; border-radius: 50%; vertical-align: middle; }
-.avatar-small { width: 18px; height: 18px; }
-.avatar-square { width: 24px; height: 24px; border-radius: var(--radius-small); }
-.avatar-outlined { outline: 1px dashed var(--muted); outline-offset: 1px; }
+.avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.avatar-small {
+  width: 18px;
+  height: 18px;
+}
+.avatar-square {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-small);
+}
+.avatar-outlined {
+  outline: 1px dashed var(--muted);
+  outline-offset: 1px;
+}

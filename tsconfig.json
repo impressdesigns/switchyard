@@ -12,9 +12,5 @@
     "noEmit": true
   },
   "exclude": ["src/client"],
-  "include": [
-    "src",
-    "test",
-    ".cloudflare/types"
-  ]
+  "include": ["src", "test", ".cloudflare/types"]
 }

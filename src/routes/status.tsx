@@ -21,7 +21,14 @@ status.get("/status", async (c) => {
   const limit = await rateLimit(github(c)).catch(() => undefined);
   const set = (value: string | undefined) => (value ? "set" : "not set");
   const groups = [
-    { title: "Build", facts: [["Version", version?.id], ["Tag", version?.tag], ["Deployed", version?.timestamp]] },
+    {
+      title: "Build",
+      facts: [
+        ["Version", version?.id],
+        ["Tag", version?.tag],
+        ["Deployed", version?.timestamp],
+      ],
+    },
     {
       title: "Settings",
       facts: [

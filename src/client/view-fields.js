@@ -42,6 +42,7 @@ for (const toggle of document.querySelectorAll("[data-field-toggle]")) {
 // A menu closes when something outside it is clicked.
 document.addEventListener("click", (event) => {
   for (const menu of document.querySelectorAll("details.menu")) {
-    if (menu instanceof HTMLDetailsElement && menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    if (menu instanceof HTMLDetailsElement && menu.open && event.target instanceof Node && !menu.contains(event.target))
+      menu.open = false;
   }
 });

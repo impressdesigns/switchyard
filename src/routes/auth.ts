@@ -22,7 +22,8 @@ auth.get("/auth/github/callback", async (c) => {
   if (!client) return c.notFound();
   const [expected, returnTo] = (takeState(c) ?? "").split(" ");
   const code = c.req.query("code");
-  if (!code || !expected || c.req.query("state") !== expected) return c.text("That sign-in link has expired. Go back and try again.", 400);
+  if (!code || !expected || c.req.query("state") !== expected)
+    return c.text("That sign-in link has expired. Go back and try again.", 400);
 
   const tokens = await exchangeCode(client, code, new URL("/auth/github/callback", c.req.url).toString());
   const user = await GitHub.asUser(tokens.accessToken).json<{ login: string; avatar_url: string }>("GET", "/user");

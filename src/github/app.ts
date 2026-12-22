@@ -33,7 +33,9 @@ function derLength(length: number): number[] {
 /** Wraps a PKCS#1 RSA key, the format GitHub hands out, in the PKCS#8 envelope WebCrypto reads. */
 function pkcs1ToPkcs8(pkcs1: Uint8Array): Uint8Array {
   // version 0, then the rsaEncryption algorithm identifier with NULL parameters.
-  const prefix = [0x02, 0x01, 0x00, 0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+  const prefix = [
+    0x02, 0x01, 0x00, 0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00,
+  ];
   const key = [0x04, ...derLength(pkcs1.length), ...pkcs1];
   return Uint8Array.from([0x30, ...derLength(prefix.length + key.length), ...prefix, ...key]);
 }
@@ -52,7 +54,11 @@ export async function createAppJwt(credentials: AppCredentials, now = Date.now()
   // Issued a minute in the past to allow for clock drift; GitHub caps the lifetime at ten minutes.
   const payload = base64url(JSON.stringify({ iat: seconds - 60, exp: seconds + 540, iss: credentials.appId }));
   const key = await importPrivateKey(credentials.privateKey);
-  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${header}.${payload}`));
+  const signature = await crypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5",
+    key,
+    new TextEncoder().encode(`${header}.${payload}`),
+  );
   return `${header}.${payload}.${base64url(signature)}`;
 }
 
@@ -131,13 +137,18 @@ export class GitHub {
    * comes back empty.
    */
   async graphql<T>(query: string, variables: Record<string, unknown>, partial = false): Promise<T> {
-    const answer = await this.json<{ data?: T; errors?: { message: string }[] }>("POST", "/graphql", { query, variables });
+    const answer = await this.json<{ data?: T; errors?: { message: string }[] }>("POST", "/graphql", {
+      query,
+      variables,
+    });
     if (answer.data && partial && answer.errors?.length) {
       console.warn("GitHub answered in part:", answer.errors.map((error) => error.message).join("; "));
       return answer.data;
     }
     if (answer.errors?.length || !answer.data) {
-      throw new Error(`GitHub refused the request: ${(answer.errors ?? []).map((error) => error.message).join("; ") || "no data"}`);
+      throw new Error(
+        `GitHub refused the request: ${(answer.errors ?? []).map((error) => error.message).join("; ") || "no data"}`,
+      );
     }
     return answer.data;
   }

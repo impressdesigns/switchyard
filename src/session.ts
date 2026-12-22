@@ -14,7 +14,6 @@ export interface Session extends UserTokens {
   avatarUrl: string;
 }
 
-
 const SESSION_COOKIE = "__Host-switchyard-session";
 const STATE_COOKIE = "__Host-switchyard-state";
 const COOKIE = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as const;
@@ -53,7 +52,11 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
 
 export async function seal(session: Session, secret: string): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(secret), new TextEncoder().encode(JSON.stringify(session)));
+  const sealed = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    await key(secret),
+    new TextEncoder().encode(JSON.stringify(session)),
+  );
   return `${toBase64Url(iv)}.${toBase64Url(new Uint8Array(sealed))}`;
 }
 
@@ -61,7 +64,11 @@ export async function unseal(cookie: string, secret: string): Promise<Session | 
   try {
     const [iv, sealed] = cookie.split(".");
     if (!iv || !sealed) return undefined;
-    const opened = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64Url(iv) }, await key(secret), fromBase64Url(sealed));
+    const opened = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: fromBase64Url(iv) },
+      await key(secret),
+      fromBase64Url(sealed),
+    );
     return JSON.parse(new TextDecoder().decode(opened)) as Session;
   } catch {
     // Tampered with, or sealed under a secret that has since been rotated.
@@ -70,9 +77,14 @@ export async function unseal(cookie: string, secret: string): Promise<Session | 
 }
 
 export async function writeSession(c: AppContext, client: OAuthClient, session: Session): Promise<void> {
-  const seconds = session.refreshExpiresAt ? Math.floor((session.refreshExpiresAt - Date.now()) / 1000) : DEFAULT_LIFETIME_SECONDS;
+  const seconds = session.refreshExpiresAt
+    ? Math.floor((session.refreshExpiresAt - Date.now()) / 1000)
+    : DEFAULT_LIFETIME_SECONDS;
   // A browser keeps a cookie for 400 days at most.
-  setCookie(c, SESSION_COOKIE, await seal(session, client.clientSecret), { ...COOKIE, maxAge: Math.min(seconds, 400 * 24 * 60 * 60) });
+  setCookie(c, SESSION_COOKIE, await seal(session, client.clientSecret), {
+    ...COOKIE,
+    maxAge: Math.min(seconds, 400 * 24 * 60 * 60),
+  });
 }
 
 export function clearSession(c: AppContext): void {

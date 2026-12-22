@@ -31,7 +31,13 @@ export function BoardCard({ card, column, columnField }: BoardCardProps) {
       <div class="card-meta">
         <span class="card-people">
           {card.reviewers.map((person) => (
-            <Avatar src={person.avatarUrl} name={`Review requested: ${person.login}`} size="small" outlined field="Reviewers" />
+            <Avatar
+              src={person.avatarUrl}
+              name={`Review requested: ${person.login}`}
+              size="small"
+              outlined
+              field="Reviewers"
+            />
           ))}
           {card.assignees.map((person) => (
             <Avatar src={person.avatarUrl} name={person.login} size="small" field="Assignees" />
@@ -94,7 +100,12 @@ export function BoardCard({ card, column, columnField }: BoardCardProps) {
         </div>
       ) : null}
       {card.subIssues ? (
-        <Progress completed={card.subIssues.completed} total={card.subIssues.total} percent={card.subIssues.percentCompleted} field="Sub-issues progress" />
+        <Progress
+          completed={card.subIssues.completed}
+          total={card.subIssues.total}
+          percent={card.subIssues.percentCompleted}
+          field="Sub-issues progress"
+        />
       ) : null}
     </article>
   );

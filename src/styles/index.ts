@@ -17,4 +17,18 @@ import signIn from "../pages/SignIn.css?inline";
 import base from "./base.css?inline";
 import tokens from "./tokens.css?inline";
 
-export const stylesheet = [tokens, base, layout, panel, rows, facts, pill, avatar, state, progress, controls, board, signIn].join("\n");
+export const stylesheet = [
+  tokens,
+  base,
+  layout,
+  panel,
+  rows,
+  facts,
+  pill,
+  avatar,
+  state,
+  progress,
+  controls,
+  board,
+  signIn,
+].join("\n");

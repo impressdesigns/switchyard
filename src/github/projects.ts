@@ -167,7 +167,13 @@ interface ProjectsAnswer {
   organization: {
     projectsV2: {
       pageInfo: { hasNextPage: boolean; endCursor: string | null };
-      nodes: ({ number: number; title: string; shortDescription: string | null; closed: boolean; items: { totalCount: number } } | null)[];
+      nodes: ({
+        number: number;
+        title: string;
+        shortDescription: string | null;
+        closed: boolean;
+        items: { totalCount: number };
+      } | null)[];
     };
   } | null;
 }
@@ -243,14 +249,28 @@ interface BoardAnswer {
     projectV2: {
       id: string;
       title: string;
-      field: { id?: string; name?: string; options?: { id: string; name: string; color: string; description?: string }[] } | null;
+      field: {
+        id?: string;
+        name?: string;
+        options?: { id: string; name: string; color: string; description?: string }[];
+      } | null;
       items: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ItemNode[] };
     } | null;
   } | null;
 }
 
 // Fields a card already shows in a place of its own.
-const SHOWN_ELSEWHERE = new Set(["Title", "Assignees", "Labels", "Milestone", "Repository", "Reviewers", "Linked pull requests", "Parent issue", "Sub-issues progress"]);
+const SHOWN_ELSEWHERE = new Set([
+  "Title",
+  "Assignees",
+  "Labels",
+  "Milestone",
+  "Repository",
+  "Reviewers",
+  "Linked pull requests",
+  "Parent issue",
+  "Sub-issues progress",
+]);
 
 function toPills(nodes: (ValueNode | null)[] | undefined, skip: Set<string>): Pill[] {
   const pills: Pill[] = [];
@@ -269,7 +289,14 @@ function toPills(nodes: (ValueNode | null)[] | undefined, skip: Set<string>): Pi
 }
 
 function toReference(node: ReferenceNode): Reference {
-  return { repository: node.repository?.name, number: node.number, title: node.title, url: node.url, state: node.state, isDraft: node.isDraft };
+  return {
+    repository: node.repository?.name,
+    number: node.number,
+    title: node.title,
+    url: node.url,
+    state: node.state,
+    isDraft: node.isDraft,
+  };
 }
 
 function toCard(item: ItemNode, boardField: string): Card {
@@ -302,7 +329,9 @@ function toCard(item: ItemNode, boardField: string): Card {
     milestone: content.milestone?.title,
     parent: content.parent ? toReference(content.parent) : undefined,
     subIssues: content.subIssuesSummary && content.subIssuesSummary.total > 0 ? content.subIssuesSummary : undefined,
-    pullRequests: (content.closedByPullRequestsReferences?.nodes ?? []).flatMap((node) => (node ? [toReference(node)] : [])),
+    pullRequests: (content.closedByPullRequestsReferences?.nodes ?? []).flatMap((node) =>
+      node ? [toReference(node)] : [],
+    ),
   };
 }
 
@@ -317,11 +346,22 @@ export class Projects {
     const projects: ProjectSummary[] = [];
     let after: string | null = null;
     do {
-      const answer: ProjectsAnswer = await this.github.graphql<ProjectsAnswer>(PROJECTS, { org: this.org, after }, true);
+      const answer: ProjectsAnswer = await this.github.graphql<ProjectsAnswer>(
+        PROJECTS,
+        { org: this.org, after },
+        true,
+      );
       const found = answer.organization?.projectsV2;
       if (!found) return undefined;
       for (const node of found.nodes) {
-        if (node) projects.push({ number: node.number, title: node.title, description: node.shortDescription ?? "", closed: node.closed, items: node.items.totalCount });
+        if (node)
+          projects.push({
+            number: node.number,
+            title: node.title,
+            description: node.shortDescription ?? "",
+            closed: node.closed,
+            items: node.items.totalCount,
+          });
       }
       after = found.pageInfo.hasNextPage ? found.pageInfo.endCursor : null;
     } while (after);
@@ -346,21 +386,34 @@ export class Projects {
     const field = project.field;
     if (!field?.id || !field.options) throw new Error(`The project has no single select field named "${fieldName}".`);
 
+    const unset: Column = { optionId: "", name: `No ${fieldName}`, description: "", color: "GRAY", cards: [] };
     const columns: Column[] = [
-      { optionId: "", name: `No ${fieldName}`, description: "", color: "GRAY", cards: [] },
-      ...field.options.map((option) => ({ optionId: option.id, name: option.name, description: option.description ?? "", color: option.color, cards: [] as Card[] })),
+      unset,
+      ...field.options.map((option) => ({
+        optionId: option.id,
+        name: option.name,
+        description: option.description ?? "",
+        color: option.color,
+        cards: [] as Card[],
+      })),
     ];
     const byOption = new Map(columns.map((column) => [column.optionId, column]));
     for (const item of items) {
       if (item.isArchived) continue;
-      (byOption.get(item.fieldValueByName?.optionId ?? "") ?? columns[0]!).cards.push(toCard(item, fieldName));
+      (byOption.get(item.fieldValueByName?.optionId ?? "") ?? unset).cards.push(toCard(item, fieldName));
     }
     return { projectId: project.id, title: project.title, field: { id: field.id, name: fieldName }, columns };
   }
 }
 
 /** Moves a card to another column of its project. An empty option clears the value. */
-export async function setOption(github: GitHub, projectId: string, itemId: string, fieldId: string, optionId: string): Promise<void> {
+export async function setOption(
+  github: GitHub,
+  projectId: string,
+  itemId: string,
+  fieldId: string,
+  optionId: string,
+): Promise<void> {
   const ids = { project: projectId, item: itemId, field: fieldId };
   if (optionId === "") await github.graphql(CLEAR_OPTION, ids);
   else await github.graphql(SET_OPTION, { ...ids, option: optionId });

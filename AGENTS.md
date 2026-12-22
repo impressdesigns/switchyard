@@ -32,8 +32,8 @@ Run `npm run lint`, `npm run check` and `npm test` before every push.
 - **GitHub is the only data store.** Do not add a database, key-value
   namespace or cache of GitHub's data. A person's own view settings live in
   their browser.
-- **Writes are made as the signed-in person** where sign-in is set up, never
-  as the app.
+- **Everything is read and written as the signed-in person**, never as the
+  app. The Worker holds no token of its own.
 - **Nothing reaches Sentry or PostHog that carries a token:** no request or
   response bodies, cookies or query strings.
 

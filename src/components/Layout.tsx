@@ -6,9 +6,8 @@ import { Filter, Menu } from "./Controls";
 
 export interface Viewer {
   /** Whether this deployment has GitHub sign-in set up. */
-  signInOffered: boolean;
-  person?: { login: string; avatarUrl: string };
-  scope?: Scope;
+  person: { login: string; avatarUrl: string };
+  scope: Scope;
 }
 
 /** The sections of the site, in the order the navigation lists them. */
@@ -50,15 +49,13 @@ export function Document({ title, data = {}, scripts = [], children }: DocumentP
 
 /** Which organizations the pages show: a filter, chosen in the header. */
 function OrganizationFilter({ scope, returnTo }: { scope: Scope; returnTo: string }) {
-  const [only, ...others] = scope.available;
-  if (!only) return null;
-  if (others.length === 0) return <span class="header-crumb">{only.login}</span>;
+  if (scope.available.length === 0) return null;
   const selected = new Set(scope.selected);
   const label =
-    scope.selected.length === scope.available.length
-      ? "All organizations"
-      : scope.selected.length === 1
-        ? scope.selected[0]
+    scope.selected.length === 1
+      ? scope.selected[0]
+      : scope.selected.length === scope.available.length
+        ? "All organizations"
         : `${scope.selected.length} organizations`;
   return (
     <span class="header-crumb">
@@ -88,8 +85,6 @@ function OrganizationFilter({ scope, returnTo }: { scope: Scope; returnTo: strin
 }
 
 function Account({ viewer }: { viewer: Viewer }) {
-  if (!viewer.signInOffered) return <a href="/session">Status</a>;
-  if (!viewer.person) return <a href="/auth/github/login">Sign in with GitHub</a>;
   return (
     <Menu
       label={
@@ -141,7 +136,7 @@ export function Layout({
         <a class="header-brand" href="/">
           Switchyard
         </a>
-        {viewer.scope ? <OrganizationFilter scope={viewer.scope} returnTo={path} /> : null}
+        <OrganizationFilter scope={viewer.scope} returnTo={path} />
         <nav class="header-nav">
           {SECTIONS.map((entry) => (
             <a href={entry.path} aria-current={entry.name === section ? "page" : undefined}>

@@ -20,9 +20,11 @@ const COOKIE = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as c
 // A refresh token lasts about six months; without one, ask again after a week.
 const DEFAULT_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
 
-/** Sign-in is offered only when the app's client id and secret are both set. */
-export function oauthClient(env: AppEnv): OAuthClient | undefined {
-  if (!env.GITHUB_APP_CLIENT_ID || !env.GITHUB_APP_CLIENT_SECRET) return undefined;
+/** The app's own identity for sign-in. Nothing works without it. */
+export function oauthClient(env: AppEnv): OAuthClient {
+  if (!env.GITHUB_APP_CLIENT_ID || !env.GITHUB_APP_CLIENT_SECRET) {
+    throw new Error("Not configured: GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET must be set.");
+  }
   return { clientId: env.GITHUB_APP_CLIENT_ID, clientSecret: env.GITHUB_APP_CLIENT_SECRET };
 }
 

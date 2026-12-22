@@ -21,10 +21,7 @@ export const dashboard = new Hono<AppBindings>();
 dashboard.get("/", async (c) => {
   const { selected } = await scopeOf(c);
   const client = github(c);
-  const [projects, lists] = await Promise.all([
-    projectsAcross(client, selected),
-    work(client, selected, Boolean(c.get("session"))),
-  ]);
+  const [projects, lists] = await Promise.all([projectsAcross(client, selected), work(client, selected)]);
   track(c, "dashboard viewed", { organizations: selected.length, pull_requests: lists.pullRequests.total });
   return render(c, <DashboardPage projects={projects} work={lists} viewer={await viewerOf(c)} />);
 });

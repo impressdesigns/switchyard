@@ -11,7 +11,6 @@ export const auth = new Hono<AppBindings>();
 
 auth.get("/auth/github/login", (c) => {
   const client = c.get("client");
-  if (!client) return c.notFound();
   const state = crypto.randomUUID();
   writeState(c, `${state} ${localPath(c.req.query("return_to"))}`);
   return c.redirect(authorizeUrl(client, new URL("/auth/github/callback", c.req.url).toString(), state));
@@ -19,7 +18,6 @@ auth.get("/auth/github/login", (c) => {
 
 auth.get("/auth/github/callback", async (c) => {
   const client = c.get("client");
-  if (!client) return c.notFound();
   const [expected, returnTo] = (takeState(c) ?? "").split(" ");
   const code = c.req.query("code");
   if (!code || !expected || c.req.query("state") !== expected)

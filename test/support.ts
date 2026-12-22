@@ -2,21 +2,8 @@
 
 import app from "../src/index";
 
-export const pair = (await crypto.subtle.generateKey(
-  { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
-  true,
-  ["sign", "verify"],
-)) as CryptoKeyPair;
-export const der = new Uint8Array((await crypto.subtle.exportKey("pkcs8", pair.privateKey)) as ArrayBuffer);
-const pem = `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der))}\n-----END PRIVATE KEY-----`;
 export const context = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
-export const env = {
-  GITHUB_ORG: "example",
-  BOARD_FIELD: "Status",
-  GITHUB_APP_ID: "1",
-  GITHUB_APP_INSTALLATION_ID: "2",
-  GITHUB_APP_PRIVATE_KEY: pem,
-};
+export const env = { BOARD_FIELD: "Status", GITHUB_APP_CLIENT_ID: "client", GITHUB_APP_CLIENT_SECRET: "secret" };
 
 export const issue = {
   id: "PVTI_1",
@@ -71,9 +58,6 @@ export function fakeGitHub(
   return async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init);
     const path = new URL(request.url).pathname;
-    if (path.endsWith("/access_tokens")) {
-      return Response.json({ token: "app-token", expires_at: new Date(Date.now() + 3_600_000).toISOString() });
-    }
     if (path === "/login/oauth/access_token") {
       return Response.json({
         access_token: "user-token",
@@ -85,7 +69,7 @@ export function fakeGitHub(
     if (path === "/rate_limit")
       return Response.json({ resources: { graphql: { limit: 5000, remaining: 4990, reset: 1_800_000_000 } } });
     if (path === "/user/installations") {
-      const names = request.headers.get("Authorization") === "Bearer user-token" ? ["zeta", "Alpha"] : [];
+      const names = ["zeta", "Alpha"];
       return Response.json({
         total_count: names.length + 1,
         installations: [
@@ -114,9 +98,7 @@ export function fakeGitHub(
       };
       const list = { issueCount: 12, nodes: [pull] };
       return Response.json({
-        data: body.variables.personal
-          ? { pulls: list, review: { issueCount: 0, nodes: [] }, assigned: list }
-          : { pulls: list },
+        data: { pulls: list, review: { issueCount: 0, nodes: [] }, assigned: list },
       });
     }
     if (body.query.includes("projectsV2(first")) {
@@ -145,7 +127,7 @@ export function fakeGitHub(
   };
 }
 
-export function move(body: unknown, origin = "http://localhost", settings: Record<string, string> = env, cookie = "") {
+export function move(body: unknown, origin = "http://localhost", cookie = "") {
   return app.request(
     "http://localhost/items/PVTI_1/move",
     {
@@ -153,7 +135,7 @@ export function move(body: unknown, origin = "http://localhost", settings: Recor
       headers: { Origin: origin, "Content-Type": "application/json", Cookie: cookie },
       body: JSON.stringify(body),
     },
-    settings,
+    env,
     context,
   );
 }
@@ -166,7 +148,6 @@ export function cookies(response: Response): string {
     .join("; ");
 }
 
-export const withSignIn = { ...env, GITHUB_APP_CLIENT_ID: "client", GITHUB_APP_CLIENT_SECRET: "secret" };
 export const goodMove = { projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "a" };
 
 /** Where a response sends the browser next. */
@@ -178,13 +159,18 @@ export function redirect(response: Response): URL {
 
 /** Signs octocat in, and returns the cookies to send with later requests. */
 export async function signIn(): Promise<string> {
-  const login = await app.request("http://localhost/auth/github/login", {}, withSignIn, context);
+  const login = await app.request("http://localhost/auth/github/login", {}, env, context);
   const state = redirect(login).searchParams.get("state");
   const callback = await app.request(
     `http://localhost/auth/github/callback?code=abc&state=${state}`,
     { headers: { Cookie: cookies(login) } },
-    withSignIn,
+    env,
     context,
   );
   return cookies(callback);
+}
+
+/** Asks for a page as octocat, signed in. */
+export async function visit(path: string, settings: Record<string, unknown> = env): Promise<Response> {
+  return app.request(`http://localhost${path}`, { headers: { Cookie: await signIn() } }, settings, context);
 }

@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import app from "../src/index";
-import { context, cookies, env, fakeGitHub, goodMove, issue, move, page, redirect, withSignIn } from "./support";
+import { context, cookies, env, fakeGitHub, goodMove, issue, move, page, redirect, signIn, visit } from "./support";
 
 test("the board shows each card under its column, across pages", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const html = await (await app.request("/orgs/example/projects/1", {}, env, context)).text();
+  const html = await (await visit("/orgs/example/projects/1")).text();
 
   expect(html).toContain("<title>Roadmap · Switchyard</title>");
   expect(html.indexOf("Done")).toBeLessThan(html.indexOf("Ship &lt;the&gt; thing"));
@@ -54,7 +54,7 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
   };
   globalThis.fetch = fakeGitHub([], [page([rich], null)]) as typeof fetch;
 
-  const html = await (await app.request("http://localhost/orgs/example/projects/1", {}, env, context)).text();
+  const html = await (await visit("/orgs/example/projects/1")).text();
 
   for (const shown of [
     "Epic",
@@ -76,8 +76,8 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
 test("the projects page lists the projects of each organization", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
-  const page = await (await app.request("http://localhost/projects", {}, env, context)).text();
-  expect(page).toContain('href="/orgs/example/projects/1"');
+  const page = await (await visit("/projects")).text();
+  expect(page).toContain('href="/orgs/Alpha/projects/1"');
   expect(page).toContain("What is next");
   expect(page.indexOf("What is next")).toBeLessThan(page.indexOf("Old plan"));
   expect(page).toContain("Closed");
@@ -86,7 +86,9 @@ test("the projects page lists the projects of each organization", async () => {
 test("moving a card writes the option to GitHub", async () => {
   const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
-  const response = await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "a" });
+  const cookie = await signIn();
+  sent.length = 0;
+  const response = await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "a" }, "http://localhost", cookie);
 
   expect(response.status).toBe(200);
   expect(sent).toHaveLength(1);
@@ -97,20 +99,23 @@ test("moving a card writes the option to GitHub", async () => {
 test("moving a card to the column with no value clears it", async () => {
   const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
-  await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "" });
+  const cookie = await signIn();
+  sent.length = 0;
+  await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "" }, "http://localhost", cookie);
 
   expect(sent[0]?.query).toContain("clearProjectV2ItemFieldValue");
 });
 
 test("a move from another site is refused", async () => {
-  expect((await move({}, "https://elsewhere.example")).status).toBe(403);
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+  expect((await move({}, "https://elsewhere.example", await signIn())).status).toBe(403);
 });
 
 test("a signed-in person moves a card under their own name", async () => {
   const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
 
-  const login = await app.request("http://localhost/auth/github/login", {}, withSignIn, context);
+  const login = await app.request("http://localhost/auth/github/login", {}, env, context);
   const github = redirect(login);
   expect(github.origin + github.pathname).toBe("https://github.com/login/oauth/authorize");
   expect(github.searchParams.get("redirect_uri")).toBe("http://localhost/auth/github/callback");
@@ -118,7 +123,7 @@ test("a signed-in person moves a card under their own name", async () => {
   const callback = await app.request(
     `http://localhost/auth/github/callback?code=abc&state=${github.searchParams.get("state")}`,
     { headers: { Cookie: cookies(login) } },
-    withSignIn,
+    env,
     context,
   );
   expect(callback.status).toBe(302);
@@ -126,19 +131,19 @@ test("a signed-in person moves a card under their own name", async () => {
   expect(session).not.toContain("user-token");
 
   const board = await (
-    await app.request("http://localhost/orgs/example/projects/1", { headers: { Cookie: session } }, withSignIn, context)
+    await app.request("http://localhost/orgs/example/projects/1", { headers: { Cookie: session } }, env, context)
   ).text();
   expect(board).toContain("octocat");
 
   sent.length = 0;
-  expect((await move(goodMove, "http://localhost", withSignIn, session)).status).toBe(200);
+  expect((await move(goodMove, "http://localhost", session)).status).toBe(200);
   expect(sent[0]?.authorization).toBe("Bearer user-token");
 });
 
-test("where sign-in is set up, nobody moves a card without signing in", async () => {
+test("nobody moves a card without signing in", async () => {
   const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
 
-  expect((await move(goodMove, "http://localhost", withSignIn)).status).toBe(401);
+  expect((await move(goodMove, "http://localhost")).status).toBe(401);
   expect(sent).toHaveLength(0);
 });

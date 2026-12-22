@@ -51,7 +51,7 @@ for (const column of document.querySelectorAll(".column")) {
     const response = await fetch("/items/" + card.dataset.item + "/move", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fieldId: Number(document.body.dataset.field), optionId: column.dataset.option }),
+      body: JSON.stringify({ projectId: document.body.dataset.project, fieldId: document.body.dataset.field, optionId: column.dataset.option }),
     }).catch(() => undefined);
     card.classList.remove("busy");
     if (!response || !response.ok) {
@@ -87,7 +87,8 @@ function column(entry: Column) {
   </section>`;
 }
 
-export function boardPage(title: string, board: Board) {
+export function boardPage(board: Board) {
+  const title = board.title;
   // A column for cards with no value only earns its place when it has cards.
   const columns = board.columns.filter((entry) => entry.optionId !== "" || entry.cards.length > 0);
   return html`<!doctype html>
@@ -98,7 +99,7 @@ export function boardPage(title: string, board: Board) {
     <title>${title}</title>
     <style>${raw(STYLE)}</style>
   </head>
-  <body data-field="${board.field.id}">
+  <body data-project="${board.projectId}" data-field="${board.field.id}">
     <header><h1>${title}</h1></header>
     <div id="error" role="alert"></div>
     <main>${columns.map(column)}</main>

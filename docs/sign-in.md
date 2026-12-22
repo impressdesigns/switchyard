@@ -33,5 +33,7 @@ is one or hundreds, inside an enterprise or not. Install the app on another
 organization and it appears; there is no list to keep. `GITHUB_ORG`,
 `GITHUB_APP_INSTALLATION_ID` and the private key are then not used.
 
-Each organization's pages live under `/orgs/<organization>`. The home page
-opens the organization when a person has only one, and lists them otherwise.
+The dashboard and the lists read across organizations. A menu in the header
+chooses which ones, up to ten at a time, and every one is chosen until a
+person changes it. The choice is kept in a cookie in that browser. A single
+record, such as a project's board, lives under `/orgs/<organization>`.

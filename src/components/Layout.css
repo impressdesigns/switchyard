@@ -101,3 +101,6 @@ a.header-crumb:hover {
   min-width: 0;
   margin: 0;
 }
+.header-crumb .menu {
+  display: inline-block;
+}

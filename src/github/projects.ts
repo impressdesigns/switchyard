@@ -418,3 +418,14 @@ export async function setOption(
   if (optionId === "") await github.graphql(CLEAR_OPTION, ids);
   else await github.graphql(SET_OPTION, { ...ids, option: optionId });
 }
+
+export interface OrganizationProjects {
+  organization: string;
+  projects: ProjectSummary[];
+}
+
+/** The projects of each of the given organizations that the caller may see. */
+export async function projectsAcross(github: GitHub, orgs: string[]): Promise<OrganizationProjects[]> {
+  const lists = await Promise.all(orgs.map((org) => new Projects(github, org).list()));
+  return orgs.map((organization, index) => ({ organization, projects: lists[index] ?? [] }));
+}

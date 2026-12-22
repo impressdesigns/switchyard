@@ -73,13 +73,14 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
   }
 });
 
-test("the projects page lists the organization's projects", async () => {
+test("the projects page lists the projects of each organization", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
-  const page = await (await app.request("http://localhost/orgs/example/projects", {}, env, context)).text();
+  const page = await (await app.request("http://localhost/projects", {}, env, context)).text();
   expect(page).toContain('href="/orgs/example/projects/1"');
   expect(page).toContain("What is next");
-  expect(page.indexOf("Closed")).toBeLessThan(page.indexOf("Old plan"));
+  expect(page.indexOf("What is next")).toBeLessThan(page.indexOf("Old plan"));
+  expect(page).toContain("Closed");
 });
 
 test("moving a card writes the option to GitHub", async () => {

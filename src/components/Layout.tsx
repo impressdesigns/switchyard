@@ -1,15 +1,21 @@
 import type { Child } from "hono/jsx";
+import type { Scope } from "../app";
 import { stylesheet } from "../styles";
 import { Avatar } from "./Avatar";
+import { Filter, Menu } from "./Controls";
 
 export interface Viewer {
   /** Whether this deployment has GitHub sign-in set up. */
   signInOffered: boolean;
   person?: { login: string; avatarUrl: string };
+  scope?: Scope;
 }
 
-/** The sections every organization has, in the order the navigation lists them. */
+/** The sections of the site, in the order the navigation lists them. */
 const SECTIONS = [{ name: "Projects", path: "/projects" }] as const;
+
+// Past this many, the organization menu gets a box to find one by name.
+const MANY = 8;
 export type Section = (typeof SECTIONS)[number]["name"];
 
 interface DocumentProps {
@@ -42,25 +48,63 @@ export function Document({ title, data = {}, scripts = [], children }: DocumentP
   );
 }
 
-function Account({ viewer }: { viewer: Viewer }) {
-  if (!viewer.signInOffered) return null;
-  if (!viewer.person) {
-    return (
-      <a class="account" href="/auth/github/login">
-        Sign in with GitHub
-      </a>
-    );
-  }
+/** Which organizations the pages show: a filter, chosen in the header. */
+function OrganizationFilter({ scope, returnTo }: { scope: Scope; returnTo: string }) {
+  const [only, ...others] = scope.available;
+  if (!only) return null;
+  if (others.length === 0) return <span class="header-crumb">{only.login}</span>;
+  const selected = new Set(scope.selected);
+  const label =
+    scope.selected.length === scope.available.length
+      ? "All organizations"
+      : scope.selected.length === 1
+        ? scope.selected[0]
+        : `${scope.selected.length} organizations`;
   return (
-    <form class="account" method="post" action="/auth/logout">
-      <a class="account" href="/session" title="Your session">
-        <Avatar src={viewer.person.avatarUrl} />
-        {viewer.person.login}
-      </a>
-      <button class="button" type="submit">
-        Sign out
-      </button>
-    </form>
+    <span class="header-crumb">
+      <Menu label={label} align="left">
+        <form class="menu-form" method="post" action="/organizations">
+          <input type="hidden" name="return_to" value={returnTo} />
+          {scope.available.length > MANY ? <Filter label="Find an organization" /> : null}
+          {scope.available.map((organization) => (
+            <label data-name={organization.login.toLowerCase()}>
+              <input
+                type="checkbox"
+                name="organization"
+                value={organization.login}
+                checked={selected.has(organization.login)}
+              />
+              <Avatar src={organization.avatarUrl} size="square" />
+              {organization.login}
+            </label>
+          ))}
+          <button class="button" type="submit">
+            Show these
+          </button>
+        </form>
+      </Menu>
+    </span>
+  );
+}
+
+function Account({ viewer }: { viewer: Viewer }) {
+  if (!viewer.signInOffered) return <a href="/session">Status</a>;
+  if (!viewer.person) return <a href="/auth/github/login">Sign in with GitHub</a>;
+  return (
+    <Menu
+      label={
+        <>
+          <Avatar src={viewer.person.avatarUrl} /> {viewer.person.login}
+        </>
+      }
+    >
+      <a href="/session">Session and status</a>
+      <form method="post" action="/auth/logout">
+        <button class="button" type="submit">
+          Sign out
+        </button>
+      </form>
+    </Menu>
   );
 }
 
@@ -68,8 +112,8 @@ export interface LayoutProps extends Omit<DocumentProps, "title"> {
   /** What the page is, for the browser's tab. */
   title?: string;
   viewer: Viewer;
-  /** The organization the page is about. Without one, the page has no navigation. */
-  organization?: string;
+  /** The page's own address, to come back to after the organizations change. */
+  path?: string;
   section?: Section;
   /** Shown after the navigation, as the name of what is open. */
   heading?: string;
@@ -83,7 +127,7 @@ export interface LayoutProps extends Omit<DocumentProps, "title"> {
 export function Layout({
   title,
   viewer,
-  organization,
+  path = "/",
   section,
   heading,
   tools,
@@ -97,27 +141,17 @@ export function Layout({
         <a class="header-brand" href="/">
           Switchyard
         </a>
-        {organization ? (
-          <>
-            <a class="header-crumb" href="/orgs" title="Switch organization">
-              {organization}
+        {viewer.scope ? <OrganizationFilter scope={viewer.scope} returnTo={path} /> : null}
+        <nav class="header-nav">
+          {SECTIONS.map((entry) => (
+            <a href={entry.path} aria-current={entry.name === section ? "page" : undefined}>
+              {entry.name}
             </a>
-            <nav class="header-nav">
-              {SECTIONS.map((entry) => (
-                <a
-                  href={`/orgs/${organization}${entry.path}`}
-                  aria-current={entry.name === section ? "page" : undefined}
-                >
-                  {entry.name}
-                </a>
-              ))}
-            </nav>
-          </>
-        ) : null}
+          ))}
+        </nav>
         {heading ? <h1 class="header-crumb">{heading}</h1> : null}
         <span class="header-tools">
           {tools}
-          <a href="/status">Status</a>
           <Account viewer={viewer} />
         </span>
       </header>

@@ -27,7 +27,6 @@ export function SignInPage({ returnTo }: { returnTo: string }) {
           <a class="button button-primary" href={href}>
             <GitHubMark /> Sign in with GitHub
           </a>
-          <p class="signin-note">You see and change only what your GitHub account allows.</p>
         </div>
       </main>
     </Document>

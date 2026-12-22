@@ -62,6 +62,7 @@ export function ComponentsPage({ viewer }: { viewer: Viewer }) {
       title="Components"
       heading="Components"
       viewer={viewer}
+      path="/components"
       width="wide"
       scripts={[filter, viewFields]}
       tools={<Menu label="Menu">A menu's choices go here.</Menu>}

@@ -179,6 +179,159 @@ export function fakeGitHub(
         },
       });
     }
+    if (body.query.includes("pullRequest(number: $number)")) {
+      if (body.variables.number !== 7) {
+        return Response.json({
+          data: null,
+          errors: [{ message: "Could not resolve to a PullRequest with the number of 8." }],
+        });
+      }
+      const octocat = { login: "octocat", avatarUrl: "https://avatars.example/octocat" };
+      const hubot = { login: "hubot", avatarUrl: "https://avatars.example/hubot" };
+      return Response.json({
+        data: {
+          repository: {
+            pullRequest: {
+              id: "PR_7",
+              title: "Tidy <things> up",
+              number: 7,
+              url: "https://github.com/example/app/pull/7",
+              state: "OPEN",
+              isDraft: false,
+              createdAt: "2026-03-01T05:06:07Z",
+              body: "What **changed**",
+              bodyHTML: "<p>What <strong>changed</strong></p>",
+              viewerCanUpdate: true,
+              viewerCanClose: true,
+              viewerCanReact: true,
+              viewerCanSubscribe: true,
+              locked: false,
+              viewerSubscription: "UNSUBSCRIBED",
+              author: octocat,
+              planningStatus: { name: "In review" },
+              baseRefName: "main",
+              headRefName: "tidy",
+              isCrossRepository: true,
+              headRepositoryOwner: { login: "hubot" },
+              additions: 12,
+              deletions: 3,
+              changedFiles: 2,
+              commits: { totalCount: 1 },
+              files: {
+                nodes: [
+                  { path: "src/tidy.ts", additions: 10, deletions: 3, changeType: "MODIFIED" },
+                  { path: "docs/tidy.md", additions: 2, deletions: 0, changeType: "ADDED" },
+                ],
+              },
+              mergeable: "MERGEABLE",
+              mergeStateStatus: "BLOCKED",
+              reviewDecision: "REVIEW_REQUIRED",
+              autoMergeRequest: { mergeMethod: "SQUASH" },
+              statusCheckRollup: {
+                state: "FAILURE",
+                contexts: {
+                  nodes: [
+                    {
+                      __typename: "CheckRun",
+                      name: "Lint",
+                      status: "COMPLETED",
+                      conclusion: "FAILURE",
+                      detailsUrl: "https://ci.example/1",
+                    },
+                    { __typename: "CheckRun", name: "Tests", status: "IN_PROGRESS", conclusion: null },
+                    { __typename: "StatusContext", context: "deploy/preview", statusState: "SUCCESS" },
+                  ],
+                },
+              },
+              reviewRequests: { nodes: [{ requestedReviewer: { name: "Platform" } }] },
+              latestOpinionatedReviews: { nodes: [{ state: "APPROVED", author: hubot }] },
+              assignees: { nodes: [octocat] },
+              labels: { nodes: [{ name: "chore", color: "ededed" }] },
+              milestone: null,
+              projectItems: { nodes: [] },
+              closingIssuesReferences: {
+                nodes: [
+                  {
+                    id: "I_5",
+                    number: 5,
+                    title: "Ship the thing",
+                    url: "https://github.com/example/app/issues/5",
+                    state: "OPEN",
+                    repository: { name: "app", owner: { login: "example" } },
+                  },
+                ],
+              },
+              participants: { nodes: [octocat, hubot] },
+              reactionGroups: [],
+              comments: { totalCount: 1 },
+              timelineItems: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  {
+                    __typename: "PullRequestCommit",
+                    added: {
+                      abbreviatedOid: "abc1234",
+                      url: "https://github.com/example/app/commit/abc1234",
+                      messageHeadline: "Tidy up",
+                      committedDate: "2026-03-01T05:00:00Z",
+                      author: { name: "Someone Else", user: null },
+                    },
+                  },
+                  {
+                    __typename: "ReviewRequestedEvent",
+                    createdAt: "2026-03-01T05:10:00Z",
+                    actor: octocat,
+                    requestedReviewer: { name: "Platform" },
+                  },
+                  {
+                    __typename: "PullRequestReview",
+                    id: "PRR_1",
+                    createdAt: "2026-03-01T06:00:00Z",
+                    reviewState: "APPROVED",
+                    bodyHTML: "<p>Looks right</p>",
+                    url: "https://github.com/example/app/pull/7#pullrequestreview-1",
+                    author: hubot,
+                    comments: { totalCount: 2 },
+                  },
+                  {
+                    __typename: "PullRequestReview",
+                    id: "PRR_2",
+                    createdAt: "2026-03-01T06:30:00Z",
+                    reviewState: "PENDING",
+                    bodyHTML: "<p>Not sent yet</p>",
+                    url: "",
+                    author: octocat,
+                  },
+                  {
+                    __typename: "IssueComment",
+                    id: "IC_9",
+                    createdAt: "2026-03-01T07:00:00Z",
+                    body: "Thanks",
+                    bodyHTML: "<p>Thanks</p>",
+                    isMinimized: false,
+                    author: octocat,
+                    viewerCanUpdate: true,
+                    viewerCanReact: true,
+                    reactionGroups: [],
+                  },
+                  {
+                    __typename: "HeadRefForcePushedEvent",
+                    createdAt: "2026-03-01T08:00:00Z",
+                    actor: octocat,
+                    beforeCommit: { abbreviatedOid: "abc1234" },
+                    afterCommit: {
+                      abbreviatedOid: "def5678",
+                      url: "https://github.com/example/app/commit/def5678",
+                      messageHeadline: "Tidy up",
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      });
+    }
     if (body.query.includes("issue(number")) {
       if (body.variables.number !== 5) {
         return Response.json({
@@ -297,7 +450,7 @@ export function fakeGitHub(
         number: 7,
         url: "https://github.com/example/app/pull/7",
         updatedAt: "2026-03-04T05:06:07Z",
-        repository: { name: "app" },
+        repository: { name: "app", owner: { login: "example" } },
         author: { login: "octocat" },
         isDraft: true,
       };
@@ -380,11 +533,15 @@ export async function visit(path: string, settings: Record<string, unknown> = en
   return app.request(`http://localhost${path}`, { headers: { Cookie: await signIn() } }, settings, context);
 }
 
-/** Posts an edit form for issue 5 as octocat. */
-export async function edit(fields: [string, string][], origin = "http://localhost"): Promise<Response> {
+/** Posts an edit form as octocat, for issue 5 unless another page is named. */
+export async function edit(
+  fields: [string, string][],
+  origin = "http://localhost",
+  page = "/orgs/example/app/issues/5",
+): Promise<Response> {
   const body = new URLSearchParams(fields);
   return app.request(
-    "http://localhost/orgs/example/app/issues/5/edit",
+    `http://localhost${page}/edit`,
     { method: "POST", body, headers: { Cookie: await signIn(), Origin: origin } },
     env,
     context,

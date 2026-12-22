@@ -1,8 +1,9 @@
-import type { Comment, Event, Part, Reaction, TimelineItem } from "../github/timeline";
+import type { Comment, Event, Part, Reaction, Review, TimelineItem } from "../github/timeline";
 import { Avatar } from "./Avatar";
 import { Pill } from "./Pill";
 import { Prose } from "./Prose";
 import { State } from "./State";
+import { day, words } from "./words";
 
 const FACES: Record<string, string> = {
   THUMBS_UP: "👍",
@@ -15,14 +16,6 @@ const FACES: Record<string, string> = {
   EYES: "👀",
 };
 const HIDE_REASONS = ["OUTDATED", "RESOLVED", "DUPLICATE", "OFF_TOPIC", "LOW_QUALITY", "SPAM", "ABUSE"];
-
-function day(instant: string): string {
-  return instant.slice(0, 10);
-}
-
-function words(value: string): string {
-  return value.toLowerCase().replaceAll("_", " ");
-}
 
 interface ActProps {
   /** Where the record's edits post. */
@@ -228,7 +221,7 @@ function PartEntry({ part }: { part: Part }) {
 function EventEntry({ event }: { event: Event }) {
   return (
     <div class="event">
-      {event.actor ? <Avatar src={event.actor.avatarUrl} size="small" /> : null}
+      {event.actor?.avatarUrl ? <Avatar src={event.actor.avatarUrl} size="small" /> : null}
       <span>
         <strong>{event.actor?.login ?? "ghost"}</strong>{" "}
         {event.parts.map((part) => (
@@ -240,12 +233,48 @@ function EventEntry({ event }: { event: Event }) {
   );
 }
 
-/** Comments and the events between them, oldest first. */
+const VERDICTS: Record<string, string> = {
+  APPROVED: "approved these changes",
+  CHANGES_REQUESTED: "requested changes",
+  DISMISSED: "left a review that was dismissed",
+};
+
+function ReviewEntry({ review }: { review: Review }) {
+  return (
+    <>
+      <div class="event" id={review.id}>
+        {review.author ? <Avatar src={review.author.avatarUrl} size="small" /> : null}
+        <span>
+          <strong>{review.author?.login ?? "ghost"}</strong> {VERDICTS[review.state] ?? "reviewed"}{" "}
+          {review.comments > 0 ? (
+            <a href={review.url} target="_blank" rel="noopener noreferrer">
+              {review.comments === 1 ? "1 comment" : `${review.comments} comments`} on the code
+            </a>
+          ) : null}{" "}
+          <time datetime={review.createdAt}>{day(review.createdAt)}</time>
+        </span>
+      </div>
+      {review.bodyHTML ? (
+        <section class="panel">
+          <Prose html={review.bodyHTML} />
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+/** Comments, reviews and the events between them, oldest first. */
 export function Timeline({ items, action }: { items: TimelineItem[]; action: string }) {
   return (
     <>
       {items.map((item) =>
-        item.kind === "comment" ? <CommentEntry comment={item} action={action} /> : <EventEntry event={item} />,
+        item.kind === "comment" ? (
+          <CommentEntry comment={item} action={action} />
+        ) : item.kind === "review" ? (
+          <ReviewEntry review={item} />
+        ) : (
+          <EventEntry event={item} />
+        ),
       )}
     </>
   );

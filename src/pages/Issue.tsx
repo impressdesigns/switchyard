@@ -1,6 +1,8 @@
+import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
 import { ChooseMany, ChooseOne, EditForm, FieldEditor } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
+import { LinkedList, People } from "../components/Linked";
 import { Panel } from "../components/Panel";
 import { Pill, Pills } from "../components/Pill";
 import { Progress } from "../components/Progress";
@@ -8,45 +10,9 @@ import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
 import { Act, Reactions, Timeline, Write } from "../components/Timeline";
+import { day, words } from "../components/words";
 import type { Editing } from "../github/issue-editing";
-import { ARTIFACT_TYPES } from "../github/issue-links";
-import type { Artifact, Issue, Linked } from "../github/issues";
-import type { Person } from "../github/projects";
-
-function day(instant: string): string {
-  return instant.slice(0, 10);
-}
-
-function words(value: string): string {
-  return value.toLowerCase().replaceAll("_", " ");
-}
-
-function People({ people }: { people: Person[] }) {
-  return (
-    <>
-      {people.map((person) => (
-        <span class="side-person">
-          <Avatar src={person.avatarUrl} size="small" /> {person.login}
-        </span>
-      ))}
-    </>
-  );
-}
-
-function LinkedList({ items }: { items: Linked[] }) {
-  return (
-    <>
-      {items.map((item) => (
-        <span class="linked">
-          <State {...item} />
-          <a href={item.path ?? item.url} title={`${item.repository ?? ""} #${item.number}`}>
-            {item.title}
-          </a>
-        </span>
-      ))}
-    </>
-  );
-}
+import type { Issue, Linked } from "../github/issues";
 
 interface TiesProps {
   action: string;
@@ -81,68 +47,6 @@ function Ties({ action, issue, what, items, one }: TiesProps) {
           {one ? "Set" : "Add"}
         </button>
       </form>
-    </div>
-  );
-}
-
-function ArtifactForm({ action, artifact }: { action: string; artifact?: Artifact }) {
-  return (
-    <form class="write" method="post" action={action}>
-      <input type="hidden" name="what" value={artifact ? "artifact-edit" : "artifact-add"} />
-      {artifact ? (
-        <input type="hidden" name="artifact" value={String(artifact.number)} />
-      ) : (
-        <select class="field" name="type" aria-label="Type">
-          {ARTIFACT_TYPES.map((type) => (
-            <option value={type}>{words(type)}</option>
-          ))}
-        </select>
-      )}
-      <input class="field" name="name" value={artifact?.name ?? ""} placeholder="Name" aria-label="Name" required />
-      <textarea class="field" name="body" rows={6} aria-label="Body">
-        {artifact?.body ?? ""}
-      </textarea>
-      <button class="button" type="submit">
-        Save
-      </button>
-    </form>
-  );
-}
-
-function ArtifactEntry({ artifact, action }: { artifact: Artifact; action?: string }) {
-  return (
-    <div class="artifact">
-      <div class="artifact-head">
-        {artifact.name} <Pill text={words(artifact.type)} quiet />
-        {action ? (
-          <details class="more more-end">
-            <summary class="button" title="Change this artifact">
-              …
-            </summary>
-            <div class="more-items">
-              <ArtifactForm action={action} artifact={artifact} />
-              <Act
-                action={action}
-                what="artifact-delete"
-                values={{ artifact: String(artifact.number) }}
-                label="Delete"
-              />
-            </div>
-          </details>
-        ) : null}
-      </div>
-      {artifact.type === "embedded_html" ? (
-        // An empty sandbox runs no script and reaches nothing of this site.
-        <iframe class="artifact-frame" sandbox="" srcdoc={artifact.body} title={artifact.name} />
-      ) : artifact.type === "link" && /^https:\/\//.test(artifact.body.trim()) ? (
-        <p class="artifact-body">
-          <a href={artifact.body.trim()} target="_blank" rel="noopener noreferrer">
-            {artifact.body.trim()}
-          </a>
-        </p>
-      ) : (
-        <pre class="artifact-body">{artifact.body}</pre>
-      )}
     </div>
   );
 }
@@ -450,19 +354,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
             ) : null}
           </Panel>
         ) : null}
-        {issue.artifacts.length > 0 || issue.can.update ? (
-          <Panel title="Artifacts" count={issue.artifacts.length}>
-            {issue.artifacts.map((artifact) => (
-              <ArtifactEntry artifact={artifact} action={issue.can.update ? action : undefined} />
-            ))}
-            {issue.can.update ? (
-              <details class="artifact-add">
-                <summary>Add an artifact</summary>
-                <ArtifactForm action={action} />
-              </details>
-            ) : null}
-          </Panel>
-        ) : null}
+        <Artifacts artifacts={issue.artifacts} action={issue.can.update ? action : undefined} />
         <Timeline items={issue.timeline} action={action} />
         <section class="panel">
           <Write action={action} what="comment" values={hidden} label="Comment" />

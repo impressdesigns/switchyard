@@ -1,6 +1,6 @@
-/** An issue's timeline: its comments and the events between them, in order. */
+/** The timeline of an issue or a pull request: its comments and what happened between them, in order. */
 
-import { issuePath, type Person, type Pill } from "./projects";
+import { issuePath, type Person, type Pill, pullPath } from "./projects";
 
 export interface Reaction {
   content: string;
@@ -36,7 +36,21 @@ export interface Event {
   parts: Part[];
 }
 
-export type TimelineItem = Comment | Event;
+/** A review of a pull request: its verdict, and what the reviewer wrote with it. */
+export interface Review {
+  kind: "review";
+  id: string;
+  author?: Person;
+  createdAt: string;
+  /** APPROVED, CHANGES_REQUESTED, COMMENTED or DISMISSED. */
+  state: string;
+  bodyHTML: string;
+  /** How many comments it left on the code. */
+  comments: number;
+  url: string;
+}
+
+export type TimelineItem = Comment | Event | Review;
 
 const REPOSITORY = "repository { name owner { login } }";
 const ISSUE_REFERENCE = `__typename number title url state ${REPOSITORY}`;
@@ -97,8 +111,38 @@ const EVENTS: Record<string, string> = {
   TransferredEvent: "fromRepository { nameWithOwner }",
 };
 
-/** The fields of one page of a timeline. */
-export const TIMELINE = `
+const REVIEWER = `
+  ... on User { login } ... on Bot { login } ... on Mannequin { login }
+  ... on Team { name } ... on EnterpriseTeam { name }
+`;
+const COMMIT = "abbreviatedOid url messageHeadline";
+
+// What a pull request's timeline has that an issue's does not.
+const PULL_EVENTS: Record<string, string> = {
+  MergedEvent: `mergeRefName commit { ${COMMIT} }`,
+  ReviewRequestedEvent: `requestedReviewer { ${REVIEWER} }`,
+  ReviewRequestRemovedEvent: `requestedReviewer { ${REVIEWER} }`,
+  ReviewDismissedEvent: "review { author { login } }",
+  HeadRefForcePushedEvent: `beforeCommit { abbreviatedOid } afterCommit { ${COMMIT} }`,
+  BaseRefForcePushedEvent: `beforeCommit { abbreviatedOid } afterCommit { ${COMMIT} }`,
+  HeadRefDeletedEvent: "headRefName",
+  HeadRefRestoredEvent: "",
+  BaseRefChangedEvent: "currentRefName previousRefName",
+  BaseRefDeletedEvent: "baseRefName",
+  AutomaticBaseChangeSucceededEvent: "newBase oldBase",
+  ReadyForReviewEvent: "",
+  ConvertToDraftEvent: "",
+  AutoMergeEnabledEvent: "",
+  AutoMergeDisabledEvent: "",
+  AutoRebaseEnabledEvent: "",
+  AutoSquashEnabledEvent: "",
+  AddedToMergeQueueEvent: "",
+  RemovedFromMergeQueueEvent: "",
+  DeployedEvent: "deployment { environment }",
+};
+
+function page(events: Record<string, string>, more = ""): string {
+  return `
   pageInfo { hasNextPage endCursor }
   nodes {
     __typename
@@ -108,16 +152,45 @@ export const TIMELINE = `
       viewerCanUpdate viewerCanDelete viewerCanMinimize viewerCanUnminimize viewerCanReact viewerCanPin
       ${REACTIONS}
     }
-    ${Object.entries(EVENTS)
+    ${more}
+    ${Object.entries(events)
       .map(([type, fields]) => `... on ${type} { createdAt actor { login avatarUrl } ${fields} }`)
       .join("\n    ")}
   }
 `;
+}
 
-/** Further pages of an issue's timeline, by the issue's id. */
+/** The fields of one page of an issue's timeline. */
+export const TIMELINE = page(EVENTS);
+
+/** The fields of one page of a pull request's timeline. */
+export const PULL_TIMELINE = page(
+  { ...EVENTS, ...PULL_EVENTS },
+  `
+    ... on PullRequestCommit {
+      added: commit { ${COMMIT} committedDate author { name user { login avatarUrl } } }
+    }
+    ... on PullRequestReview {
+      id createdAt reviewState: state bodyHTML url
+      author { login avatarUrl }
+      comments { totalCount }
+    }
+  `,
+);
+
+/** Further pages of a timeline, by the id of the issue or pull request. */
 export const MORE_TIMELINE = `
   query($id: ID!, $after: String!) {
-    node(id: $id) { ... on Issue { timelineItems(first: 100, after: $after) { ${TIMELINE} } } }
+    node(id: $id) {
+      ... on Issue { timelineItems(first: 100, after: $after) { ${TIMELINE} } }
+    }
+  }
+`;
+export const MORE_PULL_TIMELINE = `
+  query($id: ID!, $after: String!) {
+    node(id: $id) {
+      ... on PullRequest { timelineItems(first: 100, after: $after) { ${PULL_TIMELINE} } }
+    }
   }
 `;
 
@@ -187,6 +260,29 @@ export interface TimelineNode {
   label?: Named | null;
   lockReason?: string | null;
   commit?: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
+  /** The commit of a pull request's own commit entry. */
+  added?: {
+    abbreviatedOid: string;
+    url: string;
+    messageHeadline: string;
+    committedDate: string;
+    author?: { name?: string | null; user?: Person | null } | null;
+  } | null;
+  reviewState?: string;
+  url?: string;
+  comments?: { totalCount: number } | null;
+  mergeRefName?: string;
+  requestedReviewer?: { login?: string; name?: string } | null;
+  review?: { author?: { login: string } | null } | null;
+  beforeCommit?: { abbreviatedOid: string } | null;
+  afterCommit?: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
+  headRefName?: string;
+  currentRefName?: string;
+  previousRefName?: string;
+  baseRefName?: string;
+  newBase?: string;
+  oldBase?: string;
+  deployment?: { environment?: string | null } | null;
   currentTitle?: string;
   previousTitle?: string;
   fromRepository?: { nameWithOwner: string } | null;
@@ -207,14 +303,15 @@ function words(value: string | null | undefined): string {
   return (value ?? "").toLowerCase().replaceAll("_", " ");
 }
 
-/** A link to another issue or pull request, to its page here when it is an issue. */
+/** A link to another issue or pull request, to its page here. */
 function reference(node: ReferenceNode | null | undefined): Part {
   if (!node?.url || node.number === undefined) return "something that can no longer be seen";
   const owner = node.repository?.owner?.login;
   const isIssue = node.__typename === "Issue";
   return {
     text: `${node.title ?? ""} ${node.repository?.name ?? ""}#${node.number}`.trim(),
-    href: isIssue && owner && node.repository ? issuePath(owner, node.repository.name, node.number) : node.url,
+    href:
+      owner && node.repository ? (isIssue ? issuePath : pullPath)(owner, node.repository.name, node.number) : node.url,
     state: node.state ?? node.pullRequestState,
     isDraft: node.isDraft,
   };
@@ -224,10 +321,15 @@ function pill(named: Named | null | undefined, fallback = "a value"): Part {
   return { pill: { text: named?.name ?? fallback, color: named?.color ?? undefined } };
 }
 
+function commit(of: { abbreviatedOid: string; url: string; messageHeadline: string }): Part {
+  return { text: `${of.abbreviatedOid} ${of.messageHeadline}`, href: of.url };
+}
+
 /** The sentence for an event, after the name of whoever did it. Nothing for an event this page does not show. */
 function sentence(node: TimelineNode, issueNumber: number): Part[] | undefined {
   const project = node.projectV2?.title ?? "a project";
   const field = node.issueField?.name ?? "a field";
+  const reviewer = node.requestedReviewer?.login ?? node.requestedReviewer?.name ?? "someone";
   switch (node.__typename) {
     case "AddedToProjectV2Event":
       return [`added this to ${project}`];
@@ -330,6 +432,52 @@ function sentence(node: TimelineNode, issueNumber: number): Part[] | undefined {
       return [`changed the title from "${node.previousTitle}" to "${node.currentTitle}"`];
     case "TransferredEvent":
       return [`transferred this from ${node.fromRepository?.nameWithOwner ?? "another repository"}`];
+    case "MergedEvent":
+      return node.commit
+        ? [`merged this into ${node.mergeRefName} in`, commit(node.commit)]
+        : [`merged this into ${node.mergeRefName}`];
+    case "ReviewRequestedEvent":
+      return [`requested a review from ${reviewer}`];
+    case "ReviewRequestRemovedEvent":
+      return [`removed the request for a review from ${reviewer}`];
+    case "ReviewDismissedEvent":
+      return [`dismissed the review from ${node.review?.author?.login ?? "someone"}`];
+    case "HeadRefForcePushedEvent":
+    case "BaseRefForcePushedEvent": {
+      const which = node.__typename === "HeadRefForcePushedEvent" ? "the branch" : "the base branch";
+      const from = node.beforeCommit ? ` from ${node.beforeCommit.abbreviatedOid}` : "";
+      return node.afterCommit
+        ? [`force-pushed ${which}${from} to`, commit(node.afterCommit)]
+        : [`force-pushed ${which}`];
+    }
+    case "HeadRefDeletedEvent":
+      return [`deleted the branch ${node.headRefName}`];
+    case "HeadRefRestoredEvent":
+      return ["restored the branch"];
+    case "BaseRefChangedEvent":
+      return [`changed the base from ${node.previousRefName} to ${node.currentRefName}`];
+    case "BaseRefDeletedEvent":
+      return [`deleted the base branch ${node.baseRefName ?? ""}`.trim()];
+    case "AutomaticBaseChangeSucceededEvent":
+      return [`moved the base from ${node.oldBase} to ${node.newBase}`];
+    case "ReadyForReviewEvent":
+      return ["marked this as ready for review"];
+    case "ConvertToDraftEvent":
+      return ["marked this as a draft"];
+    case "AutoMergeEnabledEvent":
+      return ["turned on auto-merge"];
+    case "AutoMergeDisabledEvent":
+      return ["turned off auto-merge"];
+    case "AutoRebaseEnabledEvent":
+      return ["turned on auto-merge by rebase"];
+    case "AutoSquashEnabledEvent":
+      return ["turned on auto-merge by squash"];
+    case "AddedToMergeQueueEvent":
+      return ["added this to the merge queue"];
+    case "RemovedFromMergeQueueEvent":
+      return ["removed this from the merge queue"];
+    case "DeployedEvent":
+      return [`deployed this to ${node.deployment?.environment ?? "an environment"}`];
     default:
       return undefined;
   }
@@ -339,6 +487,17 @@ function sentence(node: TimelineNode, issueNumber: number): Part[] | undefined {
 export function toTimeline(nodes: (TimelineNode | null)[], issueNumber: number): TimelineItem[] {
   const items: TimelineItem[] = [];
   for (const node of nodes) {
+    if (node?.__typename === "PullRequestCommit" && node.added) {
+      const by = node.added.author;
+      items.push({
+        kind: "event",
+        // A commit's author need not have an account.
+        actor: by?.user ?? (by?.name ? { login: by.name, avatarUrl: "" } : undefined),
+        createdAt: node.added.committedDate,
+        parts: ["added", commit(node.added)],
+      });
+      continue;
+    }
     if (!node?.createdAt) continue;
     if (node.__typename === "IssueComment" && node.id) {
       items.push({
@@ -360,6 +519,21 @@ export function toTimeline(nodes: (TimelineNode | null)[], issueNumber: number):
           react: node.viewerCanReact ?? false,
           pin: node.viewerCanPin ?? false,
         },
+      });
+      continue;
+    }
+    if (node.__typename === "PullRequestReview" && node.id) {
+      // A review still being written belongs to its writer alone.
+      if (node.reviewState === "PENDING") continue;
+      items.push({
+        kind: "review",
+        id: node.id,
+        author: node.author ?? undefined,
+        createdAt: node.createdAt,
+        state: node.reviewState ?? "COMMENTED",
+        bodyHTML: node.bodyHTML ?? "",
+        comments: node.comments?.totalCount ?? 0,
+        url: node.url ?? "",
       });
       continue;
     }

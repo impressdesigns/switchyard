@@ -7,6 +7,7 @@ import {
   type Person,
   type Pill,
   PROJECT_FIELD_VALUES,
+  pullPath,
   type Reference,
   SHOWN_ELSEWHERE,
   toPills,
@@ -24,7 +25,7 @@ import {
   toTimeline,
 } from "./timeline";
 
-/** Another issue or pull request, with the page for it here when it is an issue. */
+/** Another issue or pull request, with the page for it here. */
 export interface Linked extends Reference {
   /** Its id on GitHub, for a write that names it. */
   id?: string;
@@ -92,7 +93,7 @@ export interface Issue {
 
 const MOST_PAGES = 10;
 
-const LINKED = "id number title url state stateReason repository { name owner { login } }";
+export const LINKED_FIELDS = "id number title url state stateReason repository { name owner { login } }";
 
 export const ISSUE = `
   query($owner: String!, $name: String!, $number: Int!) {
@@ -115,12 +116,12 @@ export const ISSUE = `
             ${PROJECT_FIELD_VALUES}
           }
         }
-        parent { ${LINKED} }
-        subIssues(first: 50) { nodes { ${LINKED} } }
+        parent { ${LINKED_FIELDS} }
+        subIssues(first: 50) { nodes { ${LINKED_FIELDS} } }
         subIssuesSummary { total completed percentCompleted }
-        blockedBy(first: 20) { nodes { ${LINKED} } }
-        blocking(first: 20) { nodes { ${LINKED} } }
-        relatesTo(first: 20) { nodes { ${LINKED} } }
+        blockedBy(first: 20) { nodes { ${LINKED_FIELDS} } }
+        blocking(first: 20) { nodes { ${LINKED_FIELDS} } }
+        relatesTo(first: 20) { nodes { ${LINKED_FIELDS} } }
         closedByPullRequestsReferences(first: 10) {
           nodes { number title url pullRequestState: state isDraft repository { name owner { login } } }
         }
@@ -134,7 +135,7 @@ export const ISSUE = `
   }
 `;
 
-interface LinkedNode {
+export interface LinkedNode {
   id?: string;
   number: number;
   title: string;
@@ -146,7 +147,7 @@ interface LinkedNode {
   repository?: { name: string; owner?: { login: string } };
 }
 
-interface List<T> {
+export interface List<T> {
   nodes: (T | null)[];
 }
 
@@ -200,11 +201,11 @@ interface IssueAnswer {
   } | null;
 }
 
-function present<T>(list: List<T> | null | undefined): T[] {
+export function present<T>(list: List<T> | null | undefined): T[] {
   return (list?.nodes ?? []).filter((node): node is T => node !== null);
 }
 
-function toLinked(node: LinkedNode, isIssue: boolean): Linked {
+export function toLinked(node: LinkedNode, isIssue: boolean): Linked {
   const owner = node.repository?.owner?.login;
   return {
     id: node.id,
@@ -214,12 +215,13 @@ function toLinked(node: LinkedNode, isIssue: boolean): Linked {
     url: node.url,
     state: node.state ?? node.pullRequestState,
     isDraft: node.isDraft,
-    path: isIssue && owner && node.repository ? issuePath(owner, node.repository.name, node.number) : undefined,
+    path:
+      owner && node.repository ? (isIssue ? issuePath : pullPath)(owner, node.repository.name, node.number) : undefined,
   };
 }
 
 /** Artifacts have no GraphQL type. A repository without them answers 404, which is no artifacts. */
-async function artifacts(github: GitHub, owner: string, name: string, number: number): Promise<Artifact[]> {
+export async function artifacts(github: GitHub, owner: string, name: string, number: number): Promise<Artifact[]> {
   try {
     const answer = await github.json<unknown>("GET", `/repos/${owner}/${name}/issues/${number}/artifacts`);
     const list = Array.isArray(answer) ? answer : ((answer as { artifacts?: unknown[] }).artifacts ?? []);

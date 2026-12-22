@@ -42,42 +42,6 @@
 .issue-edit .write {
   padding: 8px 0 0;
 }
-.artifact {
-  border-top: 1px solid var(--line);
-}
-.artifact:first-of-type {
-  border-top: 0;
-}
-.artifact-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px var(--gap);
-  font-weight: 600;
-}
-.artifact-body {
-  margin: 0;
-  padding: 0 var(--gap) var(--gap);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 13px;
-}
-.artifact-frame {
-  display: block;
-  width: 100%;
-  height: 420px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-}
-.linked {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-}
-.linked a:hover {
-  color: var(--accent);
-}
 .sub-issue {
   display: flex;
   align-items: center;
@@ -89,16 +53,4 @@
   margin-left: auto;
   display: flex;
   gap: 6px;
-}
-.artifact-add {
-  border-top: 1px solid var(--line);
-}
-.artifact-add > summary {
-  padding: 10px var(--gap);
-  color: var(--accent);
-  cursor: pointer;
-  font-size: 13px;
-}
-.artifact-add > .write {
-  padding: 0 var(--gap) var(--gap);
 }

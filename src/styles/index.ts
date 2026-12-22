@@ -3,11 +3,13 @@
  * and each component's own file. It is small enough to send with every page.
  */
 
+import artifacts from "../components/Artifacts.css?inline";
 import avatar from "../components/Avatar.css?inline";
 import board from "../components/Board.css?inline";
 import controls from "../components/Controls.css?inline";
 import facts from "../components/Facts.css?inline";
 import layout from "../components/Layout.css?inline";
+import linked from "../components/Linked.css?inline";
 import panel from "../components/Panel.css?inline";
 import pill from "../components/Pill.css?inline";
 import progress from "../components/Progress.css?inline";
@@ -17,6 +19,7 @@ import side from "../components/Side.css?inline";
 import state from "../components/State.css?inline";
 import timeline from "../components/Timeline.css?inline";
 import issue from "../pages/Issue.css?inline";
+import pullRequest from "../pages/PullRequest.css?inline";
 import signIn from "../pages/SignIn.css?inline";
 import base from "./base.css?inline";
 import tokens from "./tokens.css?inline";
@@ -37,6 +40,9 @@ export const stylesheet = [
   side,
   prose,
   timeline,
+  linked,
+  artifacts,
   issue,
+  pullRequest,
   signIn,
 ].join("\n");

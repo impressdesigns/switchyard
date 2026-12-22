@@ -7,6 +7,7 @@ import { auth } from "./routes/auth";
 import { dashboard } from "./routes/dashboard";
 import { issues } from "./routes/issues";
 import { projects } from "./routes/projects";
+import { pullRequests } from "./routes/pull-requests";
 import { status } from "./routes/status";
 
 const app = new Hono<AppBindings>();
@@ -18,6 +19,7 @@ app.route("/", auth);
 app.route("/", dashboard);
 app.route("/", projects);
 app.route("/", issues);
+app.route("/", pullRequests);
 app.route("/", status);
 
 app.onError((error, c) => {

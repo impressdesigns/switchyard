@@ -1,0 +1,8 @@
+.linked {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.linked a:hover {
+  color: var(--accent);
+}

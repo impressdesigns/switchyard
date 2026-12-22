@@ -13,3 +13,12 @@
 .state-merged {
   background: var(--done);
 }
+.state-success {
+  background: var(--open);
+}
+.state-failure {
+  background: var(--danger);
+}
+.state-pending {
+  background: var(--current);
+}

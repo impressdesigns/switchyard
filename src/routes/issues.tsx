@@ -50,7 +50,7 @@ import {
   UPDATE_ISSUE,
 } from "../github/issue-writing";
 import { issue } from "../github/issues";
-import { issuePath } from "../github/projects";
+import { issuePath, pullPath } from "../github/projects";
 import { IssuePage } from "../pages/Issue";
 import { track } from "../telemetry";
 
@@ -104,7 +104,7 @@ const TIES = {
 } as const;
 
 /** The issue an address names, when the address is well formed. */
-function named(c: AppContext): { org: string; repo: string; number: number } | undefined {
+export function named(c: AppContext): { org: string; repo: string; number: number } | undefined {
   const org = organization(c);
   const repo = c.req.param("repo") ?? "";
   return org && REPOSITORY.test(repo) ? { org, repo, number: Number(c.req.param("number")) } : undefined;
@@ -145,7 +145,10 @@ function changedFields(form: FormData): FieldChange[] {
   return changes;
 }
 
-issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", async (c) => {
+issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", (c) => change(c, false));
+
+/** Makes the one change a form on an issue's or a pull request's page asks for, then shows the page again. */
+export async function change(c: AppContext, isPullRequest: boolean): Promise<Response> {
   if (!sameOrigin(c)) return c.text("Cross-site request refused.", 403);
   const at = named(c);
   if (!at) return c.notFound();
@@ -235,6 +238,6 @@ issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", async (c) => {
   } catch (error) {
     return c.text(`GitHub did not make the change: ${error instanceof Error ? error.message : "unknown error"}`, 502);
   }
-  track(c, "issue edited", { what: String(what) });
-  return c.redirect(`${issuePath(at.org, at.repo, at.number)}${anchor}`, 303);
-});
+  track(c, isPullRequest ? "pull request edited" : "issue edited", { what: String(what) });
+  return c.redirect(`${(isPullRequest ? pullPath : issuePath)(at.org, at.repo, at.number)}${anchor}`, 303);
+}

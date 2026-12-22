@@ -21,7 +21,7 @@ column and the project's field changes on GitHub.
    openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in app.private-key.pem -out app.pkcs8.pem
    ```
 
-3. Set `GITHUB_ORG` and `GITHUB_PROJECT_NUMBER` in `wrangler.jsonc`.
+3. Set `GITHUB_ORG` and `GITHUB_PROJECT_NUMBER` in `cloudflare.config.ts`.
 4. Copy `.dev.vars.example` to `.dev.vars` and fill it in, then:
 
    ```sh
@@ -30,7 +30,7 @@ column and the project's field changes on GitHub.
    npm run dev
    ```
 
-To deploy, set the three secrets with `wrangler secret put` and run
+To deploy, set the three secrets with `cf workers secret put` and run
 `npm run deploy`.
 
 ## Access
@@ -40,7 +40,7 @@ board and move cards, so put it behind Cloudflare Access before deploying it.
 
 ## Telemetry
 
-Both are off until you set their secrets with `wrangler secret put`.
+Both are off until you set their secrets with `cf workers secret put`.
 
 - `SENTRY_DSN` turns on Sentry errors, traces and logs. Request and response
   bodies are never sent.

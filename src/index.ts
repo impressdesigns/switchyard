@@ -3,12 +3,11 @@ import { Hono } from "hono";
 import type { AppEnv } from "./env";
 import { GitHub, GitHubError } from "./github/app";
 import { Projects } from "./github/projects";
-import { sentryOptions, track, viewer } from "./telemetry";
+import { track, viewer } from "./telemetry";
 import { boardPage } from "./views/board";
 
 const app = new Hono<{ Bindings: AppEnv }>();
 
-app.use(Sentry.honoMiddleware(app));
 app.use(async (c, next) => {
   const person = viewer(c);
   if (person) Sentry.setUser({ email: person });
@@ -58,5 +57,4 @@ app.onError((error, c) => {
   return c.json({ error: error.message }, 500);
 });
 
-export default Sentry.withSentry((env: AppEnv) => sentryOptions(env), app);
-export { app };
+export default app;

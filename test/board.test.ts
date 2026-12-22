@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { app } from "../src/index";
+import app from "../src/index";
 
 const pair = (await crypto.subtle.generateKey(
   { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },

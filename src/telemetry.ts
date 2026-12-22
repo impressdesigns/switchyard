@@ -1,25 +1,11 @@
 /**
- * Sentry and PostHog. Both are optional: each stays silent until its
- * variable is set, so a fresh checkout sends nothing anywhere.
+ * Who is looking, and PostHog events. PostHog stays silent until its token
+ * is set. Sentry's options are in instrument.server.ts.
  */
 
-import type { CloudflareOptions } from "@sentry/cloudflare";
 import type { Context } from "hono";
 import { PostHog } from "posthog-node";
 import type { AppEnv } from "./env";
-
-export function sentryOptions(env: AppEnv): CloudflareOptions {
-  return {
-    dsn: env.SENTRY_DSN || undefined,
-    environment: env.SENTRY_ENVIRONMENT || undefined,
-    tracesSampleRate: 1.0,
-    dataCollection: {
-      // GitHub's answers carry access tokens and project content. Neither belongs in Sentry.
-      httpBodies: [],
-      cookies: false,
-    },
-  };
-}
 
 /** The signed-in person, when Cloudflare Access sits in front of the Worker. */
 export function viewer(c: Context): string | undefined {

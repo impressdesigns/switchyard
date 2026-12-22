@@ -33,27 +33,14 @@
   color: var(--text);
   font-weight: 600;
 }
-.comment-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px var(--gap);
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--muted);
+.issue-edit > summary {
+  display: inline;
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
 }
-.comment-head strong {
-  color: var(--text);
-}
-.comment-hidden {
-  padding: 8px var(--gap);
-  color: var(--muted);
-  font-size: 13px;
-}
-.reactions {
-  display: flex;
-  gap: 6px;
-  padding: 0 var(--gap) 12px;
+.issue-edit .write {
+  padding: 8px 0 0;
 }
 .artifact {
   border-top: 1px solid var(--line);

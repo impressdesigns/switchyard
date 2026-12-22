@@ -1,4 +1,4 @@
-/** One issue's page, and changing what its side column holds. */
+/** One issue's page, and every change made from it. */
 
 import { Hono } from "hono";
 import { type AppBindings, type AppContext, github, organization, render, sameOrigin, viewerOf } from "../app";
@@ -14,6 +14,26 @@ import {
   setStatus,
   setType,
 } from "../github/issue-editing";
+import {
+  ADD_REACTION,
+  addComment,
+  CLOSE,
+  CLOSE_REASONS,
+  DELETE_COMMENT,
+  HIDE_COMMENT,
+  HIDE_REASONS,
+  LOCK,
+  PIN_COMMENT,
+  REACTION_CONTENTS,
+  REMOVE_REACTION,
+  REOPEN,
+  SUBSCRIBE,
+  UNHIDE_COMMENT,
+  UNLOCK,
+  UNPIN_COMMENT,
+  UPDATE_COMMENT,
+  UPDATE_ISSUE,
+} from "../github/issue-writing";
 import { issue } from "../github/issues";
 import { issuePath } from "../github/projects";
 import { IssuePage } from "../pages/Issue";
@@ -80,6 +100,18 @@ issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", async (c) => {
   const what = form.get("what");
   const target = id("issue");
   const client = github(c);
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === "string" && value.trim() !== "" ? value : undefined;
+  };
+  /** One of a fixed set of words, such as a reaction or a reason. */
+  const one = (name: string, allowed: string[]) => {
+    const value = form.get(name);
+    return typeof value === "string" && allowed.includes(value) ? value : undefined;
+  };
+  const comment = id("id");
+  // Where on the page to come back to.
+  let anchor = comment && typeof what === "string" && what.startsWith("comment-") ? `#${comment}` : "";
 
   try {
     if (what === "project") {
@@ -87,8 +119,36 @@ issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", async (c) => {
       const item = id("item");
       if (!project || !item) return c.text("The request names no project item.", 400);
       await setProjectFields(client, project, item, changedFields(form));
+    } else if (what === "comment-edit" && comment && text("body")) {
+      await client.graphql(UPDATE_COMMENT, { id: comment, body: text("body") });
+    } else if (what === "comment-delete" && comment) {
+      await client.graphql(DELETE_COMMENT, { id: comment });
+      anchor = "";
+    } else if (what === "comment-hide" && comment && one("reason", HIDE_REASONS)) {
+      await client.graphql(HIDE_COMMENT, { id: comment, reason: one("reason", HIDE_REASONS) });
+    } else if (what === "comment-unhide" && comment) await client.graphql(UNHIDE_COMMENT, { id: comment });
+    else if (what === "comment-pin" && comment) await client.graphql(PIN_COMMENT, { id: comment });
+    else if (what === "comment-unpin" && comment) await client.graphql(UNPIN_COMMENT, { id: comment });
+    else if (what === "react" && id("subject") && one("content", REACTION_CONTENTS)) {
+      const reaction = { subject: id("subject"), content: one("content", REACTION_CONTENTS) };
+      await client.graphql(form.get("on") ? ADD_REACTION : REMOVE_REACTION, reaction);
+      anchor = reaction.subject === target ? "" : `#${reaction.subject}`;
     } else if (!target) return c.text("The request names no issue.", 400);
-    else if (what === "assignees") await setAssignees(client, target, ids);
+    else if (what === "comment" && text("body")) {
+      const added = await addComment(client, target, text("body") ?? "");
+      anchor = added ? `#${added}` : "";
+    } else if (what === "title" && text("title")) {
+      await client.graphql(UPDATE_ISSUE, { input: { id: target, title: text("title") } });
+    } else if (what === "body") {
+      await client.graphql(UPDATE_ISSUE, { input: { id: target, body: text("body") ?? "" } });
+    } else if (what === "close" && one("reason", CLOSE_REASONS)) {
+      await client.graphql(CLOSE, { issue: target, reason: one("reason", CLOSE_REASONS) });
+    } else if (what === "reopen") await client.graphql(REOPEN, { issue: target });
+    else if (what === "lock") await client.graphql(LOCK, { id: target });
+    else if (what === "unlock") await client.graphql(UNLOCK, { id: target });
+    else if (what === "subscribe" && one("state", ["SUBSCRIBED", "UNSUBSCRIBED"])) {
+      await client.graphql(SUBSCRIBE, { id: target, state: one("state", ["SUBSCRIBED", "UNSUBSCRIBED"]) });
+    } else if (what === "assignees") await setAssignees(client, target, ids);
     else if (what === "labels") await setLabels(client, target, ids);
     else if (what === "milestone") await setMilestone(client, target, ids[0]);
     else if (what === "type") await setType(client, target, ids[0]);
@@ -103,5 +163,5 @@ issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", async (c) => {
     return c.text(`GitHub did not make the change: ${error instanceof Error ? error.message : "unknown error"}`, 502);
   }
   track(c, "issue edited", { what: String(what) });
-  return c.redirect(issuePath(at.org, at.repo, at.number), 303);
+  return c.redirect(`${issuePath(at.org, at.repo, at.number)}${anchor}`, 303);
 });

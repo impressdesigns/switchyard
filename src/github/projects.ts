@@ -141,13 +141,26 @@ export class Projects {
         return error instanceof Error ? error.message : "failed";
       }
     };
+    const graphql = async (): Promise<string> => {
+      try {
+        const query = `query($org: String!, $number: Int!) { organization(login: $org) { projectV2(number: $number) { items(first: 20) { totalCount nodes { type isArchived } } } } }`;
+        const answer = await this.github.json<{
+          data?: { organization?: { projectV2?: { items?: { totalCount: number; nodes: { type: string; isArchived: boolean }[] } } } };
+          errors?: { message: string }[];
+        }>("POST", "/graphql", { query, variables: { org: this.org, number: Number(this.projectNumber) } });
+        const items = answer.data?.organization?.projectV2?.items;
+        if (!items) return `no items: ${(answer.errors ?? []).map((error) => error.message).join("; ")}`;
+        const types = new Map<string, number>();
+        for (const node of items.nodes) types.set(node.type, (types.get(node.type) ?? 0) + 1);
+        return `total ${items.totalCount}; first 20: ${[...types].map(([type, total]) => `${type} ${total}`).join(", ")}`;
+      } catch (error) {
+        return error instanceof Error ? error.message : "failed";
+      }
+    };
     Sentry.logger.warn("The project returned no items", {
-      plain: await count(`${this.base}/items?per_page=5`),
-      fields_array: await count(`${this.base}/items?per_page=5&fields[]=${fieldId}`),
-      open_only: await count(`${this.base}/items?per_page=5&q=${encodeURIComponent("is:open")}`),
-      archived: await count(`${this.base}/items?per_page=5&q=${encodeURIComponent("is:archived")}`),
-      project: await count(this.base),
-      views: await count(`${this.base}/views?per_page=5`),
+      rest_plain: await count(`${this.base}/items?per_page=5`),
+      rest_field: await count(`${this.base}/items?per_page=5&fields[]=${fieldId}`),
+      graphql: await graphql(),
     });
   }
 

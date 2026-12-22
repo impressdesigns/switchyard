@@ -1,4 +1,5 @@
 import type { Child } from "hono/jsx";
+import { Icon } from "./Icon";
 
 interface PanelProps {
   title: string;
@@ -20,23 +21,9 @@ function PanelAction({ label, href }: { label: string; href: string }) {
   return (
     <a class="panel-action" href={href} target="_blank" rel="noopener noreferrer">
       {label}
-      <svg
-        class="panel-action-leaves"
-        viewBox="0 0 16 16"
-        width="12"
-        height="12"
-        aria-label="Opens on another site"
-        role="img"
-      >
-        <path
-          d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <span class="panel-action-leaves">
+        <Icon name="link-external" size={12} label="Opens on another site" />
+      </span>
     </a>
   );
 }

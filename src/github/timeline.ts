@@ -28,7 +28,8 @@ export interface Comment {
 }
 
 /** A piece of an event's sentence: plain words, a colored value, or a link. */
-export type Part = string | { pill: Pill } | { text: string; href: string; state?: string; isDraft?: boolean };
+export type Part =
+  string | { pill: Pill } | { text: string; href: string; state?: string; isDraft?: boolean; pull?: boolean };
 
 export interface Event {
   kind: "event";
@@ -307,6 +308,7 @@ function reference(node: ReferenceNode | null | undefined): Part {
       owner && node.repository ? (isIssue ? issuePath : pullPath)(owner, node.repository.name, node.number) : node.url,
     state: node.state ?? node.pullRequestState,
     isDraft: node.isDraft,
+    pull: !isIssue,
   };
 }
 

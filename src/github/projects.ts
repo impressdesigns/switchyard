@@ -40,6 +40,8 @@ export interface Reference {
   url: string;
   state?: string;
   isDraft?: boolean;
+  /** Whether it is a pull request. An issue otherwise. */
+  pull?: boolean;
 }
 
 export interface Card {

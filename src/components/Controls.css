@@ -1,11 +1,15 @@
 .button {
   font: inherit;
+  font-weight: 500;
   color: inherit;
-  background: none;
+  background: var(--control);
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
-  padding: 2px 10px;
+  padding: 3px 12px;
   cursor: pointer;
+}
+.button:hover {
+  background: var(--control-hover);
 }
 .button-primary {
   display: flex;
@@ -30,51 +34,80 @@
   border-radius: var(--radius-small);
 }
 .menu {
-  position: relative;
+  display: inline-flex;
 }
-.menu > summary {
-  list-style: none;
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
-.menu > summary::-webkit-details-marker {
-  display: none;
+.menu-caret {
+  display: inline-flex;
+  color: var(--muted);
+  margin-right: -4px;
 }
 .menu-items {
-  position: absolute;
-  top: calc(100% + 6px);
-  z-index: 1;
+  position: fixed;
+  inset: auto;
+  top: calc(anchor(bottom) + 4px);
+  margin: 0;
   min-width: 220px;
   max-height: 70vh;
   overflow-y: auto;
-  display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px;
-  background: var(--panel);
+  gap: 2px;
+  padding: 8px;
+  color: inherit;
+  background: var(--overlay);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 12px;
   box-shadow: 0 8px 24px var(--shadow);
 }
-.menu-items label {
+.menu-items:popover-open {
+  display: flex;
+}
+.menu-items-right {
+  right: anchor(right);
+}
+.menu-items-left {
+  left: anchor(left);
+}
+.menu-items label,
+.menu-item {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-small);
   white-space: nowrap;
   cursor: pointer;
 }
-.menu-items-right {
-  right: 0;
+.menu-item {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
 }
-.menu-items-left {
-  left: 0;
+.menu-item > .icon {
+  color: var(--muted);
 }
-.menu > summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
+.menu-items label:hover,
+.menu-item:hover {
+  background: var(--hover);
 }
-.menu-items a:hover {
-  color: var(--accent);
+.menu-items hr {
+  width: 100%;
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.menu-heading {
+  padding: 6px 8px 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 .menu-form {
   display: flex;

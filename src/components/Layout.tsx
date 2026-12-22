@@ -1,8 +1,10 @@
 import type { Child } from "hono/jsx";
 import type { Scope } from "../app";
+import menus from "../client/menus.js?raw";
 import { stylesheet } from "../styles";
 import { Avatar } from "./Avatar";
-import { Filter, Menu } from "./Controls";
+import { Filter, Menu, MenuButton, MenuLink } from "./Controls";
+import { Icon, type IconName } from "./Icon";
 
 export interface Viewer {
   /** Whether this deployment has GitHub sign-in set up. */
@@ -12,10 +14,10 @@ export interface Viewer {
 
 /** The sections of the site, in the order the navigation lists them. */
 const SECTIONS = [
-  { name: "Issues", path: "/issues" },
-  { name: "Pull requests", path: "/pulls" },
-  { name: "Projects", path: "/projects" },
-] as const;
+  { name: "Issues", path: "/issues", icon: "issue-opened" },
+  { name: "Pull requests", path: "/pulls", icon: "git-pull-request" },
+  { name: "Projects", path: "/projects", icon: "table" },
+] as const satisfies readonly { name: string; path: string; icon: IconName }[];
 
 // Past this many, the organization menu gets a box to find one by name.
 const MANY = 8;
@@ -63,8 +65,8 @@ function OrganizationFilter({ scope, returnTo }: { scope: Scope; returnTo: strin
         : `${scope.selected.length} organizations`;
   return (
     <span class="header-crumb">
-      <Menu label={label} align="left">
-        <form class="menu-form" method="post" action="/organizations">
+      <Menu id="organizations" label={label} align="left">
+        <form class="menu-form" method="post" action="/organizations" data-submit-on-close>
           <input type="hidden" name="return_to" value={returnTo} />
           {scope.available.length > MANY ? <Filter label="Find an organization" /> : null}
           {scope.available.map((organization) => (
@@ -79,9 +81,6 @@ function OrganizationFilter({ scope, returnTo }: { scope: Scope; returnTo: strin
               {organization.login}
             </label>
           ))}
-          <button class="button" type="submit">
-            Show these
-          </button>
         </form>
       </Menu>
     </span>
@@ -91,17 +90,19 @@ function OrganizationFilter({ scope, returnTo }: { scope: Scope; returnTo: strin
 function Account({ viewer }: { viewer: Viewer }) {
   return (
     <Menu
+      id="account"
       label={
         <>
           <Avatar src={viewer.person.avatarUrl} /> {viewer.person.login}
         </>
       }
     >
-      <a href="/session">Session and status</a>
+      <MenuLink href="/session" icon="pulse">
+        Session and status
+      </MenuLink>
+      <hr />
       <form method="post" action="/auth/logout">
-        <button class="button" type="submit">
-          Sign out
-        </button>
+        <MenuButton icon="sign-out">Sign out</MenuButton>
       </form>
     </Menu>
   );
@@ -132,10 +133,11 @@ export function Layout({
   tools,
   width = "narrow",
   children,
+  scripts = [],
   ...document
 }: LayoutProps) {
   return (
-    <Document title={title ? `${title} · Switchyard` : "Switchyard"} {...document}>
+    <Document title={title ? `${title} · Switchyard` : "Switchyard"} scripts={[menus, ...scripts]} {...document}>
       <header class="header">
         <a class="header-brand" href="/">
           Switchyard
@@ -144,6 +146,7 @@ export function Layout({
         <nav class="header-nav">
           {SECTIONS.map((entry) => (
             <a href={entry.path} aria-current={entry.name === section ? "page" : undefined}>
+              <Icon name={entry.icon} />
               {entry.name}
             </a>
           ))}

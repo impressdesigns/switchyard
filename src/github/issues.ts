@@ -153,6 +153,7 @@ export function toLinked(node: LinkedNode, isIssue: boolean): Linked {
     url: node.url,
     state: node.state ?? node.pullRequestState,
     isDraft: node.isDraft,
+    pull: !isIssue,
     path:
       owner && node.repository ? (isIssue ? issuePath : pullPath)(owner, node.repository.name, node.number) : undefined,
   };

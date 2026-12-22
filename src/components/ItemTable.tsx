@@ -1,16 +1,16 @@
 import type { Field, Group, Item } from "../github/project-views";
 import { valuesOf } from "../github/project-views";
 import { Avatar } from "./Avatar";
+import { ItemState } from "./Board";
 import { colorOf, Pill } from "./Pill";
 import { Progress } from "./Progress";
-import { State } from "./State";
 
 function Cell({ item, field }: { item: Item; field: Field }) {
   if (field.dataType === "TITLE") {
     const where = [item.repository, item.number === undefined ? undefined : `#${item.number}`].filter(Boolean);
     return (
       <>
-        <State {...item} />
+        <ItemState item={item} />
         {(item.path ?? item.url) ? <a href={item.path ?? item.url}>{item.title}</a> : item.title}{" "}
         <span class="item-table-where">{where.length > 0 ? where.join(" ") : "Draft"}</span>
       </>

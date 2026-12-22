@@ -43,7 +43,7 @@ test("the dashboard covers the chosen organizations and a person's own lists", a
   ).text();
   expect(narrowed).toContain('href="/orgs/zeta/projects/1"');
   expect(narrowed).not.toContain('href="/orgs/Alpha/projects/1"');
-  expect(narrowed).toContain('<summary class="button">zeta</summary>');
+  expect(narrowed).toMatch(/popovertarget="organizations"[^>]*>zeta</);
 
   const signedIn = { headers: { Cookie: cookie } };
   const session = await (await app.request("http://localhost/session", signedIn, env, context)).text();

@@ -14,6 +14,11 @@
   --button: #1f2328;
   --button-hover: #32383f;
   --button-text: #fff;
+  --overlay: #fff;
+  --control: #f6f8fa;
+  --control-hover: #eff2f5;
+  --hover: rgba(129, 139, 152, 0.15);
+  --attention: #9a6700;
   --shadow: rgba(0, 0, 0, 0.12);
   --radius: 8px;
   --radius-small: 6px;
@@ -30,7 +35,15 @@
     --button: #f0f6fc;
     --button-hover: #d1d9e0;
     --button-text: #1f2328;
-    --shadow: rgba(0, 0, 0, 0.25);
+    --overlay: #151b23;
+    --control: #212830;
+    --control-hover: #262c36;
+    --hover: rgba(101, 108, 118, 0.2);
+    --danger: #f85149;
+    --done: #ab7df8;
+    --open: #3fb950;
+    --attention: #d29922;
+    --shadow: rgba(0, 0, 0, 0.4);
   }
 }
 /* GitHub's named colors, for project options, issue types and field values. */

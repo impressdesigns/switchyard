@@ -3,6 +3,10 @@ declare module "*.css?inline" {
   const text: string;
   export default text;
 }
+declare module "*.svg?raw" {
+  const text: string;
+  export default text;
+}
 declare module "*.js?raw" {
   const text: string;
   export default text;

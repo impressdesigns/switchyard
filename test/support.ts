@@ -143,6 +143,23 @@ export function fakeGitHub(
         { number: 2, type: "embedded_html", name: "Mockup", body: "<script>alert(1)</script><p>Hi</p>" },
       ]);
     }
+    if (/\/(labels|milestones)(\/|$)/.test(path) && request.method !== "GET") {
+      const gone = request.method === "DELETE";
+      rest.push({ method: request.method, path, body: gone ? undefined : await request.json() });
+      return new Response(gone ? null : "{}", { status: gone ? 204 : 200 });
+    }
+    if (path.endsWith("/labels")) {
+      return Response.json([{ name: "good first issue", color: "7057ff", description: "Easy <to> start on" }]);
+    }
+    if (path.endsWith("/milestones")) {
+      const shared = { description: null, open_issues: 1, closed_issues: 3 };
+      return Response.json([
+        { ...shared, number: 2, title: "Later", state: "open", due_on: null },
+        { ...shared, number: 3, title: "Done already", state: "closed", due_on: "2026-01-01T08:00:00Z" },
+        { ...shared, number: 1, title: "Launch", state: "open", due_on: "2026-03-01T08:00:00Z" },
+      ]);
+    }
+    if (/^\/repos\/[^/]+\/[^/]+$/.test(path)) return Response.json({ permissions: { push: true } });
     if (path === "/markdown") return new Response("<p>As <em>GitHub</em> has it</p>");
     if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };

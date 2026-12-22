@@ -34,3 +34,16 @@
   font-size: 12px;
   white-space: nowrap;
 }
+/* An Edit toggle at the end of a row, which opens a form under itself. */
+.row-edit {
+  position: relative;
+  min-width: 40px;
+  min-height: 20px;
+}
+.row-edit[open] {
+  min-width: 240px;
+  padding-top: 12px;
+}
+.side-edit.row-edit > summary {
+  top: 0;
+}

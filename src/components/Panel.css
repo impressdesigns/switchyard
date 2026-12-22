@@ -53,3 +53,6 @@
   overflow-y: auto;
   scrollbar-width: thin;
 }
+.panel-form {
+  padding: 0 var(--gap) var(--gap);
+}

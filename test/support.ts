@@ -98,6 +98,10 @@ export function fakeGitHub(
     if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
+    if (body.query.includes("createIssue")) {
+      const repository = { name: "app", owner: { login: "example" } };
+      return Response.json({ data: { createIssue: { issue: { number: 13, repository } } } });
+    }
     if (body.query.includes("mutation")) return Response.json({ data: {} });
     if (body.query.includes("issue(number: $number) { id }")) {
       const { name, number } = body.variables;
@@ -482,6 +486,49 @@ export function fakeGitHub(
                 ],
               },
             },
+          },
+        },
+      });
+    }
+    if (body.query.includes("type: REPOSITORY")) {
+      return Response.json({
+        data: {
+          search: {
+            nodes: [
+              { id: "R_1", nameWithOwner: "example/app", hasIssuesEnabled: true, viewerCanCreateIssues: true },
+              { id: "R_2", nameWithOwner: "example/locked", hasIssuesEnabled: true, viewerCanCreateIssues: false },
+            ],
+          },
+        },
+      });
+    }
+    if (body.query.includes("search(query: $query, type: ISSUE")) {
+      const isPulls = String(body.variables.query).includes("is:pr");
+      const common = {
+        updatedAt: "2026-03-04T05:06:07Z",
+        repository: { name: "app", owner: { login: "example" } },
+        author: { login: "octocat" },
+        labels: { nodes: [{ name: "bug", color: "d73a4a" }] },
+        assignees: { nodes: [{ login: "hubot", avatarUrl: "https://avatars.example/hubot" }] },
+        comments: { totalCount: 3 },
+      };
+      const node = isPulls
+        ? { __typename: "PullRequest", title: "Tidy <things> up", number: 7, pullRequestState: "OPEN", ...common }
+        : {
+            __typename: "Issue",
+            title: "Ship <the> thing",
+            number: 5,
+            state: "OPEN",
+            issueType: { name: "Epic", color: "BLUE" },
+            status: { name: "In review" },
+            ...common,
+          };
+      return Response.json({
+        data: {
+          search: {
+            issueCount: 61,
+            pageInfo: { hasNextPage: !body.variables.after, endCursor: "Y3Vyc29yOjUw" },
+            nodes: [node],
           },
         },
       });

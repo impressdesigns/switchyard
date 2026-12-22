@@ -4,23 +4,22 @@ import { Pill } from "../components/Pill";
 import { Row, Rows } from "../components/Rows";
 import { issuePath, type OrganizationProjects, pullPath } from "../github/projects";
 import type { Work, WorkList } from "../github/work";
+import { listPath } from "./List";
 
 interface WorkPanelProps {
   title: string;
   list?: WorkList;
   empty: string;
+  /** The whole list, on its own page. */
+  all: string;
   /** Whether rows name their organization, which they need when there are several. */
   several: boolean;
 }
 
-function WorkPanel({ title, list, empty, several }: WorkPanelProps) {
+function WorkPanel({ title, list, empty, all, several }: WorkPanelProps) {
   if (!list) return null;
   return (
-    <Panel
-      title={title}
-      count={list.total}
-      action={list.url && list.total > list.items.length ? { label: "All on GitHub", href: list.url } : undefined}
-    >
+    <Panel title={title} count={list.total} action={{ label: "All", href: all }}>
       {list.items.length === 0 ? (
         <Empty>{empty}</Empty>
       ) : (
@@ -70,18 +69,21 @@ export function DashboardPage({ projects, work, viewer }: DashboardProps) {
           title="Waiting on your review"
           list={work.reviewRequested}
           empty="Nobody is waiting on your review."
+          all={listPath("pull request", "is:open review-requested:@me")}
           several={several}
         />
         <WorkPanel
           title="Assigned to you"
           list={work.assigned}
           empty="Nothing open is assigned to you."
+          all={listPath("issue", "is:open assignee:@me")}
           several={several}
         />
         <WorkPanel
           title="Open pull requests"
           list={work.pullRequests}
           empty="There are no open pull requests."
+          all={listPath("pull request")}
           several={several}
         />
         <Panel title="Projects" count={open.length} action={{ label: "All projects", href: "/projects" }}>

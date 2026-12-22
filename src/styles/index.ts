@@ -19,6 +19,7 @@ import side from "../components/Side.css?inline";
 import state from "../components/State.css?inline";
 import timeline from "../components/Timeline.css?inline";
 import issue from "../pages/Issue.css?inline";
+import list from "../pages/List.css?inline";
 import pullRequest from "../pages/PullRequest.css?inline";
 import signIn from "../pages/SignIn.css?inline";
 import base from "./base.css?inline";
@@ -43,6 +44,7 @@ export const stylesheet = [
   linked,
   artifacts,
   issue,
+  list,
   pullRequest,
   signIn,
 ].join("\n");

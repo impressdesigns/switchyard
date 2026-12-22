@@ -26,6 +26,8 @@ import {
 
 /** Another issue or pull request, with the page for it here when it is an issue. */
 export interface Linked extends Reference {
+  /** Its id on GitHub, for a write that names it. */
+  id?: string;
   path?: string;
 }
 
@@ -90,7 +92,7 @@ export interface Issue {
 
 const MOST_PAGES = 10;
 
-const LINKED = "number title url state stateReason repository { name owner { login } }";
+const LINKED = "id number title url state stateReason repository { name owner { login } }";
 
 export const ISSUE = `
   query($owner: String!, $name: String!, $number: Int!) {
@@ -133,6 +135,7 @@ export const ISSUE = `
 `;
 
 interface LinkedNode {
+  id?: string;
   number: number;
   title: string;
   url: string;
@@ -204,6 +207,7 @@ function present<T>(list: List<T> | null | undefined): T[] {
 function toLinked(node: LinkedNode, isIssue: boolean): Linked {
   const owner = node.repository?.owner?.login;
   return {
+    id: node.id,
     repository: node.repository?.name,
     number: node.number,
     title: node.title,

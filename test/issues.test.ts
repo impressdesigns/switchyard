@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { edit, fakeGitHub, visit } from "./support";
+import { edit, fakeGitHub, rest, visit } from "./support";
 
 test("an issue's page shows what GitHub holds for it", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
@@ -39,7 +39,7 @@ test("an issue's page shows what GitHub holds for it", async () => {
   expect(page).not.toContain("<p>Buy things</p>");
   expect(page.match(/class="side-none"/g)).toHaveLength(2);
   // Milestone is the one part octocat may not change here.
-  expect(page.match(/<summary>Edit<\/summary>/g)).toHaveLength(7);
+  expect(page.match(/<summary>Edit<\/summary>/g)).toHaveLength(11);
   expect(page).toContain('name="was:F_2" value="2026-02-03"');
   expect(page).not.toContain("PF_0");
 });
@@ -180,4 +180,95 @@ test("the conversation's forms write to GitHub and come back to where they were"
   ]);
   expect(refused.status).toBe(400);
   expect(refused.variables).toBeUndefined();
+});
+
+test("ties to other issues are written the right way round, and artifacts go over REST", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const write = async (fields: [string, string][]) => {
+    sent.length = 0;
+    const response = await edit([["issue", "I_5"], ...fields]);
+    const made = sent.filter((each) => each.query.includes("mutation"));
+    return { status: response.status, variables: made[0]?.variables };
+  };
+
+  expect(
+    (
+      await write([
+        ["what", "parent-set"],
+        ["named", "other#7"],
+      ])
+    ).variables,
+  ).toEqual({
+    parent: "I_other_7",
+    child: "I_5",
+  });
+  expect(
+    (
+      await write([
+        ["what", "sub-add"],
+        ["named", "https://github.com/example/app/issues/8"],
+      ])
+    ).variables,
+  ).toEqual({
+    parent: "I_5",
+    child: "I_app_8",
+  });
+  expect(
+    (
+      await write([
+        ["what", "blocking-add"],
+        ["named", "#9"],
+      ])
+    ).variables,
+  ).toEqual({
+    blocked: "I_app_9",
+    blocking: "I_5",
+  });
+  expect(
+    (
+      await write([
+        ["what", "blocked-remove"],
+        ["other", "I_3"],
+      ])
+    ).variables,
+  ).toEqual({
+    blocked: "I_5",
+    blocking: "I_3",
+  });
+  expect(
+    (
+      await write([
+        ["what", "related-add"],
+        ["named", "nonsense"],
+      ])
+    ).status,
+  ).toBe(400);
+
+  rest.length = 0;
+  await write([
+    ["what", "artifact-add"],
+    ["type", "plan"],
+    ["name", "Plan"],
+    ["body", "Steps"],
+  ]);
+  await write([
+    ["what", "artifact-edit"],
+    ["artifact", "2"],
+    ["name", "Mockup"],
+    ["body", "<p>New</p>"],
+  ]);
+  await write([
+    ["what", "artifact-delete"],
+    ["artifact", "1"],
+  ]);
+  expect(rest).toEqual([
+    {
+      method: "POST",
+      path: "/repos/example/app/issues/5/artifacts",
+      body: { type: "plan", name: "Plan", body: "Steps" },
+    },
+    { method: "PATCH", path: "/repos/example/app/issues/5/artifacts/2", body: { name: "Mockup", body: "<p>New</p>" } },
+    { method: "DELETE", path: "/repos/example/app/issues/5/artifacts/1", body: undefined },
+  ]);
 });

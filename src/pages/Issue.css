@@ -78,3 +78,27 @@
 .linked a:hover {
   color: var(--accent);
 }
+.sub-issue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px var(--gap);
+  border-top: 1px solid var(--line);
+}
+.sub-issue-acts {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.artifact-add {
+  border-top: 1px solid var(--line);
+}
+.artifact-add > summary {
+  padding: 10px var(--gap);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 13px;
+}
+.artifact-add > .write {
+  padding: 0 var(--gap) var(--gap);
+}

@@ -15,6 +15,21 @@ import {
   setType,
 } from "../github/issue-editing";
 import {
+  ADD_BLOCKED_BY,
+  ADD_RELATED,
+  ADD_SUB_ISSUE,
+  ARTIFACT_TYPES,
+  CLOSE_AS_DUPLICATE,
+  createArtifact,
+  deleteArtifact,
+  find,
+  MOVE_SUB_ISSUE,
+  REMOVE_BLOCKED_BY,
+  REMOVE_RELATED,
+  REMOVE_SUB_ISSUE,
+  updateArtifact,
+} from "../github/issue-links";
+import {
   ADD_REACTION,
   addComment,
   CLOSE,
@@ -44,6 +59,49 @@ export const issues = new Hono<AppBindings>();
 const REPOSITORY = /^[A-Za-z0-9._-]{1,100}$/;
 const NODE_ID = /^[A-Za-z0-9_=-]{1,200}$/;
 const KINDS = new Set(["single", "multi", "text", "number", "date", "iteration"]);
+
+/** Each tie between this issue and another: the write, and which of the two goes where. */
+const TIES = {
+  "parent-set": {
+    mutation: ADD_SUB_ISSUE,
+    variables: (issue: string, other: string) => ({ parent: other, child: issue }),
+  },
+  "parent-remove": {
+    mutation: REMOVE_SUB_ISSUE,
+    variables: (issue: string, other: string) => ({ parent: other, child: issue }),
+  },
+  "sub-add": {
+    mutation: ADD_SUB_ISSUE,
+    variables: (issue: string, other: string) => ({ parent: issue, child: other }),
+  },
+  "sub-remove": {
+    mutation: REMOVE_SUB_ISSUE,
+    variables: (issue: string, other: string) => ({ parent: issue, child: other }),
+  },
+  "sub-move": {
+    mutation: MOVE_SUB_ISSUE,
+    variables: (issue: string, other: string, before?: string) => ({ parent: issue, child: other, before }),
+  },
+  "blocked-add": {
+    mutation: ADD_BLOCKED_BY,
+    variables: (issue: string, other: string) => ({ blocked: issue, blocking: other }),
+  },
+  "blocked-remove": {
+    mutation: REMOVE_BLOCKED_BY,
+    variables: (issue: string, other: string) => ({ blocked: issue, blocking: other }),
+  },
+  "blocking-add": {
+    mutation: ADD_BLOCKED_BY,
+    variables: (issue: string, other: string) => ({ blocked: other, blocking: issue }),
+  },
+  "blocking-remove": {
+    mutation: REMOVE_BLOCKED_BY,
+    variables: (issue: string, other: string) => ({ blocked: other, blocking: issue }),
+  },
+  "related-add": { mutation: ADD_RELATED, variables: (issue: string, other: string) => ({ issue, other }) },
+  "related-remove": { mutation: REMOVE_RELATED, variables: (issue: string, other: string) => ({ issue, other }) },
+  duplicate: { mutation: CLOSE_AS_DUPLICATE, variables: (issue: string, other: string) => ({ issue, of: other }) },
+} as const;
 
 /** The issue an address names, when the address is well formed. */
 function named(c: AppContext): { org: string; repo: string; number: number } | undefined {
@@ -113,6 +171,9 @@ issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", async (c) => {
   // Where on the page to come back to.
   let anchor = comment && typeof what === "string" && what.startsWith("comment-") ? `#${comment}` : "";
 
+  const artifactAt = { owner: at.org, name: at.repo, issue: at.number };
+  const artifactNumber = Number(text("artifact")) || undefined;
+
   try {
     if (what === "project") {
       const project = id("project");
@@ -133,8 +194,20 @@ issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", async (c) => {
       const reaction = { subject: id("subject"), content: one("content", REACTION_CONTENTS) };
       await client.graphql(form.get("on") ? ADD_REACTION : REMOVE_REACTION, reaction);
       anchor = reaction.subject === target ? "" : `#${reaction.subject}`;
-    } else if (!target) return c.text("The request names no issue.", 400);
-    else if (what === "comment" && text("body")) {
+    } else if (what === "artifact-add" && one("type", ARTIFACT_TYPES) && text("name")) {
+      const artifact = { type: one("type", ARTIFACT_TYPES) ?? "", name: text("name") ?? "", body: text("body") ?? "" };
+      await createArtifact(client, artifactAt, artifact);
+    } else if (what === "artifact-edit" && artifactNumber && text("name")) {
+      await updateArtifact(client, artifactAt, artifactNumber, { name: text("name") ?? "", body: text("body") ?? "" });
+    } else if (what === "artifact-delete" && artifactNumber) await deleteArtifact(client, artifactAt, artifactNumber);
+    else if (!target) return c.text("The request names no issue.", 400);
+    else if (typeof what === "string" && what in TIES) {
+      // The other issue comes as an id from a button, or as words someone typed.
+      const other = id("other") ?? (await find(client, text("named") ?? "", at.org, at.repo));
+      if (!other) return c.text("No issue by that name was found.", 400);
+      const tie = TIES[what as keyof typeof TIES];
+      await client.graphql(tie.mutation, tie.variables(target, other, id("before")));
+    } else if (what === "comment" && text("body")) {
       const added = await addComment(client, target, text("body") ?? "");
       anchor = added ? `#${added}` : "";
     } else if (what === "title" && text("title")) {

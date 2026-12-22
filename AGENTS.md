@@ -8,7 +8,7 @@ before changing how the Worker talks to GitHub.
 
 ```sh
 npm install      # dependencies, from the committed lockfile
-npm run check    # cf workers types, then tsc --noEmit
+npm run check    # cf workers types, then tsc for the Worker and for src/client
 npm test         # vitest
 npm run build    # cf build
 npm run dev      # cf dev
@@ -49,20 +49,42 @@ Run `npm run check` and `npm test` before every push.
 - A page's read passes `partial` so that one withheld field does not blank
   the page.
 
-## Pages
+## Structure
 
-- One file per page in `src/views/`, built on `layout()` from `layout.ts`.
-- Every value from GitHub is rendered through Hono's `html` tag, which
-  escapes it. `raw()` is for this repository's own CSS and script only.
+[How it is built](docs/architecture.md#layout-of-the-code) lists the layers.
+Keep to them:
+
+- A route builds no markup, and a page or component never calls `fetch` or
+  reads the request.
+- Components take the models from `src/github/`, never GitHub's raw answers.
+- Before writing markup in a page, look at `/components` (`src/pages/Components.tsx`).
+  Reuse a component, or extend one, before adding a class to a page.
+- A new component is `src/components/Name.tsx` with `Name.css` beside it,
+  added to `src/styles/index.ts` and drawn on the components page. Its
+  classes start with its name.
+- Colors come only from `src/styles/tokens.css`. A stylesheet names no color
+  of its own.
+- Browser script lives in `src/client/` as its own file and is passed to
+  `Layout` through `scripts`. No script in markup, and no `on...` attributes.
+- Every value from GitHub is rendered as JSX text or an attribute, which
+  escapes it. `dangerouslySetInnerHTML` is for this repository's own
+  stylesheet and scripts only.
 - A request that changes something is a `POST` and is refused unless its
   `Origin` is this site.
-- Colors come from the CSS variables in `layout.ts`. Pages work in light and
-  dark.
+
+### Adding a section
+
+1. `src/github/<thing>.ts`: read it from GitHub and return a typed model.
+2. `src/pages/<Thing>.tsx`: arrange components around that model.
+3. `src/routes/<things>.tsx`: the routes, under `/orgs/:org/...`, mounted in
+   `src/index.ts`.
+4. One entry in `SECTIONS` in `src/components/Layout.tsx`.
+5. `test/<things>.test.ts`, with GitHub's answers added to `test/support.ts`.
 
 ## Tests
 
 Tests call `app.request()` with a fake `fetch` (`fakeGitHub` in
-`test/board.test.ts`). Test what a person would see or what GitHub is sent.
+`test/support.ts`), one test file per route file. Test what a person would see or what GitHub is sent.
 Do not pin a static mapping, such as which constant names which color.
 
 ## Commits and pull requests

@@ -7,7 +7,7 @@
     "build": "cf build",
     "deploy": "cf deploy",
     "types": "cf workers types",
-    "check": "cf workers types --quiet && tsc --noEmit",
+    "check": "cf workers types --quiet && tsc --noEmit && tsc -p src/client",
     "test": "vitest run"
   },
   "dependencies": {

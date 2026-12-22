@@ -1,0 +1,4 @@
+.pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.pills:not(:has(.pill:not([hidden]))) { display: none; }
+.pill { font-size: 12px; padding: 0 7px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--color, var(--line)) 60%, transparent); background: color-mix(in srgb, var(--color, transparent) 15%, transparent); color: color-mix(in srgb, var(--color, var(--text)) 70%, var(--text)); }
+.pill-quiet { color: var(--muted); font-size: 11px; }

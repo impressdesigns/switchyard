@@ -91,6 +91,82 @@ export function fakeGitHub(
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
+    if (body.query.includes("viewerCanAssign")) {
+      return Response.json({
+        data: {
+          repository: {
+            assignableUsers: { nodes: [{ id: "U_1", login: "hubot", avatarUrl: "https://avatars.example/hubot" }] },
+            labels: { nodes: [{ id: "L_1", name: "bug", color: "d73a4a" }] },
+            milestones: { nodes: [{ id: "M_1", title: "Launch" }] },
+            issueTypes: { nodes: [{ id: "T_1", name: "Epic", color: "BLUE" }] },
+            planningStatuses: {
+              nodes: [
+                { id: "S_1", name: "In review" },
+                { id: "S_2", name: "Done" },
+              ],
+            },
+            issueFields: {
+              nodes: [
+                {
+                  __typename: "IssueFieldSingleSelect",
+                  id: "F_1",
+                  name: "Priority",
+                  options: [
+                    { id: "O_1", name: "High", color: "RED" },
+                    { id: "O_2", name: "Low", color: "GRAY" },
+                  ],
+                },
+                { __typename: "IssueFieldDate", id: "F_2", name: "Due" },
+              ],
+            },
+            issue: {
+              viewerCanAssign: true,
+              viewerCanLabel: true,
+              viewerCanSetMilestone: false,
+              viewerCanType: true,
+              viewerCanSetFields: true,
+              viewerCanSetStatus: true,
+              assignees: { nodes: [{ id: "U_1" }] },
+              labels: { nodes: [] },
+              milestone: null,
+              issueType: { id: "T_1" },
+              status: { id: "S_1" },
+              issueFieldValues: {
+                nodes: [
+                  { optionId: "O_1", field: { id: "F_1" } },
+                  { date: "2026-02-03T00:00:00Z", field: { id: "F_2" } },
+                ],
+              },
+              projectItems: {
+                nodes: [
+                  {
+                    id: "PVTI_1",
+                    project: {
+                      id: "PVT_1",
+                      title: "Roadmap",
+                      viewerCanUpdate: true,
+                      fields: {
+                        nodes: [
+                          { id: "PF_0", name: "Title", dataType: "TITLE" },
+                          { id: "PF_1", name: "Notes", dataType: "TEXT" },
+                          {
+                            id: "PF_2",
+                            name: "Sprint",
+                            dataType: "ITERATION",
+                            configuration: { iterations: [{ id: "it1", title: "Sprint 4" }] },
+                          },
+                        ],
+                      },
+                    },
+                    fieldValues: { nodes: [{ text: "Old note", field: { id: "PF_1" } }] },
+                  },
+                ],
+              },
+            },
+          },
+        },
+      });
+    }
     if (body.query.includes("issue(number")) {
       if (body.variables.number !== 5) {
         return Response.json({
@@ -261,4 +337,15 @@ export async function signIn(): Promise<string> {
 /** Asks for a page as octocat, signed in. */
 export async function visit(path: string, settings: Record<string, unknown> = env): Promise<Response> {
   return app.request(`http://localhost${path}`, { headers: { Cookie: await signIn() } }, settings, context);
+}
+
+/** Posts an edit form for issue 5 as octocat. */
+export async function edit(fields: [string, string][], origin = "http://localhost"): Promise<Response> {
+  const body = new URLSearchParams(fields);
+  return app.request(
+    "http://localhost/orgs/example/app/issues/5/edit",
+    { method: "POST", body, headers: { Cookie: await signIn(), Origin: origin } },
+    env,
+    context,
+  );
 }

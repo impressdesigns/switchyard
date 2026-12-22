@@ -40,7 +40,7 @@ board and move cards, so put it behind Cloudflare Access before deploying it.
 
 ## Telemetry
 
-Both are off until you set them in `wrangler.jsonc`.
+Both are off until you set their secrets with `wrangler secret put`.
 
 - `SENTRY_DSN` turns on Sentry errors, traces and logs. Request and response
   bodies are never sent.

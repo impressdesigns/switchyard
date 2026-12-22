@@ -14,6 +14,7 @@ column and the project's field changes on GitHub.
 - [Sign-in and organizations](docs/sign-in.md)
 - [Telemetry](docs/telemetry.md)
 - [How it is built](docs/architecture.md)
+- [Compatibility with GitHub](docs/compatibility.md)
 - [Contributing](CONTRIBUTING.md)
 
 Licensed under [Apache-2.0](LICENSE).

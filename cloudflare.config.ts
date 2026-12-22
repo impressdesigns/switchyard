@@ -22,6 +22,9 @@ export default defineConfig({
       // The GitHub App that reads and writes the project. Neither id is a secret.
       GITHUB_APP_ID: bindings.text(process.env.GITHUB_APP_ID ?? ""),
       GITHUB_APP_INSTALLATION_ID: bindings.text(process.env.GITHUB_APP_INSTALLATION_ID ?? ""),
+      // Optional. With the client secret set on the Worker, people sign in with
+      // GitHub and what they change is recorded under their own name.
+      GITHUB_APP_CLIENT_ID: bindings.text(process.env.GITHUB_APP_CLIENT_ID ?? ""),
       SENTRY_ENVIRONMENT: bindings.text(process.env.SENTRY_ENVIRONMENT ?? ""),
       // The single select field whose options become the board's columns.
       BOARD_FIELD: bindings.text("Status"),
@@ -29,7 +32,8 @@ export default defineConfig({
 
       // Secrets are set on the Worker with `cf workers secret put` and are not
       // declared here, so a first deploy can go out before they exist:
-      //   GITHUB_APP_PRIVATE_KEY and, optionally, SENTRY_DSN, POSTHOG_PROJECT_TOKEN
+      //   GITHUB_APP_PRIVATE_KEY and, optionally, GITHUB_APP_CLIENT_SECRET,
+      //   SENTRY_DSN, POSTHOG_PROJECT_TOKEN
 
       // Lets Sentry name each release after the deployed version.
       CF_VERSION_METADATA: bindings.versionMetadata(),

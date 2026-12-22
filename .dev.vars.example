@@ -1,5 +1,7 @@
 # The app's private key, with newlines written as \n.
 GITHUB_APP_PRIVATE_KEY=
+# Optional. Turns on GitHub sign-in, with GITHUB_APP_CLIENT_ID in the environment.
+GITHUB_APP_CLIENT_SECRET=
 # Optional telemetry.
 SENTRY_DSN=
 POSTHOG_PROJECT_TOKEN=

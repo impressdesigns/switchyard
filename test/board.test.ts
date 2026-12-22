@@ -45,14 +45,19 @@ function page(nodes: unknown[], next: string | null) {
 }
 
 /** Stands in for GitHub, and records each GraphQL request it is sent. */
-function fakeGitHub(sent: { query: string; variables: Record<string, unknown> }[]) {
+function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; authorization?: string | null }[]) {
   return async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init);
-    if (new URL(request.url).pathname.endsWith("/access_tokens")) {
-      return Response.json({ token: "t", expires_at: new Date(Date.now() + 3_600_000).toISOString() });
+    const path = new URL(request.url).pathname;
+    if (path.endsWith("/access_tokens")) {
+      return Response.json({ token: "app-token", expires_at: new Date(Date.now() + 3_600_000).toISOString() });
     }
+    if (path === "/login/oauth/access_token") {
+      return Response.json({ access_token: "user-token", expires_in: 28800, refresh_token: "r", refresh_token_expires_in: 15_000_000 });
+    }
+    if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
-    sent.push(body);
+    sent.push({ ...body, authorization: request.headers.get("Authorization") });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
     return Response.json(body.variables.after ? page([draft, archived], null) : page([issue], "cursor-1"));
   };
@@ -69,17 +74,22 @@ test("the board shows each card under its column, across pages", async () => {
   expect(html).not.toContain("Old news");
 });
 
-function move(body: unknown, origin = "http://localhost") {
+function move(body: unknown, origin = "http://localhost", settings: Record<string, string> = env, cookie = "") {
   return app.request(
     "http://localhost/items/PVTI_1/move",
-    { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) },
-    env,
+    { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify(body) },
+    settings,
     context,
   );
 }
 
+/** The name=value pairs a response sets, ready to send back as a Cookie header. */
+function cookies(response: Response): string {
+  return response.headers.getSetCookie().map((cookie) => cookie.split(";")[0]).join("; ");
+}
+
 test("moving a card writes the option to GitHub", async () => {
-  const sent: { query: string; variables: Record<string, unknown> }[] = [];
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   const response = await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "a" });
 
@@ -90,7 +100,7 @@ test("moving a card writes the option to GitHub", async () => {
 });
 
 test("moving a card to the column with no value clears it", async () => {
-  const sent: { query: string; variables: Record<string, unknown> }[] = [];
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   await move({ projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "" });
 
@@ -110,4 +120,50 @@ test("a private key in the format GitHub downloads signs a token", async () => {
   const [header, payload, signature] = jwt.split(".") as [string, string, string];
   const bytes = Uint8Array.from(atob(signature.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
   expect(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", pair.publicKey, bytes, new TextEncoder().encode(`${header}.${payload}`))).toBe(true);
+});
+
+const withSignIn = { ...env, GITHUB_APP_CLIENT_ID: "client", GITHUB_APP_CLIENT_SECRET: "secret" };
+const goodMove = { projectId: "PVT_1", fieldId: "PVTSSF_1", optionId: "a" };
+
+test("a signed-in person moves a card under their own name", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+
+  const login = await app.request("http://localhost/auth/github/login", {}, withSignIn, context);
+  const github = new URL(login.headers.get("Location")!);
+  expect(github.origin + github.pathname).toBe("https://github.com/login/oauth/authorize");
+  expect(github.searchParams.get("redirect_uri")).toBe("http://localhost/auth/github/callback");
+
+  const callback = await app.request(
+    `http://localhost/auth/github/callback?code=abc&state=${github.searchParams.get("state")}`,
+    { headers: { Cookie: cookies(login) } },
+    withSignIn,
+    context,
+  );
+  expect(callback.status).toBe(302);
+  const session = cookies(callback);
+  expect(session).not.toContain("user-token");
+
+  const board = await (await app.request("http://localhost/", { headers: { Cookie: session } }, withSignIn, context)).text();
+  expect(board).toContain("octocat");
+
+  sent.length = 0;
+  expect((await move(goodMove, "http://localhost", withSignIn, session)).status).toBe(200);
+  expect(sent[0]!.authorization).toBe("Bearer user-token");
+});
+
+test("where sign-in is set up, nobody moves a card without signing in", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+
+  expect((await move(goodMove, "http://localhost", withSignIn)).status).toBe(401);
+  expect(sent).toHaveLength(0);
+});
+
+test("a sign-in answer that does not match the one started is refused", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+  const login = await app.request("http://localhost/auth/github/login", {}, withSignIn, context);
+  const callback = await app.request("http://localhost/auth/github/callback?code=abc&state=forged", { headers: { Cookie: cookies(login) } }, withSignIn, context);
+
+  expect(callback.status).toBe(400);
 });

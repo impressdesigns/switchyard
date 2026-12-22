@@ -10,5 +10,7 @@ export default defineCloudflareOptions((env: AppEnv) => ({
     // GitHub's answers carry access tokens and project content. Neither belongs in Sentry.
     httpBodies: [],
     cookies: false,
+    // The sign-in callback carries a one-time code in its query string.
+    urlQueryParams: false,
   },
 }));

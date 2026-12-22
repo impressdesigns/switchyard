@@ -31,6 +31,16 @@ export interface Field {
   dataType: string;
   /** The choices of a single select field, or the iterations of an iteration field. */
   options: Option[];
+  /** How its value is changed, when it can be changed from the project. */
+  edit?: FieldEdit;
+}
+
+export interface FieldEdit {
+  kind: "single" | "text" | "number" | "date";
+  iteration?: boolean;
+  /** The organization's issue field behind it, which is then what gets written, on the issue. */
+  issueField?: string;
+  options: Option[];
 }
 
 export interface Sort {
@@ -82,6 +92,12 @@ export interface Project {
 }
 
 const NAMED = "... on ProjectV2FieldCommon { name }";
+const ISSUE_FIELD = `
+  issueField {
+    ... on Node { id }
+    ... on IssueFieldSingleSelect { options { id name color } }
+  }
+`;
 
 export const PROJECT = `
   query($org: String!, $number: Int!) {
@@ -94,7 +110,8 @@ export const PROJECT = `
         fields(first: 100) {
           nodes {
             ... on ProjectV2FieldCommon { id name dataType }
-            ... on ProjectV2SingleSelectField { options { id name color description } }
+            ... on ProjectV2Field { ${ISSUE_FIELD} }
+            ... on ProjectV2SingleSelectField { options { id name color description } ${ISSUE_FIELD} }
             ... on ProjectV2IterationField {
               configuration {
                 iterations { id title startDate duration }
@@ -155,6 +172,7 @@ interface FieldNode extends Named {
   id?: string;
   dataType?: string;
   options?: Option[];
+  issueField?: { id?: string; options?: Option[] } | null;
   configuration?: { iterations: Iteration[]; completedIterations: Iteration[] };
 }
 
@@ -206,17 +224,38 @@ function endOf(start: string, days: number): string {
   return end.toISOString().slice(0, 10);
 }
 
+const EDIT_KINDS: Record<string, FieldEdit["kind"]> = {
+  SINGLE_SELECT: "single",
+  ITERATION: "single",
+  TEXT: "text",
+  NUMBER: "number",
+  DATE: "date",
+};
+
 function toField(node: FieldNode): Field[] {
   if (!node.id || !node.name) return [];
   const iterations = node.configuration
     ? [...node.configuration.completedIterations, ...node.configuration.iterations]
     : [];
+  const options = node.options ?? iterations.map((iteration) => ({ id: iteration.id, name: iteration.title }));
+  const dataType = node.dataType ?? "";
+  const kind = EDIT_KINDS[dataType];
   return [
     {
       id: node.id,
       name: node.name,
-      dataType: node.dataType ?? "",
-      options: node.options ?? iterations.map((iteration) => ({ id: iteration.id, name: iteration.title })),
+      dataType,
+      options,
+      edit: kind && {
+        kind,
+        iteration: dataType === "ITERATION",
+        issueField: node.issueField?.id,
+        // Past iterations stay readable, but a new value is one still to come.
+        options:
+          node.issueField?.options ??
+          node.configuration?.iterations.map(({ id, title }) => ({ id, name: title })) ??
+          options,
+      },
     },
   ];
 }

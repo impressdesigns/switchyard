@@ -13,7 +13,7 @@ tokens, and the sign-in callback carries a one-time code in its address.
 ## PostHog
 
 `POSTHOG_PROJECT_TOKEN` turns on a handful of events, one per page view or
-change: `dashboard viewed`, `projects viewed`, `project viewed`, `issue viewed`,
+change: `dashboard viewed`, `projects viewed`, `project viewed`, `project edited`, `issue viewed`,
 `issue edited`, `issue opened`, `pull request viewed`, `pull request edited`,
 `list viewed`, `card moved` and `signed in`. Behind Cloudflare Access they carry the signed-in email;
 otherwise they are anonymous and make no person profile.

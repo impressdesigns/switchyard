@@ -235,3 +235,91 @@ test("a roadmap draws each item over the days its iteration covers", async () =>
   expect(html).toContain("2026-01-05 to 2026-01-18");
   expect(html).toContain("An idea");
 });
+
+function post(path: string, fields: Record<string, string | string[]>, cookie: string) {
+  const form = new URLSearchParams();
+  for (const [name, value] of Object.entries(fields)) for (const each of [value].flat()) form.append(name, each);
+  return app.request(
+    `http://localhost${path}`,
+    { method: "POST", headers: { Origin: "http://localhost", Cookie: cookie }, body: form },
+    env,
+    context,
+  );
+}
+
+test("an issue named by its address joins the project, and anything else becomes a draft", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const cookie = await signIn();
+  const items = "/orgs/example/projects/1/items";
+  sent.length = 0;
+
+  const added = await post(
+    items,
+    { project: "PVT_1", what: "add", named: "app#9", back: `${items}/../views/2` },
+    cookie,
+  );
+  expect(added.status).toBe(303);
+  expect(sent[0]?.variables).toEqual({ owner: "example", name: "app", number: 9 });
+  expect(sent[1]?.variables).toEqual({ project: "PVT_1", content: "I_9" });
+
+  sent.length = 0;
+  await post(items, { project: "PVT_1", what: "add", named: "Think about it" }, cookie);
+  expect(sent[0]?.query).toContain("addProjectV2DraftIssue");
+  expect(sent[0]?.variables.title).toBe("Think about it");
+});
+
+test("the ticked items are archived, each in its own write", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const cookie = await signIn();
+  const table = await (await visit("/orgs/example/projects/1/views/2")).text();
+  expect(table).toContain('name="item" value="PVTI_1"');
+
+  sent.length = 0;
+  const fields = { project: "PVT_1", what: "archive", item: ["PVTI_1", "PVTI_2"] };
+  const response = await post("/orgs/example/projects/1/items", fields, cookie);
+  expect(response.headers.get("Location")).toBe("/orgs/example/projects/1");
+  expect(sent.map((each) => each.variables.item)).toEqual(["PVTI_1", "PVTI_2"]);
+  expect(sent[0]?.query).toContain("archiveProjectV2Item");
+});
+
+test("what is on show is saved as a new view, with its filter", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const cookie = await signIn();
+  sent.length = 0;
+
+  const fields = { project: "PVT_1", what: "new", name: "Bugs", layout: "table", filter: "label:bug" };
+  const response = await post("/orgs/example/projects/1/views", fields, cookie);
+
+  expect(response.headers.get("Location")).toBe("/orgs/example/projects/1/views/3");
+  expect(sent[0]?.variables).toEqual({ project: "PVT_1", name: "Bugs", layout: "TABLE_LAYOUT" });
+  expect(sent[1]?.variables.input).toEqual({ viewId: "PVTV_3", filter: "label:bug" });
+});
+
+test("a cell's new value is written to the project's field, or to the issue for an issue field", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const cookie = await signIn();
+  const change = (body: unknown) =>
+    app.request(
+      "http://localhost/items/PVTI_1/field",
+      {
+        method: "POST",
+        headers: { Origin: "http://localhost", "Content-Type": "application/json", Cookie: cookie },
+        body: JSON.stringify(body),
+      },
+      env,
+      context,
+    );
+  sent.length = 0;
+
+  await change({ projectId: "PVT_1", fieldId: "PVTF_2", kind: "number", value: "5" });
+  expect(sent[0]?.variables).toEqual({ project: "PVT_1", item: "PVTI_1", field: "PVTF_2", value: { number: 5 } });
+
+  await change({ projectId: "PVT_1", fieldId: "IF_1", issue: "I_5", kind: "single", value: "opt" });
+  expect(sent[1]?.variables).toEqual({ issue: "I_5", fields: [{ fieldId: "IF_1", singleSelectOptionId: "opt" }] });
+
+  expect((await change({ projectId: "PVT_1", fieldId: "PVTF_2", kind: "number", value: "many" })).status).toBe(400);
+});

@@ -158,6 +158,8 @@ export function fakeGitHub(
       const repository = { name: "app", owner: { login: "example" } };
       return Response.json({ data: { createIssue: { issue: { number: 13, repository } } } });
     }
+    if (body.query.includes("createProjectV2View"))
+      return Response.json({ data: { createProjectV2View: { projectV2View: { id: "PVTV_3", number: 3 } } } });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
     if (body.query.includes("issue(number: $number) { id }")) {
       const { name, number } = body.variables;
@@ -651,6 +653,8 @@ export function fakeGitHub(
       });
     }
     if (board) return Response.json(board[0]);
+    if (body.query.includes("issueOrPullRequest"))
+      return Response.json({ data: { repository: { issueOrPullRequest: { id: "I_9" } } } });
     // The project's own details come in one answer; only its items come in pages.
     if (!body.query.includes("items(")) return Response.json(page([], null));
     return Response.json(body.variables.after ? page([draft, archived], null) : page([issue], "cursor-1"));

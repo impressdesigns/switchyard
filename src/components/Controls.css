@@ -40,7 +40,6 @@
 }
 .menu-items {
   position: absolute;
-  right: 0;
   top: calc(100% + 6px);
   z-index: 1;
   min-width: 220px;
@@ -61,4 +60,24 @@
   gap: 8px;
   white-space: nowrap;
   cursor: pointer;
+}
+.menu-items-right {
+  right: 0;
+}
+.menu-items-left {
+  left: 0;
+}
+.menu > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.menu-items a:hover {
+  color: var(--accent);
+}
+.menu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }

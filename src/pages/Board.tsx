@@ -44,16 +44,25 @@ function ViewMenu({ board }: { board: Board }) {
   );
 }
 
-export function BoardPage({ organization, board, viewer }: { organization: string; board: Board; viewer: Viewer }) {
+interface BoardPageProps {
+  organization: string;
+  board: Board;
+  viewer: Viewer;
+  path: string;
+}
+
+export function BoardPage({ organization, board, viewer, path }: BoardPageProps) {
   // A column for cards with no value only earns its place when it has cards.
   const columns = board.columns.filter((column) => column.optionId !== "" || column.cards.length > 0);
+  // With several organizations on show, say whose board this is.
+  const several = (viewer.scope?.selected.length ?? 1) > 1;
   return (
     <Layout
       title={board.title}
-      organization={organization}
       section="Projects"
-      heading={board.title}
+      heading={several ? `${organization} / ${board.title}` : board.title}
       viewer={viewer}
+      path={path}
       width="full"
       tools={<ViewMenu board={board} />}
       data={{ project: board.projectId, field: board.field.id }}

@@ -1,11 +1,19 @@
 import type { Child } from "hono/jsx";
 
-/** A button that opens a small panel of choices. */
-export function Menu({ label, children }: { label: string; children?: Child }) {
+/** A button that opens a small panel of choices, hung from its right edge unless told otherwise. */
+export function Menu({
+  label,
+  align = "right",
+  children,
+}: {
+  label: Child;
+  align?: "left" | "right";
+  children?: Child;
+}) {
   return (
     <details class="menu">
       <summary class="button">{label}</summary>
-      <div class="menu-items">{children}</div>
+      <div class={`menu-items menu-items-${align}`}>{children}</div>
     </details>
   );
 }

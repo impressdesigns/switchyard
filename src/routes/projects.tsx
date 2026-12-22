@@ -1,20 +1,19 @@
 /** An organization's projects, their boards, and moving a card. */
 
 import { Hono } from "hono";
-import { type AppBindings, github, organization, render, sameOrigin, viewerOf } from "../app";
-import { Projects, setOption } from "../github/projects";
+import { type AppBindings, github, organization, render, sameOrigin, scopeOf, viewerOf } from "../app";
+import { Projects, projectsAcross, setOption } from "../github/projects";
 import { BoardPage } from "../pages/Board";
 import { ProjectsPage } from "../pages/Projects";
 import { track } from "../telemetry";
 
 export const projects = new Hono<AppBindings>();
 
-projects.get("/orgs/:org/projects", async (c) => {
-  const org = organization(c);
-  const list = org && (await new Projects(github(c), org).list());
-  if (!org || !list) return c.notFound();
-  track(c, "projects viewed", { projects: list.length });
-  return render(c, <ProjectsPage organization={org} projects={list} viewer={viewerOf(c)} />);
+projects.get("/projects", async (c) => {
+  const { selected } = await scopeOf(c);
+  const list = await projectsAcross(github(c), selected);
+  track(c, "projects viewed", { organizations: selected.length });
+  return render(c, <ProjectsPage projects={list} viewer={await viewerOf(c)} />);
 });
 
 projects.get("/orgs/:org/projects/:number{[0-9]+}", async (c) => {
@@ -22,7 +21,7 @@ projects.get("/orgs/:org/projects/:number{[0-9]+}", async (c) => {
   const board = org && (await new Projects(github(c), org).board(Number(c.req.param("number")), c.env.BOARD_FIELD));
   if (!org || !board) return c.notFound();
   track(c, "board viewed", { cards: board.columns.reduce((total, column) => total + column.cards.length, 0) });
-  return render(c, <BoardPage organization={org} board={board} viewer={viewerOf(c)} />);
+  return render(c, <BoardPage organization={org} board={board} viewer={await viewerOf(c)} path={c.req.path} />);
 });
 
 const NODE_ID = /^[A-Za-z0-9_-]{1,100}$/;

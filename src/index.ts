@@ -4,7 +4,7 @@ import type { AppBindings } from "./app";
 import { GitHubError } from "./github/app";
 import { session } from "./middleware/session";
 import { auth } from "./routes/auth";
-import { organizations } from "./routes/organizations";
+import { dashboard } from "./routes/dashboard";
 import { projects } from "./routes/projects";
 import { status } from "./routes/status";
 
@@ -14,7 +14,7 @@ app.use(session);
 
 // One file per section of the site. A new section is added here.
 app.route("/", auth);
-app.route("/", organizations);
+app.route("/", dashboard);
 app.route("/", projects);
 app.route("/", status);
 

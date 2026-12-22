@@ -55,4 +55,4 @@ npm run deploy
 A variable set on the Worker's own settings page is overwritten by the next
 deploy: the build's environment is the place for them.
 
-The `/status` page shows the deployed version and which settings are set.
+The `/session` page shows the deployed version and which settings are set.

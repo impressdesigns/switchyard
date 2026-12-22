@@ -8,9 +8,19 @@ export interface FactGroup {
 }
 
 /** A page of plain facts in groups, such as the build's or the session's. */
-export function FactsPage({ title, groups, viewer }: { title: string; groups: FactGroup[]; viewer: Viewer }) {
+export function FactsPage({
+  title,
+  groups,
+  viewer,
+  path,
+}: {
+  title: string;
+  groups: FactGroup[];
+  viewer: Viewer;
+  path: string;
+}) {
   return (
-    <Layout title={title} heading={title} viewer={viewer}>
+    <Layout title={title} heading={title} viewer={viewer} path={path}>
       {groups.map((group) => (
         <Panel title={group.title}>
           <Facts facts={group.facts} />

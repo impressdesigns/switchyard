@@ -32,7 +32,3 @@
   margin: 0 0 24px;
   color: var(--muted);
 }
-.signin-card .signin-note {
-  margin: var(--gap) 0 0;
-  font-size: 12px;
-}

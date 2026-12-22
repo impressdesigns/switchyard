@@ -6,7 +6,8 @@ A small site, on a Cloudflare Worker, that shows the work tracked in GitHub.
 GitHub is the only data store: every page is read from the GitHub API and every
 change is written straight back to it.
 
-Today it shows one organization project as a board. Drag a card to another
+Today it shows, for each organization the GitHub App is installed on, a
+dashboard of open work and every project as a board. Drag a card to another
 column and the project's field changes on GitHub.
 
 ## Set up
@@ -34,9 +35,9 @@ of the build, so set them there:
 
 | Variable | Value |
 | --- | --- |
-| `GITHUB_ORG` | The organization that owns the project. |
+| `GITHUB_ORG` | The organization to show without sign-in. |
 | `GITHUB_APP_ID` | The app's ID. |
-| `GITHUB_APP_INSTALLATION_ID` | The ID of the app's installation on the organization. |
+| `GITHUB_APP_INSTALLATION_ID` | The ID of the app's installation on that organization. |
 | `GITHUB_APP_CLIENT_ID` | Optional. The app's client ID, for GitHub sign-in. |
 | `SWITCHYARD_DOMAIN` | Optional. A custom domain to serve on; the workers.dev address is then turned off. |
 | `SENTRY_ENVIRONMENT` | Optional. |
@@ -63,6 +64,12 @@ the signed-in person's own token: GitHub shows them only what they may see,
 allows only what both they and the app may do, and records each change under
 their name. The session is an encrypted cookie; nothing is stored on the
 server.
+
+With sign-in, the site is not tied to one organization. A person sees every
+organization where the app is installed and they have access, whether there
+is one or hundreds, inside an enterprise or not: install the app on another
+organization and it appears. `GITHUB_ORG`, `GITHUB_APP_INSTALLATION_ID` and
+the private key are then not used.
 
 ## Telemetry
 

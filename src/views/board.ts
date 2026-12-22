@@ -193,11 +193,12 @@ function viewMenu(board: Board) {
   </details>`;
 }
 
-export function boardPage(board: Board, viewer: Viewer) {
+export function boardPage(organization: string, board: Board, viewer: Viewer) {
   // A column for cards with no value only earns its place when it has cards.
   const columns = board.columns.filter((entry) => entry.optionId !== "" || entry.cards.length > 0);
   return layout({
     title: `${board.title} · Switchyard`,
+    organization,
     section: "Projects",
     heading: board.title,
     viewer,

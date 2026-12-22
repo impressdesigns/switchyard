@@ -312,14 +312,14 @@ export class Projects {
     private readonly org: string,
   ) {}
 
-  /** Every project of the organization that the caller may see. */
-  async list(): Promise<ProjectSummary[]> {
+  /** Every project of the organization that the caller may see, or nothing when there is no such organization for them. */
+  async list(): Promise<ProjectSummary[] | undefined> {
     const projects: ProjectSummary[] = [];
     let after: string | null = null;
     do {
       const answer: ProjectsAnswer = await this.github.graphql<ProjectsAnswer>(PROJECTS, { org: this.org, after }, true);
       const found = answer.organization?.projectsV2;
-      if (!found) throw new Error(`The organization ${this.org} was not found.`);
+      if (!found) return undefined;
       for (const node of found.nodes) {
         if (node) projects.push({ number: node.number, title: node.title, description: node.shortDescription ?? "", closed: node.closed, items: node.items.totalCount });
       }
@@ -357,11 +357,11 @@ export class Projects {
     }
     return { projectId: project.id, title: project.title, field: { id: field.id, name: fieldName }, columns };
   }
+}
 
-  /** Moves a card to another column. An empty option clears the value. */
-  async setOption(projectId: string, itemId: string, fieldId: string, optionId: string): Promise<void> {
-    const ids = { project: projectId, item: itemId, field: fieldId };
-    if (optionId === "") await this.github.graphql(CLEAR_OPTION, ids);
-    else await this.github.graphql(SET_OPTION, { ...ids, option: optionId });
-  }
+/** Moves a card to another column of its project. An empty option clears the value. */
+export async function setOption(github: GitHub, projectId: string, itemId: string, fieldId: string, optionId: string): Promise<void> {
+  const ids = { project: projectId, item: itemId, field: fieldId };
+  if (optionId === "") await github.graphql(CLEAR_OPTION, ids);
+  else await github.graphql(SET_OPTION, { ...ids, option: optionId });
 }

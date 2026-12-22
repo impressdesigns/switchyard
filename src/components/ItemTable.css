@@ -62,3 +62,18 @@
 .item-table .pill {
   margin-right: 4px;
 }
+.item-table-editable {
+  cursor: pointer;
+}
+.item-table-editable:hover {
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.item-table-editable .field {
+  padding: 2px 6px;
+  min-width: 120px;
+  width: auto;
+}
+.item-table .busy {
+  opacity: 0.5;
+}

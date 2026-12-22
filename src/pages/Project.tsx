@@ -1,4 +1,5 @@
 import boardDrag from "../client/board-drag.js?raw";
+import itemEdit from "../client/item-edit.js?raw";
 import viewFields from "../client/view-fields.js?raw";
 import { BoardColumn } from "../components/Board";
 import { Menu } from "../components/Controls";
@@ -95,7 +96,9 @@ function ViewMenu({
   view,
   choice,
   arranged,
+  home,
 }: {
+  home: string;
   project: Project;
   view?: View;
   choice: Choice;
@@ -139,6 +142,29 @@ function ViewMenu({
           Apply
         </button>
       </div>
+      {project.canEdit ? (
+        <form class="menu-form" method="post" action={`${home}/views`}>
+          <input type="hidden" name="project" value={project.id} />
+          <input type="hidden" name="view" value={view?.id} />
+          <input type="hidden" name="number" value={String(view?.number ?? "")} />
+          <input type="hidden" name="layout" value={choice.layout} />
+          <input type="hidden" name="filter" value={choice.filter} />
+          <input class="field" name="name" value={view?.name} aria-label="View name" required />
+          {view ? (
+            <button class="button" type="submit" name="what" value="save">
+              Save view
+            </button>
+          ) : null}
+          <button class="button" type="submit" name="what" value="new">
+            Save as new view
+          </button>
+          {view && project.views.length > 1 ? (
+            <button class="button" type="submit" name="what" value="delete">
+              Delete view
+            </button>
+          ) : null}
+        </form>
+      ) : null}
       <strong>Fields</strong>
       {offered(project, view, choice, arranged).map((field) => (
         <label>
@@ -170,6 +196,8 @@ export function ProjectPage({
     choice.layout === "roadmap" ? project.fields.find((field) => field.name === name) : undefined;
   const start = dated(choice.start);
   const end = dated(choice.end);
+  const table = !board && !start;
+  const back = query.size > 0 ? `${path}?${query}` : path;
   const sliced = (only?: string) => {
     const next = new URLSearchParams(query);
     next.delete("only");
@@ -184,13 +212,13 @@ export function ProjectPage({
       viewer={viewer}
       path={path}
       width="full"
-      tools={<ViewMenu project={project} view={view} choice={choice} arranged={arranged} />}
+      tools={<ViewMenu project={project} view={view} choice={choice} arranged={arranged} home={home} />}
       data={{
         project: project.id,
         view: `${view?.number ?? 0}.${choice.layout}`,
         ...(board ? { field: board.id, iteration: String(board.dataType === "ITERATION") } : {}),
       }}
-      scripts={board ? [viewFields, boardDrag] : [viewFields]}
+      scripts={board ? [viewFields, boardDrag] : table && project.canEdit ? [viewFields, itemEdit] : [viewFields]}
     >
       <div class="project">
         <div class="project-bar">
@@ -218,6 +246,37 @@ export function ProjectPage({
             {arranged.total} {arranged.total === 1 ? "item" : "items"}
           </span>
         </div>
+        {project.canEdit ? (
+          <form id="items" class="project-bar" method="post" action={`${home}/items`}>
+            <input type="hidden" name="project" value={project.id} />
+            <input type="hidden" name="back" value={back} />
+            <input
+              class="field project-add"
+              name="named"
+              aria-label="Add an item"
+              placeholder="Draft title, or repo#123"
+            />
+            <button class="button" type="submit" name="what" value="add">
+              Add
+            </button>
+            {table ? (
+              choice.archived ? (
+                <button class="button" type="submit" name="what" value="restore">
+                  Restore
+                </button>
+              ) : (
+                <>
+                  <button class="button" type="submit" name="what" value="archive">
+                    Archive
+                  </button>
+                  <button class="button" type="submit" name="what" value="remove">
+                    Remove
+                  </button>
+                </>
+              )
+            ) : null}
+          </form>
+        ) : null}
         <div class="project-body">
           {choice.slice ? (
             <nav class="project-slices">
@@ -241,7 +300,7 @@ export function ProjectPage({
           ) : start ? (
             <Roadmap groups={groups} start={start} end={end} today={today} />
           ) : (
-            <ItemTable groups={groups} fields={project.fields} />
+            <ItemTable groups={groups} fields={project.fields} canEdit={project.canEdit} />
           )}
         </div>
       </div>

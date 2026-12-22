@@ -76,3 +76,6 @@
 .project-slices a[aria-current] {
   background: var(--panel);
 }
+.project-add {
+  flex: 0 1 320px;
+}

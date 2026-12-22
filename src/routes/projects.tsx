@@ -1,8 +1,19 @@
 /** An organization's projects, each with its saved views, and moving a card. */
 
 import { Hono } from "hono";
-import { type AppBindings, type AppContext, github, organization, render, sameOrigin, scopeOf, viewerOf } from "../app";
-import { setProjectFields } from "../github/issue-editing";
+import {
+  type AppBindings,
+  type AppContext,
+  github,
+  localPath,
+  organization,
+  render,
+  sameOrigin,
+  scopeOf,
+  viewerOf,
+} from "../app";
+import { setFields, setProjectFields } from "../github/issue-editing";
+import { addItem, changeItems, createView, deleteView, ITEM_CHANGES, updateView } from "../github/project-editing";
 import {
   arrange,
   type Choice,
@@ -106,7 +117,106 @@ async function show(c: AppContext): Promise<Response> {
 projects.get("/orgs/:org/projects/:number{[0-9]+}", show);
 projects.get("/orgs/:org/projects/:number{[0-9]+}/views/:view{[0-9]+}", show);
 
-const NODE_ID = /^[A-Za-z0-9_-]{1,100}$/;
+const NODE_ID = /^[A-Za-z0-9_=-]{1,200}$/;
+const VALUE_KINDS = ["single", "text", "number", "date"] as const;
+// The longest text taken for a field, a title or a view's name.
+const LONGEST_TEXT = 1000;
+
+/** A form's fields, read the same careful way by each change to a project. */
+async function formOf(c: AppContext) {
+  const form = await c.req.formData();
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === "string" ? value.trim().slice(0, LONGEST_TEXT) : "";
+  };
+  const id = (name: string) => (NODE_ID.test(text(name)) ? text(name) : undefined);
+  const ids = (name: string) =>
+    form.getAll(name).filter((each): each is string => typeof each === "string" && NODE_ID.test(each));
+  return { text, id, ids };
+}
+
+function refused(c: AppContext, error: unknown): Response {
+  return c.text(`GitHub did not make the change: ${error instanceof Error ? error.message : "unknown error"}`, 502);
+}
+
+// Adding to a project, and archiving, restoring or removing the items ticked in its table.
+projects.post("/orgs/:org/projects/:number{[0-9]+}/items", async (c) => {
+  if (!sameOrigin(c)) return c.text("Cross-site request refused.", 403);
+  const org = organization(c);
+  const { text, id, ids } = await formOf(c);
+  const project = id("project");
+  const what = text("what");
+  if (!org || !project) return c.text("The request names no project.", 400);
+  try {
+    if (what === "add" && text("named")) await addItem(github(c), project, org, text("named"));
+    else if (what in ITEM_CHANGES)
+      await changeItems(github(c), project, ids("item"), what as keyof typeof ITEM_CHANGES);
+    else return c.text("The request names nothing to change.", 400);
+  } catch (error) {
+    return refused(c, error);
+  }
+  track(c, "project edited", { what });
+  const home = `/orgs/${org}/projects/${c.req.param("number")}`;
+  const back = localPath(text("back"));
+  return c.redirect(back.startsWith(home) ? back : home, 303);
+});
+
+// Saving what is on show to its view, as a new view, or deleting the view.
+projects.post("/orgs/:org/projects/:number{[0-9]+}/views", async (c) => {
+  if (!sameOrigin(c)) return c.text("Cross-site request refused.", 403);
+  const org = organization(c);
+  const { text, id } = await formOf(c);
+  const project = id("project");
+  const view = id("view");
+  const what = text("what");
+  const layout = LAYOUTS.find((each) => each === text("layout"));
+  const settings = { name: text("name"), layout, filter: text("filter").slice(0, LONGEST_FILTER) };
+  const home = `/orgs/${org}/projects/${c.req.param("number")}`;
+  let to = home;
+  if (!org || !project) return c.text("The request names no project.", 400);
+  try {
+    if (what === "save" && view && settings.name) {
+      await updateView(github(c), view, settings);
+      to = `${home}/views/${Number(text("number")) || ""}`;
+    } else if (what === "new" && settings.name && layout) {
+      const number = await createView(github(c), project, { ...settings, layout });
+      if (number) to = `${home}/views/${number}`;
+    } else if (what === "delete" && view) await deleteView(github(c), view);
+    else return c.text("The request names nothing to change.", 400);
+  } catch (error) {
+    return refused(c, error);
+  }
+  track(c, "project edited", { what: `view ${what}` });
+  return c.redirect(to, 303);
+});
+
+// Changing one field's value from its cell: a project's own field on the item, an issue field on the issue.
+projects.post("/items/:id/field", async (c) => {
+  if (!sameOrigin(c)) return c.json({ error: "Cross-site request refused." }, 403);
+  const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+  const isId = (value: unknown): value is string => typeof value === "string" && NODE_ID.test(value);
+  const item = c.req.param("id");
+  const { projectId, fieldId, issue, value } = body;
+  const kind = VALUE_KINDS.find((each) => each === body.kind);
+  const fine =
+    typeof value === "string" &&
+    value.length <= LONGEST_TEXT &&
+    (kind !== "number" || value === "" || Number.isFinite(Number(value))) &&
+    (kind !== "date" || value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value)) &&
+    (kind !== "single" || value === "" || isId(value));
+  if (!isId(item) || !isId(projectId) || !isId(fieldId) || !kind || !fine || !(issue === undefined || isId(issue))) {
+    return c.json({ error: "Expected an item, a projectId, a fieldId, a kind and a value." }, 400);
+  }
+  const change = { id: fieldId, kind, iteration: body.iteration === true, value: value === "" ? [] : [value] };
+  try {
+    if (issue) await setFields(github(c), issue, [change]);
+    else await setProjectFields(github(c), projectId, item, [change]);
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : "GitHub refused the change." }, 502);
+  }
+  track(c, "project edited", { what: "field" });
+  return c.json({ ok: true });
+});
 
 projects.post("/items/:id/move", async (c) => {
   // A write must come from this site's own pages.

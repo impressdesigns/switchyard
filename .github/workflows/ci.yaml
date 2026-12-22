@@ -36,6 +36,8 @@ jobs:
         run: npm ci
       - name: Biome
         run: npx --no-install biome ci . --reporter=github
+      - name: Generated query types are current
+        run: npm run generate && git diff --exit-code -- src/github/generated
       - name: Type check
         run: npm run check
       - name: Tests

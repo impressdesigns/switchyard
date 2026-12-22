@@ -1,0 +1,23 @@
+# What GitHub's API has that the schema Octokit publishes does not have yet.
+# Each part leaves once @octokit/graphql-schema catches up: the generator
+# fails on a definition that exists twice.
+
+extend type PullRequest {
+  planningStatus: PlanningStatus
+  viewerCanSetPlanningStatus: Boolean!
+}
+
+input SetPullRequestStatusInput {
+  clientMutationId: String
+  pullRequestId: ID!
+  statusId: ID!
+}
+
+type SetPullRequestStatusPayload {
+  clientMutationId: String
+  pullRequest: PullRequest
+}
+
+extend type Mutation {
+  setPullRequestStatus(input: SetPullRequestStatusInput!): SetPullRequestStatusPayload
+}

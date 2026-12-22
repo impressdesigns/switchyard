@@ -4,15 +4,10 @@
  */
 
 import type { GitHub } from "./app";
-import {
-  type Card,
-  type Column,
-  ITEM_CONTENT,
-  type ItemNode,
-  PROJECT_FIELD_VALUES,
-  toCard,
-  type ValueNode,
-} from "./projects";
+import { type List, present } from "./connections";
+import { graphql } from "./generated";
+import type { ProjectItemsQuery } from "./generated/graphql";
+import { type Card, type Column, toCard, type ValueNode } from "./projects";
 
 export const LAYOUTS = ["table", "board", "roadmap"] as const;
 export type Layout = (typeof LAYOUTS)[number];
@@ -91,16 +86,8 @@ export interface Project {
   views: View[];
 }
 
-const NAMED = "... on ProjectV2FieldCommon { name }";
-const ISSUE_FIELD = `
-  issueField {
-    ... on Node { id }
-    ... on IssueFieldSingleSelect { options { id name color } }
-  }
-`;
-
-export const PROJECT = `
-  query($org: String!, $number: Int!) {
+export const PROJECT = graphql(`
+  query Project($org: String!, $number: Int!) {
     organization(login: $org) {
       projectV2(number: $number) {
         id
@@ -110,8 +97,8 @@ export const PROJECT = `
         fields(first: 100) {
           nodes {
             ... on ProjectV2FieldCommon { id name dataType }
-            ... on ProjectV2Field { ${ISSUE_FIELD} }
-            ... on ProjectV2SingleSelectField { options { id name color description } ${ISSUE_FIELD} }
+            ... on ProjectV2Field { issueField { ... on Node { id } ... on IssueFieldSingleSelect { options { id name color } } } }
+            ... on ProjectV2SingleSelectField { options { id name color description } issueField { ... on Node { id } ... on IssueFieldSingleSelect { options { id name color } } } }
             ... on ProjectV2IterationField {
               configuration {
                 iterations { id title startDate duration }
@@ -127,19 +114,19 @@ export const PROJECT = `
             name
             layout
             filter
-            fields(first: 50) { nodes { ${NAMED} } }
-            groupByFields(first: 1) { nodes { ${NAMED} } }
-            verticalGroupByFields(first: 1) { nodes { ${NAMED} } }
-            sortByFields(first: 5) { nodes { direction field { ${NAMED} } } }
+            fields(first: 50) { nodes { ... on ProjectV2FieldCommon { name } } }
+            groupByFields(first: 1) { nodes { ... on ProjectV2FieldCommon { name } } }
+            verticalGroupByFields(first: 1) { nodes { ... on ProjectV2FieldCommon { name } } }
+            sortByFields(first: 5) { nodes { direction field { ... on ProjectV2FieldCommon { name } } } }
           }
         }
       }
     }
   }
-`;
+`);
 
-export const PROJECT_ITEMS = `
-  query($org: String!, $number: Int!, $filter: String, $archived: [ProjectV2ItemArchivedState!], $after: String) {
+export const PROJECT_ITEMS = graphql(`
+  query ProjectItems($org: String!, $number: Int!, $filter: String, $archived: [ProjectV2ItemArchivedState!], $after: String) {
     organization(login: $org) {
       projectV2(number: $number) {
         items(first: 100, after: $after, query: $filter, archivedStates: $archived) {
@@ -148,14 +135,14 @@ export const PROJECT_ITEMS = `
             id
             type
             isArchived
-            ${PROJECT_FIELD_VALUES}
-            ${ITEM_CONTENT}
+            ...ProjectFieldValues
+            ...ItemContent
           }
         }
       }
     }
   }
-`;
+`);
 
 interface Named {
   name?: string;
@@ -182,29 +169,10 @@ interface ViewNode {
   name: string;
   layout: string;
   filter: string | null;
-  fields: { nodes: (Named | null)[] } | null;
-  groupByFields: { nodes: (Named | null)[] } | null;
-  verticalGroupByFields: { nodes: (Named | null)[] } | null;
-  sortByFields: { nodes: ({ direction: string; field: Named | null } | null)[] } | null;
-}
-
-interface ProjectAnswer {
-  organization: {
-    projectV2: {
-      id: string;
-      number: number;
-      title: string;
-      viewerCanUpdate: boolean;
-      fields: { nodes: (FieldNode | null)[] };
-      views: { nodes: (ViewNode | null)[] };
-    } | null;
-  } | null;
-}
-
-interface ItemsAnswer {
-  organization: {
-    projectV2: { items: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ItemNode[] } } | null;
-  } | null;
+  fields: List<Named> | null;
+  groupByFields: List<Named> | null;
+  verticalGroupByFields: List<Named> | null;
+  sortByFields: List<{ direction: string; field: Named | null }> | null;
 }
 
 const LAYOUT_NAMES: Record<string, Layout> = {
@@ -213,7 +181,7 @@ const LAYOUT_NAMES: Record<string, Layout> = {
   ROADMAP_LAYOUT: "roadmap",
 };
 
-function names(list: { nodes: (Named | null)[] } | null): string[] {
+function names(list: List<Named> | null): string[] {
   return (list?.nodes ?? []).flatMap((node) => (node?.name ? [node.name] : []));
 }
 
@@ -278,7 +246,7 @@ function toView(node: ViewNode): View {
 
 /** A project's fields and saved views, or nothing when the caller may not see such a project. */
 export async function project(github: GitHub, org: string, number: number): Promise<Project | undefined> {
-  const answer = await github.graphql<ProjectAnswer>(PROJECT, { org, number }, true);
+  const answer = await github.graphql(PROJECT, { org, number }, true);
   const found = answer.organization?.projectV2;
   if (!found) return undefined;
   return {
@@ -286,12 +254,12 @@ export async function project(github: GitHub, org: string, number: number): Prom
     number: found.number,
     title: found.title,
     canEdit: found.viewerCanUpdate,
-    fields: found.fields.nodes.flatMap((node) => (node ? toField(node) : [])),
-    views: found.views.nodes.flatMap((node) => (node ? [toView(node)] : [])),
+    fields: present(found.fields).flatMap(toField),
+    views: present(found.views).map(toView),
   };
 }
 
-function toValues(nodes: (ValueNode | null)[] | undefined, into: Record<string, Value[]>): void {
+function toValues(nodes: (ValueNode | null)[] | null | undefined, into: Record<string, Value[]>): void {
   for (const node of nodes ?? []) {
     const field = node?.field?.name;
     // A value of a kind the query does not ask about comes back empty.
@@ -299,8 +267,9 @@ function toValues(nodes: (ValueNode | null)[] | undefined, into: Record<string, 
     let values: Value[] = [];
     if (node.options)
       values = node.options.map((option) => ({ text: option.name, color: option.color, id: option.id }));
-    else if (node.name !== undefined) values = [{ text: node.name, color: node.color, id: node.optionId ?? undefined }];
-    else if (node.iterationId && node.title !== undefined && node.startDate) {
+    else if (typeof node.name === "string")
+      values = [{ text: node.name, color: node.color ?? undefined, id: node.optionId ?? undefined }];
+    else if (node.iterationId && typeof node.title === "string" && node.startDate) {
       const end = endOf(node.startDate, node.duration ?? 0);
       values = [{ text: node.title, id: node.iterationId, order: node.startDate, start: node.startDate, end }];
     } else if (typeof node.number === "number") values = [{ text: String(node.number), order: node.number }];
@@ -318,18 +287,18 @@ export async function items(
   filter: string,
   archived = false,
 ): Promise<Item[]> {
-  const variables = { org, number, filter, archived: [archived ? "ARCHIVED" : "NOT_ARCHIVED"] };
+  const variables = { org, number, filter, archived: [archived ? ("ARCHIVED" as const) : ("NOT_ARCHIVED" as const)] };
   const found: Item[] = [];
   let after: string | null = null;
   do {
-    const answer: ItemsAnswer = await github.graphql<ItemsAnswer>(PROJECT_ITEMS, { ...variables, after }, true);
+    const answer: ProjectItemsQuery = await github.graphql(PROJECT_ITEMS, { ...variables, after }, true);
     const page = answer.organization?.projectV2?.items;
     if (!page) break;
-    for (const node of page.nodes) {
+    for (const node of present(page)) {
       if (node.isArchived !== archived) continue;
       const values: Record<string, Value[]> = {};
       toValues(node.fieldValues?.nodes, values);
-      toValues(node.content?.issueFieldValues?.nodes, values);
+      if (node.content && "issueFieldValues" in node.content) toValues(node.content.issueFieldValues?.nodes, values);
       found.push({ ...toCard(node, ""), contentId: node.content?.id, values });
     }
     after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;

@@ -31,6 +31,11 @@ installation for a project whose items GraphQL returns in full. REST is kept
 for what GraphQL does not have: labels and milestones, an issue's artifacts,
 re-running checks and rendering Markdown.
 
+Each query is checked against GitHub's schema, and the types of its
+variables and its answer are generated from it, by `npm run generate`
+([GraphQL Code Generator](https://the-guild.dev/graphql/codegen)) into
+`src/github/generated`. The schema is the one Octokit publishes.
+
 A read tolerates a partial answer. When GitHub withholds a part the caller
 may not see, that part is left empty and the rest is shown.
 

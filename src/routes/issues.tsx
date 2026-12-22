@@ -164,7 +164,7 @@ export interface Asked {
   /** A value that is not blank. */
   text: (name: string) => string | undefined;
   /** One of a fixed set of words. */
-  one: (name: string, allowed: string[]) => string | undefined;
+  one: <Word extends string>(name: string, allowed: readonly Word[]) => Word | undefined;
   id: (name: string) => string | undefined;
   /** Every id sent under a name. */
   all: (name: string) => string[];
@@ -197,26 +197,34 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
   const artifactAt = { owner: at.org, name: at.repo, issue: at.number };
   const artifactNumber = Number(text("artifact")) || undefined;
 
+  const body = text("body");
+  const hidden = one("reason", HIDE_REASONS);
+  const closed = one("reason", CLOSE_REASONS);
+  const subject = id("subject");
+  const content = one("content", REACTION_CONTENTS);
+  const head = text("head");
+  const branch = id("branch");
+  const state = one("state", ["SUBSCRIBED", "UNSUBSCRIBED"]);
+
   try {
     if (what === "project") {
       const project = id("project");
       const item = id("item");
       if (!project || !item) return c.text("The request names no project item.", 400);
       await setProjectFields(client, project, item, changedFields(form));
-    } else if (what === "comment-edit" && comment && text("body")) {
-      await client.graphql(UPDATE_COMMENT, { id: comment, body: text("body") });
+    } else if (what === "comment-edit" && comment && body) {
+      await client.graphql(UPDATE_COMMENT, { id: comment, body });
     } else if (what === "comment-delete" && comment) {
       await client.graphql(DELETE_COMMENT, { id: comment });
       anchor = "";
-    } else if (what === "comment-hide" && comment && one("reason", HIDE_REASONS)) {
-      await client.graphql(HIDE_COMMENT, { id: comment, reason: one("reason", HIDE_REASONS) });
+    } else if (what === "comment-hide" && comment && hidden) {
+      await client.graphql(HIDE_COMMENT, { id: comment, reason: hidden });
     } else if (what === "comment-unhide" && comment) await client.graphql(UNHIDE_COMMENT, { id: comment });
     else if (what === "comment-pin" && comment) await client.graphql(PIN_COMMENT, { id: comment });
     else if (what === "comment-unpin" && comment) await client.graphql(UNPIN_COMMENT, { id: comment });
-    else if (what === "react" && id("subject") && one("content", REACTION_CONTENTS)) {
-      const reaction = { subject: id("subject"), content: one("content", REACTION_CONTENTS) };
-      await client.graphql(form.get("on") ? ADD_REACTION : REMOVE_REACTION, reaction);
-      anchor = reaction.subject === target ? "" : `#${reaction.subject}`;
+    else if (what === "react" && subject && content) {
+      await client.graphql(form.get("on") ? ADD_REACTION : REMOVE_REACTION, { subject, content });
+      anchor = subject === target ? "" : `#${subject}`;
     } else if (what === "artifact-add" && one("type", ARTIFACT_TYPES) && text("name")) {
       const artifact = { type: one("type", ARTIFACT_TYPES) ?? "", name: text("name") ?? "", body: text("body") ?? "" };
       await createArtifact(client, artifactAt, artifact);
@@ -237,22 +245,22 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
       if (!other) return c.text("No issue by that name was found.", 400);
       const tie = TIES[what as keyof typeof TIES];
       await client.graphql(tie.mutation, tie.variables(target, other, id("before")));
-    } else if (what === "comment" && text("body")) {
-      const added = await addComment(client, target, text("body") ?? "");
+    } else if (what === "comment" && body) {
+      const added = await addComment(client, target, body);
       anchor = added ? `#${added}` : "";
     } else if (what === "title" && text("title")) {
       await client.graphql(UPDATE_ISSUE, { input: { id: target, title: text("title") } });
     } else if (what === "body") {
-      await client.graphql(UPDATE_ISSUE, { input: { id: target, body: text("body") ?? "" } });
-    } else if (what === "close" && one("reason", CLOSE_REASONS)) {
-      await client.graphql(CLOSE, { issue: target, reason: one("reason", CLOSE_REASONS) });
+      await client.graphql(UPDATE_ISSUE, { input: { id: target, body: body ?? "" } });
+    } else if (what === "close" && closed) {
+      await client.graphql(CLOSE, { issue: target, reason: closed });
     } else if (what === "reopen") await client.graphql(REOPEN, { issue: target });
     else if (what === "lock") await client.graphql(LOCK, { id: target, reason: one("reason", LOCK_REASONS) ?? null });
     else if (what === "pin") await client.graphql(PIN, { issue: target });
     else if (what === "unpin") await client.graphql(UNPIN, { issue: target });
-    else if (what === "branch-add" && COMMIT.test(text("head") ?? "")) {
-      await client.graphql(CREATE_BRANCH, { issue: target, from: text("head"), name: text("name")?.trim() ?? null });
-    } else if (what === "branch-remove" && id("branch")) await client.graphql(UNLINK_BRANCH, { branch: id("branch") });
+    else if (what === "branch-add" && head && COMMIT.test(head)) {
+      await client.graphql(CREATE_BRANCH, { issue: target, from: head, name: text("name")?.trim() ?? null });
+    } else if (what === "branch-remove" && branch) await client.graphql(UNLINK_BRANCH, { branch });
     else if (what === "transfer" && text("named")) {
       to = await transfer(client, target, text("named") ?? "", at.org);
       if (!to) return c.text("No repository by that name was found.", 400);
@@ -260,8 +268,8 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
       await client.graphql(DELETE_ISSUE, { issue: target });
       to = "/issues";
     } else if (what === "unlock") await client.graphql(UNLOCK, { id: target });
-    else if (what === "subscribe" && one("state", ["SUBSCRIBED", "UNSUBSCRIBED"])) {
-      await client.graphql(SUBSCRIBE, { id: target, state: one("state", ["SUBSCRIBED", "UNSUBSCRIBED"]) });
+    else if (what === "subscribe" && state) {
+      await client.graphql(SUBSCRIBE, { id: target, state });
     } else if (what === "assignees") await setAssignees(client, target, ids);
     else if (what === "labels") await setLabels(client, target, ids);
     else if (what === "milestone") await setMilestone(client, target, ids[0]);

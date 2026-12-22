@@ -1,5 +1,6 @@
 /** The timeline of an issue or a pull request: its comments and what happened between them, in order. */
 
+import { graphql } from "./generated";
 import { issuePath, type Person, type Pill, pullPath } from "./projects";
 
 export interface Reaction {
@@ -52,147 +53,138 @@ export interface Review {
 
 export type TimelineItem = Comment | Event | Review;
 
-const REPOSITORY = "repository { name owner { login } }";
-const ISSUE_REFERENCE = `__typename number title url state ${REPOSITORY}`;
-const REFERENCE = `
-  ... on Issue { ${ISSUE_REFERENCE} }
-  ... on PullRequest { __typename number title url pullRequestState: state isDraft ${REPOSITORY} }
-`;
-const ASSIGNEE = `
+graphql(`fragment Actor on Actor { login avatarUrl }`);
+graphql(`fragment AssigneeLogin on Assignee {
   ... on User { login } ... on Bot { login } ... on Mannequin { login } ... on Organization { login }
-`;
-
-export const REACTIONS = "reactionGroups { content viewerHasReacted reactors { totalCount } }";
-
-// Each event type with what its sentence needs. Types left out are ones GitHub's own page does not show.
-const EVENTS: Record<string, string> = {
-  AddedToProjectV2Event: "projectV2: project { title }",
-  RemovedFromProjectV2Event: "projectV2: project { title }",
-  ProjectV2ItemStatusChangedEvent: "projectV2: project { title } previousStatus status",
-  ConvertedFromDraftEvent: "",
-  AssignedEvent: `assignee { ${ASSIGNEE} }`,
-  UnassignedEvent: `assignee { ${ASSIGNEE} }`,
-  BlockedByAddedEvent: `other: blockingIssue { ${ISSUE_REFERENCE} }`,
-  BlockedByRemovedEvent: `other: blockingIssue { ${ISSUE_REFERENCE} }`,
-  BlockingAddedEvent: `other: blockedIssue { ${ISSUE_REFERENCE} }`,
-  BlockingRemovedEvent: `other: blockedIssue { ${ISSUE_REFERENCE} }`,
-  ParentIssueAddedEvent: `other: parent { ${ISSUE_REFERENCE} }`,
-  ParentIssueRemovedEvent: `other: parent { ${ISSUE_REFERENCE} }`,
-  SubIssueAddedEvent: `other: subIssue { ${ISSUE_REFERENCE} }`,
-  SubIssueRemovedEvent: `other: subIssue { ${ISSUE_REFERENCE} }`,
-  ClosedEvent: "stateReason",
-  ReopenedEvent: "",
-  CommentDeletedEvent: "deletedCommentAuthor { login }",
-  ConnectedEvent: `source { ${REFERENCE} } linked: subject { ${REFERENCE} }`,
-  DisconnectedEvent: `source { ${REFERENCE} } linked: subject { ${REFERENCE} }`,
-  CrossReferencedEvent: `source { ${REFERENCE} } willCloseTarget`,
-  MarkedAsDuplicateEvent: `canonical { ${REFERENCE} }`,
-  UnmarkedAsDuplicateEvent: `canonical { ${REFERENCE} }`,
-  ConvertedToDiscussionEvent: "discussion { title url }",
-  MilestonedEvent: "milestoneTitle",
-  DemilestonedEvent: "milestoneTitle",
-  IssueCommentPinnedEvent: "",
-  IssueCommentUnpinnedEvent: "",
-  IssueFieldAddedEvent: "issueField { ... on IssueFieldCommon { name } } color value",
-  IssueFieldChangedEvent:
-    "issueField { ... on IssueFieldCommon { name } } newColor newValue previousColor previousValue",
-  IssueFieldRemovedEvent: "issueField { ... on IssueFieldCommon { name } }",
-  IssueTypeAddedEvent: "issueType { name color }",
-  IssueTypeChangedEvent: "issueType { name color } prevIssueType { name color }",
-  IssueTypeRemovedEvent: "issueType { name color }",
-  LabeledEvent: "label { name color }",
-  UnlabeledEvent: "label { name color }",
-  LockedEvent: "lockReason",
-  UnlockedEvent: "",
-  PinnedEvent: "",
-  UnpinnedEvent: "",
-  ReferencedEvent: "commit { abbreviatedOid url messageHeadline }",
-  RenamedTitleEvent: "currentTitle previousTitle",
-  TransferredEvent: "fromRepository { nameWithOwner }",
-};
-
-const REVIEWER = `
+}`);
+graphql(`fragment ReviewerName on RequestedReviewer {
   ... on User { login } ... on Bot { login } ... on Mannequin { login }
   ... on Team { name } ... on EnterpriseTeam { name }
-`;
-const COMMIT = "abbreviatedOid url messageHeadline";
+}`);
+graphql(`fragment IssueReference on Issue { __typename number title url state repository { name owner { login } } }`);
+graphql(`fragment Reference on ReferencedSubject {
+  ...IssueReference
+  ... on PullRequest { __typename number title url pullRequestState: state isDraft repository { name owner { login } } }
+}`);
+graphql(`fragment Reactions on Reactable { reactionGroups { content viewerHasReacted reactors { totalCount } } }`);
 
-// What a pull request's timeline has that an issue's does not.
-const PULL_EVENTS: Record<string, string> = {
-  MergedEvent: `mergeRefName commit { ${COMMIT} }`,
-  ReviewRequestedEvent: `requestedReviewer { ${REVIEWER} }`,
-  ReviewRequestRemovedEvent: `requestedReviewer { ${REVIEWER} }`,
-  ReviewDismissedEvent: "review { author { login } }",
-  HeadRefForcePushedEvent: `beforeCommit { abbreviatedOid } afterCommit { ${COMMIT} }`,
-  BaseRefForcePushedEvent: `beforeCommit { abbreviatedOid } afterCommit { ${COMMIT} }`,
-  HeadRefDeletedEvent: "headRefName",
-  HeadRefRestoredEvent: "",
-  BaseRefChangedEvent: "currentRefName previousRefName",
-  BaseRefDeletedEvent: "baseRefName",
-  AutomaticBaseChangeSucceededEvent: "newBase oldBase",
-  ReadyForReviewEvent: "",
-  ConvertToDraftEvent: "",
-  AutoMergeEnabledEvent: "",
-  AutoMergeDisabledEvent: "",
-  AutoRebaseEnabledEvent: "",
-  AutoSquashEnabledEvent: "",
-  AddedToMergeQueueEvent: "",
-  RemovedFromMergeQueueEvent: "",
-  DeployedEvent: "deployment { environment }",
-};
-
-function page(events: Record<string, string>, more = ""): string {
-  return `
-  pageInfo { hasNextPage endCursor }
-  nodes {
+// A comment, and each event type with what its sentence needs. Types left out are ones GitHub's own page does not show.
+graphql(`
+  fragment TimelineNode on IssueTimelineItems {
     __typename
     ... on IssueComment {
       id createdAt lastEditedAt body bodyHTML isMinimized minimizedReason isPinned
-      author { login avatarUrl }
+      author { ...Actor }
       viewerCanUpdate viewerCanDelete viewerCanMinimize viewerCanUnminimize viewerCanReact viewerCanPin
-      ${REACTIONS}
+      ...Reactions
     }
-    ${more}
-    ${Object.entries(events)
-      .map(([type, fields]) => `... on ${type} { createdAt actor { login avatarUrl } ${fields} }`)
-      .join("\n    ")}
+    ... on AddedToProjectV2Event { createdAt actor { ...Actor } projectV2: project { title } }
+    ... on RemovedFromProjectV2Event { createdAt actor { ...Actor } projectV2: project { title } }
+    ... on ProjectV2ItemStatusChangedEvent { createdAt actor { ...Actor } projectV2: project { title } previousStatus status }
+    ... on ConvertedFromDraftEvent { createdAt actor { ...Actor } }
+    ... on AssignedEvent { createdAt actor { ...Actor } assignee { ...AssigneeLogin } }
+    ... on UnassignedEvent { createdAt actor { ...Actor } assignee { ...AssigneeLogin } }
+    ... on BlockedByAddedEvent { createdAt actor { ...Actor } other: blockingIssue { ...IssueReference } }
+    ... on BlockedByRemovedEvent { createdAt actor { ...Actor } other: blockingIssue { ...IssueReference } }
+    ... on BlockingAddedEvent { createdAt actor { ...Actor } other: blockedIssue { ...IssueReference } }
+    ... on BlockingRemovedEvent { createdAt actor { ...Actor } other: blockedIssue { ...IssueReference } }
+    ... on ParentIssueAddedEvent { createdAt actor { ...Actor } other: parent { ...IssueReference } }
+    ... on ParentIssueRemovedEvent { createdAt actor { ...Actor } other: parent { ...IssueReference } }
+    ... on SubIssueAddedEvent { createdAt actor { ...Actor } other: subIssue { ...IssueReference } }
+    ... on SubIssueRemovedEvent { createdAt actor { ...Actor } other: subIssue { ...IssueReference } }
+    ... on ClosedEvent { createdAt actor { ...Actor } stateReason }
+    ... on ReopenedEvent { createdAt actor { ...Actor } }
+    ... on CommentDeletedEvent { createdAt actor { ...Actor } deletedCommentAuthor { login } }
+    ... on ConnectedEvent { createdAt actor { ...Actor } source { ...Reference } linked: subject { ...Reference } }
+    ... on DisconnectedEvent { createdAt actor { ...Actor } source { ...Reference } linked: subject { ...Reference } }
+    ... on CrossReferencedEvent { createdAt actor { ...Actor } source { ...Reference } willCloseTarget }
+    ... on MarkedAsDuplicateEvent { createdAt actor { ...Actor } canonical { ...Reference } }
+    ... on UnmarkedAsDuplicateEvent { createdAt actor { ...Actor } canonical { ...Reference } }
+    ... on ConvertedToDiscussionEvent { createdAt actor { ...Actor } discussion { title url } }
+    ... on MilestonedEvent { createdAt actor { ...Actor } milestoneTitle }
+    ... on DemilestonedEvent { createdAt actor { ...Actor } milestoneTitle }
+    ... on IssueCommentPinnedEvent { createdAt actor { ...Actor } }
+    ... on IssueCommentUnpinnedEvent { createdAt actor { ...Actor } }
+    ... on IssueFieldAddedEvent { createdAt actor { ...Actor } issueField { ... on IssueFieldCommon { name } } color value }
+    ... on IssueFieldChangedEvent { createdAt actor { ...Actor } issueField { ... on IssueFieldCommon { name } } newColor newValue previousColor previousValue }
+    ... on IssueFieldRemovedEvent { createdAt actor { ...Actor } issueField { ... on IssueFieldCommon { name } } }
+    ... on IssueTypeAddedEvent { createdAt actor { ...Actor } issueType { name color } }
+    ... on IssueTypeChangedEvent { createdAt actor { ...Actor } issueType { name color } prevIssueType { name color } }
+    ... on IssueTypeRemovedEvent { createdAt actor { ...Actor } issueType { name color } }
+    ... on LabeledEvent { createdAt actor { ...Actor } label { name color } }
+    ... on UnlabeledEvent { createdAt actor { ...Actor } label { name color } }
+    ... on LockedEvent { createdAt actor { ...Actor } lockReason }
+    ... on UnlockedEvent { createdAt actor { ...Actor } }
+    ... on PinnedEvent { createdAt actor { ...Actor } }
+    ... on UnpinnedEvent { createdAt actor { ...Actor } }
+    ... on ReferencedEvent { createdAt actor { ...Actor } commit { abbreviatedOid url messageHeadline } }
+    ... on RenamedTitleEvent { createdAt actor { ...Actor } currentTitle previousTitle }
+    ... on TransferredEvent { createdAt actor { ...Actor } fromRepository { nameWithOwner } }
   }
-`;
-}
+`);
 
-/** The fields of one page of an issue's timeline. */
-export const TIMELINE = page(EVENTS);
+/** One page of an issue's timeline. */
+graphql(`
+  fragment IssueTimeline on IssueTimelineItemsConnection {
+    pageInfo { hasNextPage endCursor }
+    nodes { ...TimelineNode }
+  }
+`);
 
-/** The fields of one page of a pull request's timeline. */
-export const PULL_TIMELINE = page(
-  { ...EVENTS, ...PULL_EVENTS },
-  `
-    ... on PullRequestCommit {
-      added: commit { ${COMMIT} committedDate author { name user { login avatarUrl } } }
+/** One page of a pull request's timeline: what an issue's has, and what only a pull request has. */
+graphql(`
+  fragment PullTimeline on PullRequestTimelineItemsConnection {
+    pageInfo { hasNextPage endCursor }
+    nodes {
+      __typename
+      ...TimelineNode
+      ... on PullRequestCommit {
+        added: commit { abbreviatedOid url messageHeadline committedDate author { name user { ...Actor } } }
+      }
+      ... on PullRequestReview {
+        id createdAt reviewState: state bodyHTML url
+        author { ...Actor }
+        comments { totalCount }
+      }
+      ... on MergedEvent { createdAt actor { ...Actor } mergeRefName commit { abbreviatedOid url messageHeadline } }
+      ... on ReviewRequestedEvent { createdAt actor { ...Actor } requestedReviewer { ...ReviewerName } }
+      ... on ReviewRequestRemovedEvent { createdAt actor { ...Actor } requestedReviewer { ...ReviewerName } }
+      ... on ReviewDismissedEvent { createdAt actor { ...Actor } review { author { login } } }
+      ... on HeadRefForcePushedEvent { createdAt actor { ...Actor } beforeCommit { abbreviatedOid } afterCommit { abbreviatedOid url messageHeadline } }
+      ... on BaseRefForcePushedEvent { createdAt actor { ...Actor } beforeCommit { abbreviatedOid } afterCommit { abbreviatedOid url messageHeadline } }
+      ... on HeadRefDeletedEvent { createdAt actor { ...Actor } headRefName }
+      ... on HeadRefRestoredEvent { createdAt actor { ...Actor } }
+      ... on BaseRefChangedEvent { createdAt actor { ...Actor } currentRefName previousRefName }
+      ... on BaseRefDeletedEvent { createdAt actor { ...Actor } baseRefName }
+      ... on AutomaticBaseChangeSucceededEvent { createdAt actor { ...Actor } newBase oldBase }
+      ... on ReadyForReviewEvent { createdAt actor { ...Actor } }
+      ... on ConvertToDraftEvent { createdAt actor { ...Actor } }
+      ... on AutoMergeEnabledEvent { createdAt actor { ...Actor } }
+      ... on AutoMergeDisabledEvent { createdAt actor { ...Actor } }
+      ... on AutoRebaseEnabledEvent { createdAt actor { ...Actor } }
+      ... on AutoSquashEnabledEvent { createdAt actor { ...Actor } }
+      ... on AddedToMergeQueueEvent { createdAt actor { ...Actor } }
+      ... on RemovedFromMergeQueueEvent { createdAt actor { ...Actor } }
+      ... on DeployedEvent { createdAt actor { ...Actor } deployment { environment } }
     }
-    ... on PullRequestReview {
-      id createdAt reviewState: state bodyHTML url
-      author { login avatarUrl }
-      comments { totalCount }
-    }
-  `,
-);
+  }
+`);
 
 /** Further pages of a timeline, by the id of the issue or pull request. */
-export const MORE_TIMELINE = `
-  query($id: ID!, $after: String!) {
+export const MORE_TIMELINE = graphql(`
+  query MoreTimeline($id: ID!, $after: String!) {
     node(id: $id) {
-      ... on Issue { timelineItems(first: 100, after: $after) { ${TIMELINE} } }
+      ... on Issue { timelineItems(first: 100, after: $after) { ...IssueTimeline } }
     }
   }
-`;
-export const MORE_PULL_TIMELINE = `
-  query($id: ID!, $after: String!) {
+`);
+export const MORE_PULL_TIMELINE = graphql(`
+  query MorePullTimeline($id: ID!, $after: String!) {
     node(id: $id) {
-      ... on PullRequest { timelineItems(first: 100, after: $after) { ${PULL_TIMELINE} } }
+      ... on PullRequest { timelineItems(first: 100, after: $after) { ...PullTimeline } }
     }
   }
-`;
+`);
 
 interface ReferenceNode {
   __typename?: string;
@@ -218,36 +210,36 @@ export interface ReactionGroupNode {
 
 export interface TimelineNode {
   __typename: string;
-  id?: string;
-  createdAt?: string;
+  id?: string | null;
+  createdAt?: string | null;
   lastEditedAt?: string | null;
-  body?: string;
-  bodyHTML?: string;
-  isMinimized?: boolean;
+  body?: string | null;
+  bodyHTML?: string | null;
+  isMinimized?: boolean | null;
   minimizedReason?: string | null;
   isPinned?: boolean | null;
   author?: Person | null;
   actor?: Person | null;
-  viewerCanUpdate?: boolean;
-  viewerCanDelete?: boolean;
-  viewerCanMinimize?: boolean;
-  viewerCanUnminimize?: boolean;
-  viewerCanReact?: boolean;
-  viewerCanPin?: boolean;
+  viewerCanUpdate?: boolean | null;
+  viewerCanDelete?: boolean | null;
+  viewerCanMinimize?: boolean | null;
+  viewerCanUnminimize?: boolean | null;
+  viewerCanReact?: boolean | null;
+  viewerCanPin?: boolean | null;
   reactionGroups?: ReactionGroupNode[] | null;
   projectV2?: { title: string } | null;
-  previousStatus?: string;
-  status?: string;
+  previousStatus?: string | null;
+  status?: string | null;
   assignee?: { login?: string } | null;
   other?: ReferenceNode | null;
   stateReason?: string | null;
   deletedCommentAuthor?: { login: string } | null;
   source?: ReferenceNode | null;
   linked?: ReferenceNode | null;
-  willCloseTarget?: boolean;
+  willCloseTarget?: boolean | null;
   canonical?: ReferenceNode | null;
   discussion?: { title: string; url: string } | null;
-  milestoneTitle?: string;
+  milestoneTitle?: string | null;
   issueField?: { name?: string } | null;
   color?: string | null;
   value?: string | null;
@@ -268,29 +260,30 @@ export interface TimelineNode {
     committedDate: string;
     author?: { name?: string | null; user?: Person | null } | null;
   } | null;
-  reviewState?: string;
-  url?: string;
+  reviewState?: string | null;
+  url?: string | null;
   comments?: { totalCount: number } | null;
-  mergeRefName?: string;
+  mergeRefName?: string | null;
   requestedReviewer?: { login?: string; name?: string } | null;
   review?: { author?: { login: string } | null } | null;
   beforeCommit?: { abbreviatedOid: string } | null;
   afterCommit?: { abbreviatedOid: string; url: string; messageHeadline: string } | null;
-  headRefName?: string;
-  currentRefName?: string;
-  previousRefName?: string;
-  baseRefName?: string;
-  newBase?: string;
-  oldBase?: string;
+  headRefName?: string | null;
+  currentRefName?: string | null;
+  previousRefName?: string | null;
+  baseRefName?: string | null;
+  newBase?: string | null;
+  oldBase?: string | null;
   deployment?: { environment?: string | null } | null;
-  currentTitle?: string;
-  previousTitle?: string;
+  currentTitle?: string | null;
+  previousTitle?: string | null;
   fromRepository?: { nameWithOwner: string } | null;
 }
 
-export interface TimelinePage {
-  pageInfo: { hasNextPage: boolean; endCursor: string | null };
-  nodes: (TimelineNode | null)[];
+/** Where a page of a timeline ends. */
+export interface Page {
+  hasNextPage: boolean;
+  endCursor: string | null;
 }
 
 export function toReactions(groups: ReactionGroupNode[] | null | undefined): Reaction[] {

@@ -47,11 +47,17 @@ Run `npm run lint`, `npm run check` and `npm test` before every push.
 - A value from an address or a form is checked against a strict pattern
   before it goes into a GraphQL variable or a search query. See
   `ORGANIZATION` and `NODE_ID` in `src/index.ts`.
-- A query or mutation is an exported string in `src/github/`, so that
-  `test/queries.test.ts` checks it against GitHub's schema as Octokit
-  publishes it (`@octokit/graphql-schema`). A field that does not exist fails
-  the whole query, and the tests' stand-in for GitHub will not notice. When
-  GitHub adds something, update that package.
+- A query or mutation is written with `graphql(...)` from
+  `src/github/generated`, as one whole document with a name of its own.
+  Shared parts are named fragments, never strings stitched in. After
+  changing one, run `npm run generate`: it checks every document against
+  GitHub's schema as Octokit publishes it (`@octokit/graphql-schema`), and
+  writes the types of its variables and its answer. Commit what it writes;
+  the checks fail when it is out of date. Do not write an answer's type by
+  hand.
+- What GitHub has that the published schema lacks goes in
+  `src/github/schema-ahead.graphql`, and leaves it once the package catches
+  up: the generator stops on a field declared twice.
 - No GraphQL variable is named `query`, `method` or `url`: Octokit keeps
   those names for itself.
 - A page's read passes `partial` so that one withheld field does not blank

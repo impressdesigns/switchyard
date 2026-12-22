@@ -1,6 +1,8 @@
 /** The issues or the pull requests of the chosen organizations, found by search, and opening a new issue. */
 
 import type { GitHub } from "./app";
+import { type List, present } from "./connections";
+import { graphql } from "./generated";
 import { issuePath, type Person, type Pill, pullPath } from "./projects";
 
 export type Kind = "issue" | "pull request";
@@ -34,28 +36,19 @@ export interface Listing {
   next?: string;
 }
 
-const COMMON = `
-  title number updatedAt
-  repository { name owner { login } }
-  author { login }
-  labels(first: 5) { nodes { name color } }
-  assignees(first: 3) { nodes { login avatarUrl } }
-  comments { totalCount }
-`;
-
-export const LIST = `
-  query($search: String!, $after: String) {
+export const LIST = graphql(`
+  query List($search: String!, $after: String) {
     search(query: $search, type: ISSUE, first: 50, after: $after) {
       issueCount
       pageInfo { hasNextPage endCursor }
       nodes {
         __typename
-        ... on Issue { ${COMMON} state stateReason issueType { name color } status { name } }
-        ... on PullRequest { ${COMMON} pullRequestState: state isDraft status: planningStatus { name } }
+        ... on Issue { title number updatedAt repository { name owner { login } } author { login } labels(first: 5) { nodes { name color } } assignees(first: 3) { nodes { login avatarUrl } } comments { totalCount } state stateReason issueType { name color } status { name } }
+        ... on PullRequest { title number updatedAt repository { name owner { login } } author { login } labels(first: 5) { nodes { name color } } assignees(first: 3) { nodes { login avatarUrl } } comments { totalCount } pullRequestState: state isDraft status: planningStatus { name } }
       }
     }
   }
-`;
+`);
 
 interface ListedNode {
   __typename: string;
@@ -64,8 +57,8 @@ interface ListedNode {
   updatedAt?: string;
   repository?: { name: string; owner?: { login: string } };
   author?: { login: string } | null;
-  labels?: { nodes: ({ name: string; color: string } | null)[] } | null;
-  assignees?: { nodes: (Person | null)[] } | null;
+  labels?: List<{ name: string; color: string }> | null;
+  assignees?: List<Person> | null;
   comments?: { totalCount: number } | null;
   state?: string;
   pullRequestState?: string;
@@ -73,14 +66,6 @@ interface ListedNode {
   isDraft?: boolean;
   issueType?: { name: string; color: string } | null;
   status?: { name: string } | null;
-}
-
-interface ListAnswer {
-  search?: {
-    issueCount: number;
-    pageInfo: { hasNextPage: boolean; endCursor: string | null };
-    nodes: (ListedNode | null)[];
-  } | null;
 }
 
 // GitHub refuses a search longer than this.
@@ -164,7 +149,7 @@ export async function list(
   const one = searches.length === 1;
   const answers = await Promise.all(
     searches.map((group) =>
-      github.graphql<ListAnswer>(
+      github.graphql(
         LIST,
         { search: `${group.map((org) => `org:${org}`).join(" ")} ${rest}`, after: one ? (after ?? null) : null },
         true,
@@ -185,35 +170,20 @@ export interface RepositoryChoice {
   name: string;
 }
 
-export const REPOSITORIES = `
-  query($search: String!) {
+export const REPOSITORIES = graphql(`
+  query Repositories($search: String!) {
     search(query: $search, type: REPOSITORY, first: 100) {
       nodes { ... on Repository { name owner { login } hasIssuesEnabled viewerCanCreateIssues } }
     }
   }
-`;
-
-interface RepositoriesAnswer {
-  search?: {
-    nodes: ({
-      name?: string;
-      owner?: { login: string };
-      hasIssuesEnabled?: boolean;
-      viewerCanCreateIssues?: boolean;
-    } | null)[];
-  } | null;
-}
+`);
 
 /** The repositories of the organizations where the person may open an issue, most recently pushed first. */
 export async function repositories(github: GitHub, orgs: string[]): Promise<RepositoryChoice[]> {
   const rest = "archived:false sort:updated-desc";
   const answers = await Promise.all(
     groups(orgs, rest).map((group) =>
-      github.graphql<RepositoriesAnswer>(
-        REPOSITORIES,
-        { search: `${group.map((org) => `org:${org}`).join(" ")} ${rest}` },
-        true,
-      ),
+      github.graphql(REPOSITORIES, { search: `${group.map((org) => `org:${org}`).join(" ")} ${rest}` }, true),
     ),
   );
   return answers
@@ -251,8 +221,8 @@ export interface NewIssueChoices {
   templates: Template[];
 }
 
-export const NEW_ISSUE = `
-  query($owner: String!, $name: String!) {
+export const NEW_ISSUE = graphql(`
+  query NewIssue($owner: String!, $name: String!) {
     repository(owner: $owner, name: $name) {
       id hasIssuesEnabled viewerCanCreateIssues viewerPermission
       issueTypes(first: 50) { nodes { id name color } }
@@ -262,37 +232,7 @@ export const NEW_ISSUE = `
       issueTemplates { filename name about title body }
     }
   }
-`;
-
-interface Nodes<T> {
-  nodes: (T | null)[];
-}
-
-interface TemplateNode {
-  filename: string;
-  name: string;
-  about?: string | null;
-  title?: string | null;
-  body?: string | null;
-}
-
-interface NewIssueAnswer {
-  repository?: {
-    id: string;
-    hasIssuesEnabled?: boolean;
-    viewerCanCreateIssues?: boolean;
-    viewerPermission?: string | null;
-    issueTypes?: Nodes<Named> | null;
-    labels?: Nodes<Named> | null;
-    assignableUsers?: Nodes<{ id: string; login: string; avatarUrl: string }> | null;
-    milestones?: Nodes<{ id: string; title: string }> | null;
-    issueTemplates?: TemplateNode[] | null;
-  } | null;
-}
-
-function all<T>(list: Nodes<T> | null | undefined): T[] {
-  return (list?.nodes ?? []).filter((node): node is T => node !== null);
-}
+`);
 
 /**
  * The choices for a new issue in a repository, or nothing where the person
@@ -304,18 +244,22 @@ export async function newIssueChoices(
   owner: string,
   name: string,
 ): Promise<NewIssueChoices | undefined> {
-  const answer = await github.graphql<NewIssueAnswer>(NEW_ISSUE, { owner, name }, true).catch(() => undefined);
+  const answer = await github.graphql(NEW_ISSUE, { owner, name }, true).catch(() => undefined);
   const repository = answer?.repository;
   if (!repository?.hasIssuesEnabled || !repository.viewerCanCreateIssues) return undefined;
   const sorts = ["TRIAGE", "WRITE", "MAINTAIN", "ADMIN"].includes(repository.viewerPermission ?? "");
   return {
     repository: repository.id,
-    types: all(repository.issueTypes),
-    labels: sorts ? all(repository.labels) : [],
+    types: present(repository.issueTypes),
+    labels: sorts ? present(repository.labels) : [],
     people: sorts
-      ? all(repository.assignableUsers).map((user) => ({ id: user.id, name: user.login, avatarUrl: user.avatarUrl }))
+      ? present(repository.assignableUsers).map((user) => ({
+          id: user.id,
+          name: user.login,
+          avatarUrl: user.avatarUrl,
+        }))
       : [],
-    milestones: sorts ? all(repository.milestones).map((each) => ({ id: each.id, name: each.title })) : [],
+    milestones: sorts ? present(repository.milestones).map((each) => ({ id: each.id, name: each.title })) : [],
     templates: (repository.issueTemplates ?? []).map((template) => ({
       file: template.filename,
       name: template.name,
@@ -337,17 +281,15 @@ export interface NewIssue {
   parentIssueId?: string;
 }
 
-export const CREATE_ISSUE = `
-  mutation($input: CreateIssueInput!) {
+export const CREATE_ISSUE = graphql(`
+  mutation CreateIssue($input: CreateIssueInput!) {
     createIssue(input: $input) { issue { number repository { name owner { login } } } }
   }
-`;
+`);
 
 /** Opens an issue and returns the address of its page here. */
 export async function createIssue(github: GitHub, input: NewIssue): Promise<string | undefined> {
-  const answer = await github.graphql<{
-    createIssue?: { issue?: { number: number; repository: { name: string; owner: { login: string } } } | null };
-  }>(CREATE_ISSUE, { input });
+  const answer = await github.graphql(CREATE_ISSUE, { input });
   const made = answer.createIssue?.issue;
   return made ? issuePath(made.repository.owner.login, made.repository.name, made.number) : undefined;
 }

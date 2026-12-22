@@ -59,6 +59,21 @@ function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; a
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
+    if (body.query.includes("projectsV2(first")) {
+      return Response.json({
+        data: {
+          organization: {
+            projectsV2: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes: [
+                { number: 1, title: "Roadmap", shortDescription: "What is next", closed: false, items: { totalCount: 3 } },
+                { number: 2, title: "Old plan", shortDescription: null, closed: true, items: { totalCount: 1 } },
+              ],
+            },
+          },
+        },
+      });
+    }
     if (board) return Response.json(board[0]);
     return Response.json(body.variables.after ? page([draft, archived], null) : page([issue], "cursor-1"));
   };
@@ -66,9 +81,9 @@ function fakeGitHub(sent: { query: string; variables: Record<string, unknown>; a
 
 test("the board shows each card under its column, across pages", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const html = await (await app.request("/", {}, env, context)).text();
+  const html = await (await app.request("/projects/1", {}, env, context)).text();
 
-  expect(html).toContain("<title>Roadmap</title>");
+  expect(html).toContain("<title>Roadmap · Switchyard</title>");
   expect(html.indexOf("Done")).toBeLessThan(html.indexOf("Ship &lt;the&gt; thing"));
   expect(html).toContain("No Status");
   expect(html).toContain("An idea");
@@ -145,7 +160,7 @@ test("a signed-in person moves a card under their own name", async () => {
   const session = cookies(callback);
   expect(session).not.toContain("user-token");
 
-  const board = await (await app.request("http://localhost/", { headers: { Cookie: session } }, withSignIn, context)).text();
+  const board = await (await app.request("http://localhost/projects/1", { headers: { Cookie: session } }, withSignIn, context)).text();
   expect(board).toContain("octocat");
 
   sent.length = 0;
@@ -193,7 +208,7 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
   };
   globalThis.fetch = fakeGitHub([], [page([rich], null)]) as typeof fetch;
 
-  const html = await (await app.request("http://localhost/", {}, env, context)).text();
+  const html = await (await app.request("http://localhost/projects/1", {}, env, context)).text();
 
   for (const shown of ["Epic", "High", "Iteration: Sprint 4", "Milestone: Launch", "The bigger thing", "1 / 4", "#9", "Created: 2026-01-02"]) {
     expect(html).toContain(shown);
@@ -201,4 +216,40 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
   for (const field of ["Status", "Priority", "Iteration", "Type", "Sub-issues progress", "Closed"]) {
     expect(html).toContain(`data-field-toggle="${field}"`);
   }
+});
+
+test("where sign-in is set up, a visitor sees only the sign-in page, then lands where they were going", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+
+  const wall = await app.request("http://localhost/projects/1", {}, withSignIn, context);
+  expect(wall.status).toBe(401);
+  const page = await wall.text();
+  expect(page).toContain("Sign in with GitHub");
+  expect(page).not.toContain("Ship");
+
+  const login = await app.request("http://localhost/auth/github/login?return_to=%2Fprojects%2F1", {}, withSignIn, context);
+  const state = new URL(login.headers.get("Location")!).searchParams.get("state");
+  const callback = await app.request(`http://localhost/auth/github/callback?code=abc&state=${state}`, { headers: { Cookie: cookies(login) } }, withSignIn, context);
+  expect(callback.headers.get("Location")).toBe("/projects/1");
+
+  const elsewhere = await app.request("http://localhost/auth/github/login?return_to=%2F%2Fevil.example", {}, withSignIn, context);
+  const back = await app.request(
+    `http://localhost/auth/github/callback?code=abc&state=${new URL(elsewhere.headers.get("Location")!).searchParams.get("state")}`,
+    { headers: { Cookie: cookies(elsewhere) } },
+    withSignIn,
+    context,
+  );
+  expect(back.headers.get("Location")).toBe("/");
+});
+
+test("the projects page lists the organization's projects, and the home page opens the default one", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+
+  const page = await (await app.request("http://localhost/projects", {}, env, context)).text();
+  expect(page).toContain('href="/projects/1"');
+  expect(page).toContain("What is next");
+  expect(page.indexOf("Closed")).toBeLessThan(page.indexOf("Old plan"));
+
+  const home = await app.request("http://localhost/", {}, env, context);
+  expect(home.headers.get("Location")).toBe("/projects/1");
 });

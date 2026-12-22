@@ -14,7 +14,8 @@ export interface Session extends UserTokens {
   avatarUrl: string;
 }
 
-type AppContext = Context<{ Bindings: AppEnv }>;
+// Any of the app's contexts, whatever else they carry.
+type AppContext = Context<{ Bindings: AppEnv; Variables: any }>;
 
 const SESSION_COOKIE = "__Host-switchyard-session";
 const STATE_COOKIE = "__Host-switchyard-state";

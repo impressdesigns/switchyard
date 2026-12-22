@@ -1,0 +1,7 @@
+GITHUB_APP_ID=
+GITHUB_APP_INSTALLATION_ID=
+# The app's private key, with newlines written as \n.
+GITHUB_APP_PRIVATE_KEY=
+# Optional telemetry.
+SENTRY_DSN=
+POSTHOG_PROJECT_TOKEN=

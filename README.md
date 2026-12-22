@@ -16,17 +16,20 @@ column and the project's field changes on GitHub.
    and **Pull requests: read**. Install it on the organization.
 2. Generate a private key for the app. The Worker reads the `.pem` file as
    GitHub downloads it.
-3. Set `GITHUB_ORG` and `GITHUB_PROJECT_NUMBER` in `cloudflare.config.ts`.
-4. Copy `.dev.vars.example` to `.dev.vars` and fill it in, then:
+3. Copy `.dev.vars.example` to `.dev.vars` and fill it in, then name the
+   organization and the project to show:
 
    ```sh
+   export GITHUB_ORG=your-org GITHUB_PROJECT_NUMBER=1
    npm install
    npm run types
    npm run dev
    ```
 
 To deploy, set the three secrets with `cf workers secret put` and run
-`npm run deploy`.
+`npm run deploy` with `GITHUB_ORG` and `GITHUB_PROJECT_NUMBER` in the
+environment. Set `SWITCHYARD_DOMAIN` as well to serve the Worker on a custom
+domain and turn its workers.dev address off.
 
 ## Access
 

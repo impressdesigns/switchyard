@@ -33,3 +33,22 @@
 .list-next {
   display: inline-block;
 }
+.new-issue-templates {
+  padding: var(--gap) var(--gap) 0;
+  margin-bottom: 0;
+}
+.new-issue-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.new-issue-part > summary {
+  cursor: pointer;
+}
+.preview {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  min-height: 80px;
+}

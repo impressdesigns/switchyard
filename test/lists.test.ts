@@ -32,27 +32,81 @@ test("the lists show what a search finds, and open each thing here", async () =>
   expect(pulls).not.toContain(">Next<");
 });
 
-test("a new issue is opened in a repository that allows it, and its page comes next", async () => {
+test("a new issue is opened in a repository that allows it, with what it was given, and its page comes next", async () => {
   const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
 
-  const form = await (await visit("/issues/new?repo=example/app")).text();
-  expect(form).toContain('<option value="R_1" selected="">example/app</option>');
-  expect(form).not.toContain("example/locked");
+  const where = await (await visit("/issues/new")).text();
+  expect(where).toContain('href="/orgs/example/app/issues/new"');
+  expect(where).not.toContain("example/locked");
+  expect((await visit("/issues/new?repo=example/app")).headers.get("Location")).toBe("/orgs/example/app/issues/new");
+  expect((await visit("/orgs/example/locked/issues/new")).status).toBe(404);
 
-  const open = (fields: Record<string, string>, origin = "http://localhost") =>
+  const form = await (await visit("/orgs/example/app/issues/new?template=bug.md&parent=I_5")).text();
+  for (const shown of [
+    'value="Bug: "',
+    "Steps",
+    'name="parent" value="I_5"',
+    "Bug report",
+    'name="label" value="L_1"',
+  ]) {
+    expect(form).toContain(shown);
+  }
+
+  const post = (path: string, fields: [string, string][], origin = "http://localhost") =>
     signIn().then((cookie) =>
       app.request(
-        "http://localhost/issues/new",
+        `http://localhost${path}`,
         { method: "POST", body: new URLSearchParams(fields), headers: { Cookie: cookie, Origin: origin } },
         env,
         context,
       ),
     );
-  const made = await open({ repository: "R_1", title: " A thing ", body: "Why" });
+  const made = await post("/orgs/example/app/issues/new", [
+    ["repository", "R_1"],
+    ["title", " A thing "],
+    ["body", "Why"],
+    ["type", "IT_1"],
+    ["label", "L_1"],
+    ["parent", "I_5"],
+  ]);
   expect(made.status).toBe(303);
   expect(made.headers.get("Location")).toBe("/orgs/example/app/issues/13");
-  expect(sent.at(-1)?.variables).toEqual({ repository: "R_1", title: "A thing", body: "Why" });
-  expect((await open({ repository: "R_1", title: " " })).status).toBe(400);
-  expect((await open({ repository: "R_1", title: "A thing" }, "https://elsewhere.example")).status).toBe(403);
+  expect(sent.at(-1)?.variables).toEqual({
+    input: {
+      repositoryId: "R_1",
+      title: "A thing",
+      body: "Why",
+      issueTypeId: "IT_1",
+      labelIds: ["L_1"],
+      assigneeIds: [],
+      parentIssueId: "I_5",
+    },
+  });
+  expect(
+    (
+      await post("/orgs/example/app/issues/new", [
+        ["repository", "R_1"],
+        ["title", " "],
+      ])
+    ).status,
+  ).toBe(400);
+  expect(
+    (
+      await post(
+        "/orgs/example/app/issues/new",
+        [
+          ["repository", "R_1"],
+          ["title", "A"],
+        ],
+        "https://elsewhere.example",
+      )
+    ).status,
+  ).toBe(403);
+
+  const shown = await post("/preview", [
+    ["text", "As *GitHub* has it"],
+    ["repository", "example/app"],
+  ]);
+  expect(await shown.text()).toBe("<p>As <em>GitHub</em> has it</p>");
 });

@@ -99,6 +99,7 @@ export function fakeGitHub(
         { number: 2, type: "embedded_html", name: "Mockup", body: "<script>alert(1)</script><p>Hi</p>" },
       ]);
     }
+    if (path === "/markdown") return new Response("<p>As <em>GitHub</em> has it</p>");
     if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
@@ -505,13 +506,33 @@ export function fakeGitHub(
         },
       });
     }
+    if (body.query.includes("issueTemplates")) {
+      return Response.json({
+        data: {
+          repository: {
+            id: "R_1",
+            hasIssuesEnabled: true,
+            viewerCanCreateIssues: body.variables.name === "app",
+            viewerPermission: "WRITE",
+            issueTypes: { nodes: [{ id: "IT_1", name: "Bug", color: "RED" }] },
+            labels: { nodes: [{ id: "L_1", name: "chore", color: "ededed" }] },
+            assignableUsers: { nodes: [{ id: "U_1", login: "octocat", avatarUrl: "https://avatars.example/octocat" }] },
+            milestones: { nodes: [{ id: "M_1", title: "Launch" }] },
+            issueTemplates: [
+              { filename: "bug.md", name: "Bug report", about: "Broken", title: "Bug: ", body: "Steps" },
+            ],
+          },
+        },
+      });
+    }
     if (body.query.includes("type: REPOSITORY")) {
       return Response.json({
         data: {
           search: {
             nodes: [
-              { id: "R_1", nameWithOwner: "example/app", hasIssuesEnabled: true, viewerCanCreateIssues: true },
-              { id: "R_2", nameWithOwner: "example/locked", hasIssuesEnabled: true, viewerCanCreateIssues: false },
+              { name: "app", owner: { login: "example" }, hasIssuesEnabled: true, viewerCanCreateIssues: true },
+              { name: "site", owner: { login: "example" }, hasIssuesEnabled: true, viewerCanCreateIssues: true },
+              { name: "locked", owner: { login: "example" }, hasIssuesEnabled: true, viewerCanCreateIssues: false },
             ],
           },
         },

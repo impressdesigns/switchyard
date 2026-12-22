@@ -38,16 +38,32 @@ of the build, so set them there:
 | `GITHUB_PROJECT_NUMBER` | The project's number, from its URL. |
 | `GITHUB_APP_ID` | The app's ID. |
 | `GITHUB_APP_INSTALLATION_ID` | The ID of the app's installation on the organization. |
+| `GITHUB_APP_CLIENT_ID` | Optional. The app's client ID, for GitHub sign-in. |
 | `SWITCHYARD_DOMAIN` | Optional. A custom domain to serve on; the workers.dev address is then turned off. |
 | `SENTRY_ENVIRONMENT` | Optional. |
 
 Set the private key on the Worker with
 `cf workers secret put GITHUB_APP_PRIVATE_KEY`, then run `npm run deploy`.
 
-## Access
+## Sign-in
 
-The Worker has no sign-in of its own. Anyone who can reach it can read the
-board and move cards, so put it behind Cloudflare Access before deploying it.
+As set up above, the Worker has no sign-in of its own and every change is
+made as the app. Anyone who can reach it can read the board and move cards,
+so put it behind something like Cloudflare Access.
+
+To have each change recorded under the name of the person who made it, turn
+on GitHub sign-in:
+
+1. In the app's settings, add the callback URL
+   `https://<your domain>/auth/github/callback`.
+2. Set `GITHUB_APP_CLIENT_ID` in the build's environment.
+3. Generate a client secret and set it on the Worker with
+   `cf workers secret put GITHUB_APP_CLIENT_SECRET`.
+
+The board is still read as the app, so it shows without signing in. Moving a
+card then needs a signed-in person, and GitHub allows only what both the
+person and the app may do. The session is an encrypted cookie; nothing is
+stored on the server.
 
 ## Telemetry
 

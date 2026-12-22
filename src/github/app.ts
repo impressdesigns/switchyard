@@ -88,19 +88,28 @@ async function installationToken(credentials: AppCredentials, fetcher: Fetch): P
   return data.token;
 }
 
-/** A small REST client that acts as the app's installation. */
+/** A small API client that acts with whatever token its source hands it. */
 export class GitHub {
-  constructor(
-    private readonly credentials: AppCredentials,
-    private readonly fetcher: Fetch = fetch,
+  private constructor(
+    private readonly token: () => Promise<string>,
+    private readonly fetcher: Fetch,
   ) {}
 
+  /** Acts as the app itself. */
+  static asInstallation(credentials: AppCredentials, fetcher: Fetch = fetch): GitHub {
+    return new GitHub(() => installationToken(credentials, fetcher), fetcher);
+  }
+
+  /** Acts as a signed-in person, so GitHub records what they do under their name. */
+  static asUser(token: string, fetcher: Fetch = fetch): GitHub {
+    return new GitHub(async () => token, fetcher);
+  }
+
   async request(method: string, path: string, body?: unknown): Promise<Response> {
-    const token = await installationToken(this.credentials, this.fetcher);
     const response = await this.fetcher(path.startsWith("http") ? path : `${API}${path}`, {
       method,
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${await this.token()}`,
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": API_VERSION,
         "User-Agent": USER_AGENT,

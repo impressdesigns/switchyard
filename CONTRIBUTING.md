@@ -2,7 +2,7 @@
 
 ## Set up
 
-You need Node and npm. [Set up and deploy](docs/setup.md) covers the GitHub
+You need the Node version in `.nvmrc`, and npm. [Set up and deploy](docs/setup.md) covers the GitHub
 App and the settings the dev server reads.
 
 ```sh

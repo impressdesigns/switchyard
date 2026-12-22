@@ -55,7 +55,7 @@ export function BoardPage({ organization, board, viewer, path }: BoardPageProps)
   // A column for cards with no value only earns its place when it has cards.
   const columns = board.columns.filter((column) => column.optionId !== "" || column.cards.length > 0);
   // With several organizations on show, say whose board this is.
-  const several = (viewer.scope?.selected.length ?? 1) > 1;
+  const several = viewer.scope.selected.length > 1;
   return (
     <Layout
       title={board.title}

@@ -29,10 +29,10 @@ const ITEM = `
 `;
 
 const LISTS = `
-  query($pulls: String!, $review: String!, $assigned: String!, $personal: Boolean!) {
+  query($pulls: String!, $review: String!, $assigned: String!) {
     pulls: search(query: $pulls, type: ISSUE, first: 10) { ...list }
-    review: search(query: $review, type: ISSUE, first: 10) @include(if: $personal) { ...list }
-    assigned: search(query: $assigned, type: ISSUE, first: 10) @include(if: $personal) { ...list }
+    review: search(query: $review, type: ISSUE, first: 10) { ...list }
+    assigned: search(query: $assigned, type: ISSUE, first: 10) { ...list }
   }
   fragment list on SearchResultItemConnection {
     issueCount
@@ -86,8 +86,8 @@ function toList(answer: ListAnswer | undefined | null, query: string): WorkList 
 export interface Work {
   pullRequests: WorkList;
   /** Only for a signed-in person. */
-  reviewRequested?: WorkList;
-  assigned?: WorkList;
+  reviewRequested: WorkList;
+  assigned: WorkList;
 }
 
 // GitHub refuses a search longer than this.
@@ -130,7 +130,7 @@ function merge(lists: WorkList[]): WorkList {
  * person, what waits on them there. The app itself is nobody, so it has no
  * lists of its own.
  */
-export async function work(github: GitHub, orgs: string[], personal: boolean): Promise<Work> {
+export async function work(github: GitHub, orgs: string[]): Promise<Work> {
   const answers = await Promise.all(
     groups(orgs).map(async (group) => {
       const scope = `${group.map((org) => `org:${org}`).join(" ")} is:open archived:false sort:updated-desc`;
@@ -141,7 +141,7 @@ export async function work(github: GitHub, orgs: string[], personal: boolean): P
       };
       const answer = await github.graphql<{ pulls?: ListAnswer; review?: ListAnswer; assigned?: ListAnswer }>(
         LISTS,
-        { ...queries, personal },
+        queries,
         true,
       );
       return {
@@ -153,8 +153,8 @@ export async function work(github: GitHub, orgs: string[], personal: boolean): P
   );
   return {
     pullRequests: merge(answers.map((answer) => answer.pullRequests)),
-    reviewRequested: personal ? merge(answers.map((answer) => answer.reviewRequested)) : undefined,
-    assigned: personal ? merge(answers.map((answer) => answer.assigned)) : undefined,
+    reviewRequested: merge(answers.map((answer) => answer.reviewRequested)),
+    assigned: merge(answers.map((answer) => answer.assigned)),
   };
 }
 

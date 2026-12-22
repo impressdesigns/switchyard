@@ -60,9 +60,7 @@ status.get("/session", async (c) => {
     {
       title: "Settings",
       facts: [
-        ["Organization without sign-in", c.env.GITHUB_ORG],
         ["Board field", c.env.BOARD_FIELD],
-        ["GitHub sign-in", c.get("client") ? "on" : "off"],
         ["Sentry", set(c.env.SENTRY_DSN)],
         ["Sentry environment", c.env.SENTRY_ENVIRONMENT],
         ["PostHog", set(c.env.POSTHOG_PROJECT_TOKEN)],
@@ -72,7 +70,6 @@ status.get("/session", async (c) => {
       title: "GitHub",
       facts: [
         ["Reached", limit ? "yes" : "no"],
-        ["Requests as", session ? "the signed-in person" : "the app"],
         ["GraphQL points left this hour", limit && `${limit.remaining} of ${limit.limit}`],
         ["Allowance resets", instant(limit?.resetsAt)],
       ],

@@ -16,13 +16,10 @@ field, a project field, a label, a comment.
 
 ## Who a request acts as
 
-- **A signed-in person.** Their GitHub App user token, kept in the session
-  cookie and renewed with its refresh token. All reads and writes use it.
-- **The app.** Without sign-in set up, an installation token for the one
-  configured organization.
-
-`src/github/app.ts` holds both in one `GitHub` client. Nothing else builds an
-`Authorization` header.
+The signed-in person, always: their GitHub App user token, kept in the
+session cookie and renewed with its refresh token. The Worker has no token of
+its own. `src/github/app.ts` holds the one `GitHub` client; nothing else
+builds an `Authorization` header.
 
 ## Reading GitHub
 

@@ -11,8 +11,8 @@ import { type Organization, organizations } from "./github/organizations";
 import type { Session } from "./session";
 
 export interface Variables {
-  /** Set when this deployment has GitHub sign-in set up. */
-  client?: OAuthClient;
+  client: OAuthClient;
+  /** Absent only on the few addresses open without sign-in. */
   session?: Session;
   /** The organizations of this request, once a route has asked for them. */
   scope?: Promise<Scope>;
@@ -36,35 +36,19 @@ export async function render(c: AppContext, page: Child, status: 200 | 401 = 200
   return c.html(`<!doctype html>${await page}`, status);
 }
 
-// What the app needs to act as itself, which it does only without sign-in.
-const REQUIRED = ["GITHUB_ORG", "GITHUB_APP_ID", "GITHUB_APP_INSTALLATION_ID", "GITHUB_APP_PRIVATE_KEY"] as const;
-
-/** The client that reads and writes as the signed-in person, or as the app without sign-in. */
+/** The client that reads and writes as the signed-in person. */
 export function github(c: AppContext): GitHub {
   const session = c.get("session");
-  if (session) return GitHub.asUser(session.accessToken);
-  const env = c.env;
-  const missing = REQUIRED.filter((name) => !env[name]);
-  if (missing.length > 0) throw new Error(`Not configured: ${missing.join(", ")} must be set.`);
-  return GitHub.asInstallation({
-    appId: env.GITHUB_APP_ID,
-    installationId: env.GITHUB_APP_INSTALLATION_ID,
-    privateKey: env.GITHUB_APP_PRIVATE_KEY,
-  });
+  if (!session) throw new Error("This address needs a signed-in person.");
+  return GitHub.asUser(session.accessToken);
 }
 
 const ORGANIZATION = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
-/**
- * The organization a page is about, from its address. A signed-in person may
- * name any: GitHub shows them only what they may see. Without sign-in the app
- * serves the one organization it was set up for.
- */
+/** The organization a page is about, from its address. GitHub shows a person only what they may see. */
 export function organization(c: AppContext): string | undefined {
   const name = c.req.param("org") ?? "";
-  if (!ORGANIZATION.test(name)) return undefined;
-  if (c.get("session")) return name;
-  return name.toLowerCase() === c.env.GITHUB_ORG.toLowerCase() ? c.env.GITHUB_ORG : undefined;
+  return ORGANIZATION.test(name) ? name : undefined;
 }
 
 const SCOPE_COOKIE = "__Host-switchyard-organizations";
@@ -72,11 +56,6 @@ const SCOPE_COOKIE = "__Host-switchyard-organizations";
 export const MOST_SELECTED = 10;
 
 async function readScope(c: AppContext): Promise<Scope> {
-  // Without sign-in there is the one organization the app was set up for.
-  if (!c.get("session")) {
-    const login = c.env.GITHUB_ORG;
-    return { available: [{ login, avatarUrl: `https://github.com/${login}.png?size=48` }], selected: [login] };
-  }
   const available = await organizations(github(c));
   const wanted = new Set((getCookie(c, SCOPE_COOKIE) ?? "").toLowerCase().split(",").filter(Boolean));
   const chosen = available.filter((each) => wanted.has(each.login.toLowerCase()));
@@ -110,11 +89,8 @@ export function chooseOrganizations(c: AppContext, logins: string[]): void {
 /** Who the page is drawn for, and the organizations its header offers. */
 export async function viewerOf(c: AppContext): Promise<Viewer> {
   const session = c.get("session");
-  return {
-    signInOffered: Boolean(c.get("client")),
-    person: session && { login: session.login, avatarUrl: session.avatarUrl },
-    scope: await scopeOf(c),
-  };
+  if (!session) throw new Error("This address needs a signed-in person.");
+  return { person: { login: session.login, avatarUrl: session.avatarUrl }, scope: await scopeOf(c) };
 }
 
 /** Whether a request that changes something came from this site's own pages. */

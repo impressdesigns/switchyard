@@ -86,10 +86,10 @@ lists.post("/preview", async (c) => {
   const text = form.get("text");
   const context = form.get("repository");
   if (typeof text !== "string") return c.text("", 400);
-  const answer = await github(c).request("POST", "/markdown", {
+  const answer = await github(c).rest<string>("POST", "/markdown", {
     text,
     mode: "gfm",
     context: typeof context === "string" && /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(context) ? context : undefined,
   });
-  return c.html(await answer.text());
+  return c.html(answer);
 });

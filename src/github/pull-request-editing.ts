@@ -211,15 +211,15 @@ export const TO_DRAFT = `
   mutation($pull: ID!) { convertPullRequestToDraft(input: { pullRequestId: $pull }) { clientMutationId } }
 `;
 export const MERGE = `
-  mutation($pull: ID!, $method: PullRequestMergeMethod!, $head: GitObjectID) {
-    mergePullRequest(input: { pullRequestId: $pull, mergeMethod: $method, expectedHeadOid: $head }) {
+  mutation($pull: ID!, $how: PullRequestMergeMethod!, $head: GitObjectID) {
+    mergePullRequest(input: { pullRequestId: $pull, mergeMethod: $how, expectedHeadOid: $head }) {
       clientMutationId
     }
   }
 `;
 export const AUTO_MERGE = `
-  mutation($pull: ID!, $method: PullRequestMergeMethod!, $head: GitObjectID) {
-    enablePullRequestAutoMerge(input: { pullRequestId: $pull, mergeMethod: $method, expectedHeadOid: $head }) {
+  mutation($pull: ID!, $how: PullRequestMergeMethod!, $head: GitObjectID) {
+    enablePullRequestAutoMerge(input: { pullRequestId: $pull, mergeMethod: $how, expectedHeadOid: $head }) {
       clientMutationId
     }
   }
@@ -228,8 +228,8 @@ export const STOP_AUTO_MERGE = `
   mutation($pull: ID!) { disablePullRequestAutoMerge(input: { pullRequestId: $pull }) { clientMutationId } }
 `;
 export const UPDATE_BRANCH = `
-  mutation($pull: ID!, $method: PullRequestBranchUpdateMethod!, $head: GitObjectID) {
-    updatePullRequestBranch(input: { pullRequestId: $pull, updateMethod: $method, expectedHeadOid: $head }) {
+  mutation($pull: ID!, $how: PullRequestBranchUpdateMethod!, $head: GitObjectID) {
+    updatePullRequestBranch(input: { pullRequestId: $pull, updateMethod: $how, expectedHeadOid: $head }) {
       clientMutationId
     }
   }

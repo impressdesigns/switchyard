@@ -26,14 +26,14 @@ function at(owner: string, name: string): string {
 
 /** Whether the person may change the repository's labels and milestones. */
 export async function canManage(github: GitHub, owner: string, name: string): Promise<boolean> {
-  const repository = await github.json<{ permissions?: { push?: boolean } }>("GET", at(owner, name));
+  const repository = await github.rest<{ permissions?: { push?: boolean } }>("GET", at(owner, name));
   return repository.permissions?.push === true;
 }
 
 export async function labels(github: GitHub, owner: string, name: string): Promise<Label[]> {
   const found: Label[] = [];
   for (let page = 1; ; page++) {
-    const batch = await github.json<{ name: string; color: string; description: string | null }[]>(
+    const batch = await github.rest<{ name: string; color: string; description: string | null }[]>(
       "GET",
       `${at(owner, name)}/labels?per_page=100&page=${page}`,
     );
@@ -45,7 +45,7 @@ export async function labels(github: GitHub, owner: string, name: string): Promi
 export type LabelChange = { name: string; color: string; description: string };
 
 export async function createLabel(github: GitHub, owner: string, name: string, label: LabelChange): Promise<void> {
-  await github.request("POST", `${at(owner, name)}/labels`, label);
+  await github.rest("POST", `${at(owner, name)}/labels`, label);
 }
 
 export async function updateLabel(
@@ -56,11 +56,11 @@ export async function updateLabel(
   label: LabelChange,
 ): Promise<void> {
   const { name: renamed, ...rest } = label;
-  await github.request("PATCH", `${at(owner, name)}/labels/${encodeURIComponent(was)}`, { new_name: renamed, ...rest });
+  await github.rest("PATCH", `${at(owner, name)}/labels/${encodeURIComponent(was)}`, { new_name: renamed, ...rest });
 }
 
 export async function deleteLabel(github: GitHub, owner: string, name: string, label: string): Promise<void> {
-  await github.request("DELETE", `${at(owner, name)}/labels/${encodeURIComponent(label)}`);
+  await github.rest("DELETE", `${at(owner, name)}/labels/${encodeURIComponent(label)}`);
 }
 
 interface MilestoneNode {
@@ -77,7 +77,7 @@ interface MilestoneNode {
 export async function milestones(github: GitHub, owner: string, name: string): Promise<Milestone[]> {
   const found: Milestone[] = [];
   for (let page = 1; ; page++) {
-    const batch = await github.json<MilestoneNode[]>(
+    const batch = await github.rest<MilestoneNode[]>(
       "GET",
       `${at(owner, name)}/milestones?state=all&per_page=100&page=${page}`,
     );
@@ -123,7 +123,7 @@ export async function createMilestone(
   name: string,
   change: MilestoneChange,
 ): Promise<void> {
-  await github.request("POST", `${at(owner, name)}/milestones`, toBody(change));
+  await github.rest("POST", `${at(owner, name)}/milestones`, toBody(change));
 }
 
 export async function updateMilestone(
@@ -133,9 +133,9 @@ export async function updateMilestone(
   number: number,
   change: MilestoneChange,
 ): Promise<void> {
-  await github.request("PATCH", `${at(owner, name)}/milestones/${number}`, toBody(change));
+  await github.rest("PATCH", `${at(owner, name)}/milestones/${number}`, toBody(change));
 }
 
 export async function deleteMilestone(github: GitHub, owner: string, name: string, number: number): Promise<void> {
-  await github.request("DELETE", `${at(owner, name)}/milestones/${number}`);
+  await github.rest("DELETE", `${at(owner, name)}/milestones/${number}`);
 }

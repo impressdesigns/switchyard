@@ -26,7 +26,7 @@ const ITEM = `
   author { login }
 `;
 
-const LISTS = `
+export const LISTS = `
   query($pulls: String!, $review: String!, $assigned: String!) {
     pulls: search(query: $pulls, type: ISSUE, first: 10) { ...list }
     review: search(query: $review, type: ISSUE, first: 10) { ...list }
@@ -161,7 +161,7 @@ export interface RateLimit {
 
 /** How much of the caller's hourly GraphQL allowance is left. Asking is free. */
 export async function rateLimit(github: GitHub): Promise<RateLimit> {
-  const answer = await github.json<{ resources: { graphql: { limit: number; remaining: number; reset: number } } }>(
+  const answer = await github.rest<{ resources: { graphql: { limit: number; remaining: number; reset: number } } }>(
     "GET",
     "/rate_limit",
   );

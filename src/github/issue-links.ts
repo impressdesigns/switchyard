@@ -111,7 +111,7 @@ export async function createArtifact(
   at: ArtifactAt,
   artifact: { type: string; name: string; body: string },
 ): Promise<void> {
-  await github.request("POST", artifactsPath(at.owner, at.name, at.issue), artifact);
+  await github.rest("POST", artifactsPath(at.owner, at.name, at.issue), artifact);
 }
 
 /** An artifact's type is fixed when it is made; its name and body can change. */
@@ -121,11 +121,11 @@ export async function updateArtifact(
   number: number,
   artifact: { name: string; body: string },
 ): Promise<void> {
-  await github.request("PATCH", artifactsPath(at.owner, at.name, at.issue, number), artifact);
+  await github.rest("PATCH", artifactsPath(at.owner, at.name, at.issue, number), artifact);
 }
 
 export async function deleteArtifact(github: GitHub, at: ArtifactAt, number: number): Promise<void> {
-  await github.request("DELETE", artifactsPath(at.owner, at.name, at.issue, number));
+  await github.rest("DELETE", artifactsPath(at.owner, at.name, at.issue, number));
 }
 
 /**

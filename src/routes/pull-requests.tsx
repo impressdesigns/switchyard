@@ -90,14 +90,14 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
     case "merge":
     case "auto-merge":
       if (!method) return undefined;
-      await client.graphql(what === "merge" ? MERGE : AUTO_MERGE, { pull: target, method, head });
+      await client.graphql(what === "merge" ? MERGE : AUTO_MERGE, { pull: target, how: method, head });
       return done;
     case "auto-merge-stop":
       await client.graphql(STOP_AUTO_MERGE, { pull: target });
       return done;
     case "update-branch":
       if (!one("method", UPDATE_METHODS)) return undefined;
-      await client.graphql(UPDATE_BRANCH, { pull: target, method: one("method", UPDATE_METHODS), head });
+      await client.graphql(UPDATE_BRANCH, { pull: target, how: one("method", UPDATE_METHODS), head });
       return done;
     case "review": {
       const event = one("event", REVIEW_EVENTS);
@@ -119,7 +119,7 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
       if (runs.length === 0) return undefined;
       // Running a workflow again is REST only.
       for (const run of runs.slice(0, 20)) {
-        await client.request("POST", `/repos/${at.org}/${at.repo}/actions/runs/${run}/rerun-failed-jobs`);
+        await client.rest("POST", `/repos/${at.org}/${at.repo}/actions/runs/${run}/rerun-failed-jobs`);
       }
       return done;
     }

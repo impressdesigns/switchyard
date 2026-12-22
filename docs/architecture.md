@@ -18,8 +18,9 @@ field, a project field, a label, a comment.
 
 The signed-in person, always: their GitHub App user token, kept in the
 session cookie and renewed with its refresh token. The Worker has no token of
-its own. `src/github/app.ts` holds the one `GitHub` client; nothing else
-builds an `Authorization` header.
+its own. `src/github/app.ts` holds the one `GitHub` client, built on
+[Octokit](https://github.com/octokit); nothing else builds an `Authorization`
+header. The sign-in exchange and renewal are Octokit's too.
 
 ## Reading GitHub
 

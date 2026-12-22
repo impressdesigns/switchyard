@@ -106,12 +106,17 @@ export function fakeGitHub(
     const request = new Request(input, init);
     const path = new URL(request.url).pathname;
     if (path === "/login/oauth/access_token") {
-      return Response.json({
-        access_token: "user-token",
-        expires_in: 28800,
-        refresh_token: "r",
-        refresh_token_expires_in: 15_000_000,
-      });
+      return Response.json(
+        {
+          access_token: "user-token",
+          expires_in: 28800,
+          refresh_token: "r",
+          refresh_token_expires_in: 15_000_000,
+          scope: "",
+          token_type: "bearer",
+        },
+        { headers: { Date: new Date().toUTCString() } },
+      );
     }
     if (path === "/rate_limit")
       return Response.json({ resources: { graphql: { limit: 5000, remaining: 4990, reset: 1_800_000_000 } } });
@@ -601,8 +606,8 @@ export function fakeGitHub(
         },
       });
     }
-    if (body.query.includes("search(query: $query, type: ISSUE")) {
-      const isPulls = String(body.variables.query).includes("is:pr");
+    if (body.query.includes("search(query: $search, type: ISSUE")) {
+      const isPulls = String(body.variables.search).includes("is:pr");
       const common = {
         updatedAt: "2026-03-04T05:06:07Z",
         repository: { name: "app", owner: { login: "example" } },

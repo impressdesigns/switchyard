@@ -85,19 +85,12 @@ export interface Column {
   cards: Card[];
 }
 
-export interface Board {
-  projectId: string;
-  title: string;
-  field: { id: string; name: string };
-  columns: Column[];
-}
-
 /** The values of an organization's issue fields on an issue. */
 export const ISSUE_FIELD_VALUES = `
   issueFieldValues(first: 20) {
     nodes {
-      ... on IssueFieldSingleSelectValue { name color field { ... on IssueFieldCommon { name } } }
-      ... on IssueFieldMultiSelectValue { options { name color } field { ... on IssueFieldCommon { name } } }
+      ... on IssueFieldSingleSelectValue { name color optionId field { ... on IssueFieldCommon { name } } }
+      ... on IssueFieldMultiSelectValue { options { id name color } field { ... on IssueFieldCommon { name } } }
       ... on IssueFieldTextValue { text: value field { ... on IssueFieldCommon { name } } }
       ... on IssueFieldNumberValue { number: value field { ... on IssueFieldCommon { name } } }
       ... on IssueFieldDateValue { date: value field { ... on IssueFieldCommon { name } } }
@@ -107,13 +100,15 @@ export const ISSUE_FIELD_VALUES = `
 
 /** The values of a project's own fields on one of its items. */
 export const PROJECT_FIELD_VALUES = `
-  fieldValues(first: 20) {
+  fieldValues(first: 30) {
     nodes {
-      ... on ProjectV2ItemFieldSingleSelectValue { name color field { ... on ProjectV2FieldCommon { name } } }
+      ... on ProjectV2ItemFieldSingleSelectValue { name color optionId field { ... on ProjectV2FieldCommon { name } } }
       ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { name } } }
       ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { name } } }
       ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { name } } }
-      ... on ProjectV2ItemFieldIterationValue { title field { ... on ProjectV2FieldCommon { name } } }
+      ... on ProjectV2ItemFieldIterationValue {
+        title iterationId startDate duration field { ... on ProjectV2FieldCommon { name } }
+      }
     }
   }
 `;
@@ -143,34 +138,12 @@ const PULL_REQUEST = `
   reviewRequests(first: 5) { nodes { requestedReviewer { ... on User { login avatarUrl } } } }
 `;
 
-const BOARD = `
-  query($org: String!, $number: Int!, $field: String!, $after: String) {
-    organization(login: $org) {
-      projectV2(number: $number) {
-        id
-        title
-        field(name: $field) {
-          ... on ProjectV2SingleSelectField { id name options { id name color description } }
-        }
-        items(first: 100, after: $after) {
-          pageInfo { hasNextPage endCursor }
-          nodes {
-            id
-            type
-            isArchived
-            fieldValueByName(name: $field) {
-              ... on ProjectV2ItemFieldSingleSelectValue { optionId }
-            }
-            ${PROJECT_FIELD_VALUES}
-            content {
-              ... on Issue { ${ISSUE} }
-              ... on PullRequest { ${PULL_REQUEST} }
-              ... on DraftIssue { title }
-            }
-          }
-        }
-      }
-    }
+/** What an item of a project is: an issue, a pull request, or a draft. */
+export const ITEM_CONTENT = `
+  content {
+    ... on Issue { id ${ISSUE} }
+    ... on PullRequest { id ${PULL_REQUEST} }
+    ... on DraftIssue { id title }
   }
 `;
 
@@ -200,26 +173,16 @@ interface ProjectsAnswer {
   } | null;
 }
 
-const SET_OPTION = `
-  mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
-    updateProjectV2ItemFieldValue(
-      input: { projectId: $project, itemId: $item, fieldId: $field, value: { singleSelectOptionId: $option } }
-    ) { clientMutationId }
-  }
-`;
-
-const CLEAR_OPTION = `
-  mutation($project: ID!, $item: ID!, $field: ID!) {
-    clearProjectV2ItemFieldValue(input: { projectId: $project, itemId: $item, fieldId: $field }) { clientMutationId }
-  }
-`;
-
 /** One value of an issue field or a project field, in whichever shape its type has. */
 export interface ValueNode {
   field?: { name?: string } | null;
   name?: string;
   color?: string;
-  options?: { name: string; color: string }[];
+  optionId?: string | null;
+  options?: { id?: string; name: string; color: string }[];
+  iterationId?: string;
+  startDate?: string;
+  duration?: number;
   text?: string | null;
   number?: number | null;
   date?: string | null;
@@ -235,13 +198,13 @@ interface ReferenceNode {
   repository?: { name: string };
 }
 
-interface ItemNode {
+export interface ItemNode {
   id: string;
   type: string;
   isArchived: boolean;
-  fieldValueByName: { optionId?: string } | null;
   fieldValues?: { nodes: (ValueNode | null)[] } | null;
   content: {
+    id?: string;
     title?: string;
     number?: number;
     url?: string;
@@ -263,21 +226,6 @@ interface ItemNode {
     subIssuesSummary?: { total: number; completed: number; percentCompleted: number } | null;
     closedByPullRequestsReferences?: { nodes: (ReferenceNode | null)[] } | null;
     reviewRequests?: { nodes: ({ requestedReviewer: Partial<Person> | null } | null)[] } | null;
-  } | null;
-}
-
-interface BoardAnswer {
-  organization: {
-    projectV2: {
-      id: string;
-      title: string;
-      field: {
-        id?: string;
-        name?: string;
-        options?: { id: string; name: string; color: string; description?: string }[];
-      } | null;
-      items: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ItemNode[] };
-    } | null;
   } | null;
 }
 
@@ -321,7 +269,7 @@ function toReference(node: ReferenceNode): Reference {
   };
 }
 
-function toCard(item: ItemNode, boardField: string): Card {
+export function toCard(item: ItemNode, boardField: string): Card {
   const content = item.content ?? {};
   const issueFields = toPills(content.issueFieldValues?.nodes, new Set());
   // A project field that mirrors an issue field of the same name would show twice.
@@ -399,56 +347,6 @@ export class Projects {
     } while (after);
     return projects;
   }
-
-  /** A project's board, with one column per option of the named single select field. */
-  async board(projectNumber: number, fieldName: string): Promise<Board | undefined> {
-    const variables = { org: this.org, number: projectNumber, field: fieldName };
-    const items: ItemNode[] = [];
-    let after: string | null = null;
-    let project: NonNullable<NonNullable<BoardAnswer["organization"]>["projectV2"]>;
-    do {
-      const answer: BoardAnswer = await this.github.graphql<BoardAnswer>(BOARD, { ...variables, after }, true);
-      const found = answer.organization?.projectV2;
-      if (!found) return undefined;
-      project = found;
-      items.push(...project.items.nodes);
-      after = project.items.pageInfo.hasNextPage ? project.items.pageInfo.endCursor : null;
-    } while (after);
-
-    const field = project.field;
-    if (!field?.id || !field.options) throw new Error(`The project has no single select field named "${fieldName}".`);
-
-    const unset: Column = { optionId: "", name: `No ${fieldName}`, description: "", color: "GRAY", cards: [] };
-    const columns: Column[] = [
-      unset,
-      ...field.options.map((option) => ({
-        optionId: option.id,
-        name: option.name,
-        description: option.description ?? "",
-        color: option.color,
-        cards: [] as Card[],
-      })),
-    ];
-    const byOption = new Map(columns.map((column) => [column.optionId, column]));
-    for (const item of items) {
-      if (item.isArchived) continue;
-      (byOption.get(item.fieldValueByName?.optionId ?? "") ?? unset).cards.push(toCard(item, fieldName));
-    }
-    return { projectId: project.id, title: project.title, field: { id: field.id, name: fieldName }, columns };
-  }
-}
-
-/** Moves a card to another column of its project. An empty option clears the value. */
-export async function setOption(
-  github: GitHub,
-  projectId: string,
-  itemId: string,
-  fieldId: string,
-  optionId: string,
-): Promise<void> {
-  const ids = { project: projectId, item: itemId, field: fieldId };
-  if (optionId === "") await github.graphql(CLEAR_OPTION, ids);
-  else await github.graphql(SET_OPTION, { ...ids, option: optionId });
 }
 
 export interface OrganizationProjects {

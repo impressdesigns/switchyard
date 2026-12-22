@@ -5,6 +5,9 @@
  */
 
 import type { GitHub } from "./app";
+import { type List, present } from "./connections";
+import { graphql } from "./generated";
+import type { ProjectsQuery } from "./generated/graphql";
 
 /** Where an issue's page is on this site. */
 export function issuePath(owner: string, repository: string, number: number): string {
@@ -85,8 +88,8 @@ export interface Column {
   cards: Card[];
 }
 
-/** The values of an organization's issue fields on an issue. */
-export const ISSUE_FIELD_VALUES = `
+graphql(`
+  fragment IssueFieldValues on Issue {
   issueFieldValues(first: 20) {
     nodes {
       ... on IssueFieldSingleSelectValue { name color optionId field { ... on IssueFieldCommon { name } } }
@@ -96,10 +99,11 @@ export const ISSUE_FIELD_VALUES = `
       ... on IssueFieldDateValue { date: value field { ... on IssueFieldCommon { name } } }
     }
   }
-`;
+  }
+`);
 
-/** The values of a project's own fields on one of its items. */
-export const PROJECT_FIELD_VALUES = `
+graphql(`
+  fragment ProjectFieldValues on ProjectV2Item {
   fieldValues(first: 30) {
     nodes {
       ... on ProjectV2ItemFieldSingleSelectValue { name color optionId field { ... on ProjectV2FieldCommon { name } } }
@@ -111,44 +115,44 @@ export const PROJECT_FIELD_VALUES = `
       }
     }
   }
-`;
+  }
+`);
 
-const SHARED = `
-  title number url createdAt updatedAt closedAt
+graphql(`
+  fragment ItemContent on ProjectV2Item {
+    content {
+      ... on Issue {
+        id
+        title number url createdAt updatedAt closedAt
   repository { name owner { login } }
   assignees(first: 5) { nodes { login avatarUrl } }
   labels(first: 10) { nodes { name color } }
   milestone { title }
-`;
-
-const ISSUE = `
-  ${SHARED}
   state stateReason
   issueType { name color }
-  ${ISSUE_FIELD_VALUES}
+  ...IssueFieldValues
   parent { number title url state repository { name } }
   subIssuesSummary { total completed percentCompleted }
   closedByPullRequestsReferences(first: 5) { nodes { number title url state isDraft repository { name } } }
-`;
-
-const PULL_REQUEST = `
-  ${SHARED}
+      }
+      ... on PullRequest {
+        id
+        title number url createdAt updatedAt closedAt
+  repository { name owner { login } }
+  assignees(first: 5) { nodes { login avatarUrl } }
+  labels(first: 10) { nodes { name color } }
+  milestone { title }
   pullRequestState: state
   isDraft
   reviewRequests(first: 5) { nodes { requestedReviewer { ... on User { login avatarUrl } } } }
-`;
-
-/** What an item of a project is: an issue, a pull request, or a draft. */
-export const ITEM_CONTENT = `
-  content {
-    ... on Issue { id ${ISSUE} }
-    ... on PullRequest { id ${PULL_REQUEST} }
-    ... on DraftIssue { id title }
+      }
+      ... on DraftIssue { id title }
+    }
   }
-`;
+`);
 
-export const PROJECTS = `
-  query($org: String!, $after: String) {
+export const PROJECTS = graphql(`
+  query Projects($org: String!, $after: String) {
     organization(login: $org) {
       projectsV2(first: 50, after: $after, orderBy: { field: TITLE, direction: ASC }) {
         pageInfo { hasNextPage endCursor }
@@ -156,37 +160,22 @@ export const PROJECTS = `
       }
     }
   }
-`;
-
-interface ProjectsAnswer {
-  organization: {
-    projectsV2: {
-      pageInfo: { hasNextPage: boolean; endCursor: string | null };
-      nodes: ({
-        number: number;
-        title: string;
-        shortDescription: string | null;
-        closed: boolean;
-        items: { totalCount: number };
-      } | null)[];
-    };
-  } | null;
-}
+`);
 
 /** One value of an issue field or a project field, in whichever shape its type has. */
 export interface ValueNode {
   field?: { name?: string } | null;
-  name?: string;
-  color?: string;
+  name?: string | null;
+  color?: string | null;
   optionId?: string | null;
   options?: { id?: string; name: string; color: string }[];
-  iterationId?: string;
-  startDate?: string;
-  duration?: number;
+  iterationId?: string | null;
+  startDate?: string | null;
+  duration?: number | null;
   text?: string | null;
   number?: number | null;
   date?: string | null;
-  title?: string;
+  title?: string | null;
 }
 
 interface ReferenceNode {
@@ -202,7 +191,7 @@ export interface ItemNode {
   id: string;
   type: string;
   isArchived: boolean;
-  fieldValues?: { nodes: (ValueNode | null)[] } | null;
+  fieldValues?: List<ValueNode> | null;
   content: {
     id?: string;
     title?: string;
@@ -217,15 +206,15 @@ export interface ItemNode {
     updatedAt?: string;
     closedAt?: string | null;
     repository?: { name: string; owner?: { login: string } };
-    assignees?: { nodes: Person[] };
-    labels?: { nodes: { name: string; color: string }[] };
+    assignees?: List<Person>;
+    labels?: List<{ name: string; color: string }> | null;
     milestone?: { title: string } | null;
     issueType?: { name: string; color: string } | null;
-    issueFieldValues?: { nodes: (ValueNode | null)[] } | null;
+    issueFieldValues?: List<ValueNode> | null;
     parent?: ReferenceNode | null;
     subIssuesSummary?: { total: number; completed: number; percentCompleted: number } | null;
-    closedByPullRequestsReferences?: { nodes: (ReferenceNode | null)[] } | null;
-    reviewRequests?: { nodes: ({ requestedReviewer: Partial<Person> | null } | null)[] } | null;
+    closedByPullRequestsReferences?: List<ReferenceNode> | null;
+    reviewRequests?: List<{ requestedReviewer: Partial<Person> | null }> | null;
   } | null;
 }
 
@@ -242,14 +231,14 @@ export const SHOWN_ELSEWHERE = new Set([
   "Sub-issues progress",
 ]);
 
-export function toPills(nodes: (ValueNode | null)[] | undefined, skip: Set<string>): Pill[] {
+export function toPills(nodes: (ValueNode | null)[] | null | undefined, skip: Set<string>): Pill[] {
   const pills: Pill[] = [];
   for (const node of nodes ?? []) {
     const field = node?.field?.name;
     // A value of a kind this query does not ask about comes back empty.
     if (!node || !field || skip.has(field)) continue;
     if (node.options) pills.push(...node.options.map((option) => ({ field, text: option.name, color: option.color })));
-    else if (node.name !== undefined) pills.push({ field, text: node.name, color: node.color });
+    else if (typeof node.name === "string") pills.push({ field, text: node.name, color: node.color ?? undefined });
     else {
       const value = node.text ?? node.number ?? node.date ?? node.title;
       if (value !== undefined && value !== null && value !== "") pills.push({ field, text: `${field}: ${value}` });
@@ -298,14 +287,14 @@ export function toCard(item: ItemNode, boardField: string): Card {
     closedAt: content.closedAt ?? undefined,
     stateReason: content.stateReason ?? undefined,
     isDraft: content.isDraft,
-    assignees: content.assignees?.nodes ?? [],
+    assignees: present(content.assignees),
     reviewers: (content.reviewRequests?.nodes ?? []).flatMap((request) => {
       const reviewer = request?.requestedReviewer;
       return reviewer?.login && reviewer.avatarUrl ? [{ login: reviewer.login, avatarUrl: reviewer.avatarUrl }] : [];
     }),
     type: content.issueType ? { text: content.issueType.name, color: content.issueType.color } : undefined,
     fields: [...issueFields, ...toPills(item.fieldValues?.nodes, taken)],
-    labels: (content.labels?.nodes ?? []).map((label) => ({ text: label.name, color: label.color })),
+    labels: present(content.labels).map((label) => ({ text: label.name, color: label.color })),
     milestone: content.milestone?.title,
     parent: content.parent ? toReference(content.parent) : undefined,
     subIssues: content.subIssuesSummary && content.subIssuesSummary.total > 0 ? content.subIssuesSummary : undefined,
@@ -326,22 +315,17 @@ export class Projects {
     const projects: ProjectSummary[] = [];
     let after: string | null = null;
     do {
-      const answer: ProjectsAnswer = await this.github.graphql<ProjectsAnswer>(
-        PROJECTS,
-        { org: this.org, after },
-        true,
-      );
+      const answer: ProjectsQuery = await this.github.graphql(PROJECTS, { org: this.org, after }, true);
       const found = answer.organization?.projectsV2;
       if (!found) return undefined;
-      for (const node of found.nodes) {
-        if (node)
-          projects.push({
-            number: node.number,
-            title: node.title,
-            description: node.shortDescription ?? "",
-            closed: node.closed,
-            items: node.items.totalCount,
-          });
+      for (const node of present(found)) {
+        projects.push({
+          number: node.number,
+          title: node.title,
+          description: node.shortDescription ?? "",
+          closed: node.closed,
+          items: node.items.totalCount,
+        });
       }
       after = found.pageInfo.hasNextPage ? found.pageInfo.endCursor : null;
     } while (after);

@@ -1,58 +1,60 @@
 /** Changing a project: its items, and its saved views. */
 
 import type { GitHub } from "./app";
+import { graphql } from "./generated";
+import type { ProjectV2ViewLayout } from "./generated/graphql";
 import type { Layout } from "./project-views";
 import { reference } from "./references";
 
-export const FIND_CONTENT = `
-  query($owner: String!, $name: String!, $number: Int!) {
+export const FIND_CONTENT = graphql(`
+  query FindContent($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       issueOrPullRequest(number: $number) { ... on Node { id } }
     }
   }
-`;
-export const ADD_ITEM = `
-  mutation($project: ID!, $content: ID!) {
+`);
+export const ADD_ITEM = graphql(`
+  mutation AddItem($project: ID!, $content: ID!) {
     addProjectV2ItemById(input: { projectId: $project, contentId: $content }) { clientMutationId }
   }
-`;
-export const ADD_DRAFT = `
-  mutation($project: ID!, $title: String!) {
+`);
+export const ADD_DRAFT = graphql(`
+  mutation AddDraft($project: ID!, $title: String!) {
     addProjectV2DraftIssue(input: { projectId: $project, title: $title }) { clientMutationId }
   }
-`;
-export const ARCHIVE_ITEM = `
-  mutation($project: ID!, $item: ID!) {
+`);
+export const ARCHIVE_ITEM = graphql(`
+  mutation ArchiveItem($project: ID!, $item: ID!) {
     archiveProjectV2Item(input: { projectId: $project, itemId: $item }) { clientMutationId }
   }
-`;
-export const RESTORE_ITEM = `
-  mutation($project: ID!, $item: ID!) {
+`);
+export const RESTORE_ITEM = graphql(`
+  mutation RestoreItem($project: ID!, $item: ID!) {
     unarchiveProjectV2Item(input: { projectId: $project, itemId: $item }) { clientMutationId }
   }
-`;
-export const REMOVE_ITEM = `
-  mutation($project: ID!, $item: ID!) {
+`);
+export const REMOVE_ITEM = graphql(`
+  mutation RemoveItem($project: ID!, $item: ID!) {
     deleteProjectV2Item(input: { projectId: $project, itemId: $item }) { clientMutationId }
   }
-`;
-export const CREATE_VIEW = `
-  mutation($project: ID!, $name: String!, $layout: ProjectV2ViewLayout!) {
+`);
+export const CREATE_VIEW = graphql(`
+  mutation CreateView($project: ID!, $name: String!, $layout: ProjectV2ViewLayout!) {
     createProjectV2View(input: { projectId: $project, name: $name, layout: $layout }) {
       projectV2View { id number }
     }
   }
-`;
-export const UPDATE_VIEW = `
-  mutation($input: UpdateProjectV2ViewInput!) {
+`);
+export const UPDATE_VIEW = graphql(`
+  mutation UpdateView($input: UpdateProjectV2ViewInput!) {
     updateProjectV2View(input: $input) { clientMutationId }
   }
-`;
-export const DELETE_VIEW = `
-  mutation($view: ID!) {
+`);
+export const DELETE_VIEW = graphql(`
+  mutation DeleteView($view: ID!) {
     deleteProjectV2View(input: { viewId: $view }) { clientMutationId }
   }
-`;
+`);
 
 /**
  * Adds to a project what someone named: an issue or pull request by its
@@ -65,10 +67,7 @@ export async function addItem(github: GitHub, project: string, org: string, name
     await github.graphql(ADD_DRAFT, { project, title: named });
     return;
   }
-  const answer = await github.graphql<{ repository?: { issueOrPullRequest?: { id?: string } | null } | null }>(
-    FIND_CONTENT,
-    { owner: at.owner ?? org, name: at.name, number: at.number },
-  );
+  const answer = await github.graphql(FIND_CONTENT, { owner: at.owner ?? org, name: at.name, number: at.number });
   const content = answer.repository?.issueOrPullRequest?.id;
   if (!content) throw new Error(`There is no issue or pull request at ${named}.`);
   await github.graphql(ADD_ITEM, { project, content });
@@ -87,7 +86,7 @@ export async function changeItems(
   for (const item of items) await github.graphql(ITEM_CHANGES[change], { project, item });
 }
 
-const LAYOUT_NAMES: Record<Layout, string> = {
+const LAYOUT_NAMES: Record<Layout, ProjectV2ViewLayout> = {
   table: "TABLE_LAYOUT",
   board: "BOARD_LAYOUT",
   roadmap: "ROADMAP_LAYOUT",
@@ -105,9 +104,11 @@ export async function createView(
   project: string,
   settings: ViewSettings & { name: string; layout: Layout },
 ): Promise<number | undefined> {
-  const answer = await github.graphql<{
-    createProjectV2View?: { projectV2View?: { id: string; number: number } | null } | null;
-  }>(CREATE_VIEW, { project, name: settings.name, layout: LAYOUT_NAMES[settings.layout] });
+  const answer = await github.graphql(CREATE_VIEW, {
+    project,
+    name: settings.name,
+    layout: LAYOUT_NAMES[settings.layout],
+  });
   const made = answer.createProjectV2View?.projectV2View;
   if (made && settings.filter) await updateView(github, made.id, { filter: settings.filter });
   return made?.number;

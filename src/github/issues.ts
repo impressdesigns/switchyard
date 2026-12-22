@@ -1,29 +1,11 @@
 /** Reading one issue: everything GitHub shows on its page. */
 
 import type { GitHub } from "./app";
-import {
-  ISSUE_FIELD_VALUES,
-  issuePath,
-  type Person,
-  type Pill,
-  PROJECT_FIELD_VALUES,
-  pullPath,
-  type Reference,
-  SHOWN_ELSEWHERE,
-  toPills,
-  type ValueNode,
-} from "./projects";
-import {
-  MORE_TIMELINE,
-  REACTIONS,
-  type Reaction,
-  type ReactionGroupNode,
-  TIMELINE,
-  type TimelineItem,
-  type TimelinePage,
-  toReactions,
-  toTimeline,
-} from "./timeline";
+import { present } from "./connections";
+import { graphql } from "./generated";
+import type { MoreTimelineQuery } from "./generated/graphql";
+import { issuePath, type Person, type Pill, pullPath, type Reference, SHOWN_ELSEWHERE, toPills } from "./projects";
+import { MORE_TIMELINE, type Page, type Reaction, type TimelineItem, toReactions, toTimeline } from "./timeline";
 
 /** Another issue or pull request, with the page for it here. */
 export interface Linked extends Reference {
@@ -105,10 +87,10 @@ export interface Issue {
 
 const MOST_PAGES = 10;
 
-export const LINKED_FIELDS = "id number title url state stateReason repository { name owner { login } }";
+graphql(`fragment Linked on Issue { id number title url state stateReason repository { name owner { login } } }`);
 
-export const ISSUE = `
-  query($owner: String!, $name: String!, $number: Int!) {
+export const ISSUE = graphql(`
+  query Issue($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       planningStatuses(first: 20) { nodes { name } }
       viewerPermission
@@ -123,31 +105,31 @@ export const ISSUE = `
         assignees(first: 20) { nodes { login avatarUrl } }
         labels(first: 50) { nodes { name color } }
         milestone { title }
-        ${ISSUE_FIELD_VALUES}
+        ...IssueFieldValues
         projectItems(first: 10) {
           nodes {
             project { title number owner { ... on Organization { login } } }
-            ${PROJECT_FIELD_VALUES}
+            ...ProjectFieldValues
           }
         }
-        parent { ${LINKED_FIELDS} }
-        subIssues(first: 50) { nodes { ${LINKED_FIELDS} } }
+        parent { ...Linked }
+        subIssues(first: 50) { nodes { ...Linked } }
         subIssuesSummary { total completed percentCompleted }
-        blockedBy(first: 20) { nodes { ${LINKED_FIELDS} } }
-        blocking(first: 20) { nodes { ${LINKED_FIELDS} } }
-        relatesTo(first: 20) { nodes { ${LINKED_FIELDS} } }
+        blockedBy(first: 20) { nodes { ...Linked } }
+        blocking(first: 20) { nodes { ...Linked } }
+        relatesTo(first: 20) { nodes { ...Linked } }
         closedByPullRequestsReferences(first: 10) {
           nodes { number title url pullRequestState: state isDraft repository { name owner { login } } }
         }
         linkedBranches(first: 10) { nodes { id ref { name } } }
         participants(first: 20) { nodes { login avatarUrl } }
-        ${REACTIONS}
+        ...Reactions
         comments { totalCount }
-        timelineItems(first: 100) { ${TIMELINE} }
+        timelineItems(first: 100) { ...IssueTimeline }
       }
     }
   }
-`;
+`);
 
 export interface LinkedNode {
   id?: string;
@@ -159,67 +141,6 @@ export interface LinkedNode {
   stateReason?: string | null;
   isDraft?: boolean;
   repository?: { name: string; owner?: { login: string } };
-}
-
-export interface List<T> {
-  nodes: (T | null)[];
-}
-
-interface IssueAnswer {
-  repository: {
-    planningStatuses?: List<{ name: string }> | null;
-    viewerPermission?: string | null;
-    defaultBranchRef?: { target?: { oid: string } | null } | null;
-    issue: {
-      id: string;
-      title: string;
-      number: number;
-      url: string;
-      state: string;
-      stateReason?: string | null;
-      createdAt: string;
-      updatedAt: string;
-      closedAt?: string | null;
-      body?: string;
-      bodyHTML: string;
-      viewerCanUpdate?: boolean;
-      viewerCanClose?: boolean;
-      viewerCanReopen?: boolean;
-      viewerCanReact?: boolean;
-      viewerCanSubscribe?: boolean;
-      viewerCanDelete?: boolean;
-      locked?: boolean;
-      isPinned?: boolean | null;
-      viewerSubscription?: string | null;
-      author?: Person | null;
-      status?: { name: string } | null;
-      issueType?: { name: string; color: string } | null;
-      assignees?: List<Person>;
-      labels?: List<{ name: string; color: string }> | null;
-      milestone?: { title: string } | null;
-      issueFieldValues?: List<ValueNode> | null;
-      projectItems?: List<{
-        project?: { title: string; number: number; owner?: { login?: string } } | null;
-        fieldValues?: List<ValueNode> | null;
-      }> | null;
-      parent?: LinkedNode | null;
-      subIssues?: List<LinkedNode> | null;
-      subIssuesSummary?: { total: number; completed: number; percentCompleted: number } | null;
-      blockedBy?: List<LinkedNode> | null;
-      blocking?: List<LinkedNode> | null;
-      relatesTo?: List<LinkedNode> | null;
-      closedByPullRequestsReferences?: List<LinkedNode> | null;
-      linkedBranches?: List<{ id: string; ref?: { name: string } | null }> | null;
-      participants?: List<Person> | null;
-      reactionGroups?: ReactionGroupNode[] | null;
-      comments?: { totalCount: number } | null;
-      timelineItems?: TimelinePage | null;
-    } | null;
-  } | null;
-}
-
-export function present<T>(list: List<T> | null | undefined): T[] {
-  return (list?.nodes ?? []).filter((node): node is T => node !== null);
 }
 
 export function toLinked(node: LinkedNode, isIssue: boolean): Linked {
@@ -257,7 +178,7 @@ export async function artifacts(github: GitHub, owner: string, name: string, num
 /** One issue, or nothing when there is none by that number that the caller may see. */
 export async function issue(github: GitHub, owner: string, name: string, number: number): Promise<Issue | undefined> {
   const [answer, attached] = await Promise.all([
-    github.graphql<IssueAnswer>(ISSUE, { owner, name, number }, true).catch((error: unknown) => {
+    github.graphql(ISSUE, { owner, name, number }, true).catch((error: unknown) => {
       // GitHub answers a missing issue with an error and no data.
       if (error instanceof Error && /Could not resolve/.test(error.message)) return undefined;
       throw error;
@@ -273,13 +194,9 @@ export async function issue(github: GitHub, owner: string, name: string, number:
   );
   const timeline = toTimeline(found.timelineItems?.nodes ?? [], found.number);
   // A long issue's timeline comes in pages; this reads up to a thousand entries.
-  let page = found.timelineItems?.pageInfo;
+  let page: Page | undefined = found.timelineItems?.pageInfo;
   for (let pages = 1; page?.hasNextPage && page.endCursor && pages < MOST_PAGES; pages++) {
-    const more = await github.graphql<{ node?: { timelineItems?: TimelinePage } | null }>(
-      MORE_TIMELINE,
-      { id: found.id, after: page.endCursor },
-      true,
-    );
+    const more: MoreTimelineQuery = await github.graphql(MORE_TIMELINE, { id: found.id, after: page.endCursor }, true);
     timeline.push(...toTimeline(more.node?.timelineItems?.nodes ?? [], found.number));
     page = more.node?.timelineItems?.pageInfo;
   }

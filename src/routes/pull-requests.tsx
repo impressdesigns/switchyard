@@ -50,6 +50,11 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
   // The commit the page showed, so nothing pushed since is merged unseen.
   const head = COMMIT.test(text("head") ?? "") ? text("head") : undefined;
   const method = one("method", MERGE_METHODS);
+  const updating = one("method", UPDATE_METHODS);
+  const chosen = id("id");
+  const review = id("review");
+  const message = text("message");
+  const branch = id("branch");
   const done = { anchor: "" };
   switch (what) {
     case "title":
@@ -70,7 +75,7 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
       return done;
     case "status":
       // A status can be changed but not taken away.
-      if (id("id")) await client.graphql(SET_PULL_STATUS, { pull: target, status: id("id") });
+      if (chosen) await client.graphql(SET_PULL_STATUS, { pull: target, status: chosen });
       return done;
     case "reviewers":
       await client.graphql(REQUEST_REVIEWS, { pull: target, people: all("person"), teams: all("team") });
@@ -96,8 +101,8 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
       await client.graphql(STOP_AUTO_MERGE, { pull: target });
       return done;
     case "update-branch":
-      if (!one("method", UPDATE_METHODS)) return undefined;
-      await client.graphql(UPDATE_BRANCH, { pull: target, how: one("method", UPDATE_METHODS), head });
+      if (!updating) return undefined;
+      await client.graphql(UPDATE_BRANCH, { pull: target, how: updating, head });
       return done;
     case "review": {
       const event = one("event", REVIEW_EVENTS);
@@ -107,9 +112,9 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
       return { anchor: review ? `#${review}` : "" };
     }
     case "review-dismiss":
-      if (!id("review") || !text("message")) return undefined;
-      await client.graphql(DISMISS_REVIEW, { review: id("review"), message: text("message") });
-      return { anchor: `#${id("review")}` };
+      if (!review || !message) return undefined;
+      await client.graphql(DISMISS_REVIEW, { review, message });
+      return { anchor: `#${review}` };
     case "base":
       if (!text("base")) return undefined;
       await update({ baseRefName: text("base")?.trim() });
@@ -124,8 +129,8 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
       return done;
     }
     case "branch-delete":
-      if (!id("branch")) return undefined;
-      await client.graphql(DELETE_BRANCH, { branch: id("branch") });
+      if (!branch) return undefined;
+      await client.graphql(DELETE_BRANCH, { branch });
       return done;
     default:
       return undefined;

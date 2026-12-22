@@ -1,6 +1,8 @@
 /** Lists of open issues and pull requests across the organization, by search. */
 
 import type { GitHub } from "./app";
+import type { List } from "./connections";
+import { graphql } from "./generated";
 
 export interface WorkItem {
   kind: "issue" | "pull request";
@@ -20,14 +22,8 @@ export interface WorkList {
   items: WorkItem[];
 }
 
-const ITEM = `
-  title number url updatedAt
-  repository { name owner { login } }
-  author { login }
-`;
-
-export const LISTS = `
-  query($pulls: String!, $review: String!, $assigned: String!) {
+export const LISTS = graphql(`
+  query Lists($pulls: String!, $review: String!, $assigned: String!) {
     pulls: search(query: $pulls, type: ISSUE, first: 10) { ...list }
     review: search(query: $review, type: ISSUE, first: 10) { ...list }
     assigned: search(query: $assigned, type: ISSUE, first: 10) { ...list }
@@ -36,11 +32,11 @@ export const LISTS = `
     issueCount
     nodes {
       __typename
-      ... on Issue { ${ITEM} }
-      ... on PullRequest { ${ITEM} isDraft }
+      ... on Issue { title number url updatedAt repository { name owner { login } } author { login } }
+      ... on PullRequest { title number url updatedAt repository { name owner { login } } author { login } isDraft }
     }
   }
-`;
+`);
 
 interface ListNode {
   __typename: string;
@@ -53,9 +49,8 @@ interface ListNode {
   isDraft?: boolean;
 }
 
-interface ListAnswer {
+interface ListAnswer extends List<ListNode> {
   issueCount: number;
-  nodes: (ListNode | null)[];
 }
 
 function toList(answer: ListAnswer | undefined | null): WorkList {
@@ -133,11 +128,7 @@ export async function work(github: GitHub, orgs: string[]): Promise<Work> {
         review: `${scope} is:pr review-requested:@me`,
         assigned: `${scope} assignee:@me`,
       };
-      const answer = await github.graphql<{ pulls?: ListAnswer; review?: ListAnswer; assigned?: ListAnswer }>(
-        LISTS,
-        queries,
-        true,
-      );
+      const answer = await github.graphql(LISTS, queries, true);
       return {
         pullRequests: toList(answer.pulls),
         reviewRequested: toList(answer.review),

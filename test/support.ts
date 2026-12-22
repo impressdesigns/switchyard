@@ -173,7 +173,7 @@ export function fakeGitHub(
       const repository = { name: "other", owner: { login: "example" } };
       return Response.json({ data: { transferIssue: { issue: { number: 3, repository } } } });
     }
-    if (body.query.includes("repository(owner: $owner, name: $name) { id }")) {
+    if (body.query.includes("query FindRepository(")) {
       return Response.json({ data: { repository: { id: `R_${body.variables.name}` } } });
     }
     if (body.query.includes("createIssue")) {
@@ -183,7 +183,7 @@ export function fakeGitHub(
     if (body.query.includes("createProjectV2View"))
       return Response.json({ data: { createProjectV2View: { projectV2View: { id: "PVTV_3", number: 3 } } } });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
-    if (body.query.includes("issue(number: $number) { id }")) {
+    if (body.query.includes("query Find(")) {
       const { name, number } = body.variables;
       return Response.json({ data: { repository: { issue: { id: `I_${name}_${number}` } } } });
     }

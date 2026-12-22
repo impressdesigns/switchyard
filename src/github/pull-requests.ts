@@ -1,29 +1,12 @@
 /** Reading one pull request: what GitHub shows on its conversation page, with the changed files by name. */
 
 import type { GitHub } from "./app";
-import {
-  type Artifact,
-  artifacts,
-  LINKED_FIELDS,
-  type Linked,
-  type LinkedNode,
-  type List,
-  type ProjectPlace,
-  present,
-  toLinked,
-} from "./issues";
-import { type Person, type Pill, PROJECT_FIELD_VALUES, SHOWN_ELSEWHERE, toPills, type ValueNode } from "./projects";
-import {
-  MORE_PULL_TIMELINE,
-  PULL_TIMELINE,
-  REACTIONS,
-  type Reaction,
-  type ReactionGroupNode,
-  type TimelineItem,
-  type TimelinePage,
-  toReactions,
-  toTimeline,
-} from "./timeline";
+import { present } from "./connections";
+import { graphql } from "./generated";
+import type { MorePullTimelineQuery } from "./generated/graphql";
+import { type Artifact, artifacts, type Linked, type ProjectPlace, toLinked } from "./issues";
+import { type Person, type Pill, SHOWN_ELSEWHERE, toPills } from "./projects";
+import { MORE_PULL_TIMELINE, type Page, type Reaction, type TimelineItem, toReactions, toTimeline } from "./timeline";
 
 /** One check or commit status on the newest commit. */
 export interface Check {
@@ -111,8 +94,8 @@ export interface PullRequest {
 
 const MOST_PAGES = 10;
 
-export const PULL_REQUEST = `
-  query($owner: String!, $name: String!, $number: Int!) {
+export const PULL_REQUEST = graphql(`
+  query PullRequest($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       pullRequest(number: $number) {
         id title number url state isDraft createdAt mergedAt body bodyHTML
@@ -152,18 +135,18 @@ export const PULL_REQUEST = `
         projectItems(first: 10) {
           nodes {
             project { title number owner { ... on Organization { login } } }
-            ${PROJECT_FIELD_VALUES}
+            ...ProjectFieldValues
           }
         }
-        closingIssuesReferences(first: 20) { nodes { ${LINKED_FIELDS} } }
+        closingIssuesReferences(first: 20) { nodes { ...Linked } }
         participants(first: 20) { nodes { login avatarUrl } }
-        ${REACTIONS}
+        ...Reactions
         comments { totalCount }
-        timelineItems(first: 100) { ${PULL_TIMELINE} }
+        timelineItems(first: 100) { ...PullTimeline }
       }
     }
   }
-`;
+`);
 
 interface CheckNode {
   __typename: string;
@@ -175,64 +158,6 @@ interface CheckNode {
   context?: string;
   statusState?: string;
   targetUrl?: string | null;
-}
-
-interface PullRequestAnswer {
-  repository: {
-    pullRequest: {
-      id: string;
-      title: string;
-      number: number;
-      url: string;
-      state: string;
-      isDraft?: boolean;
-      createdAt: string;
-      mergedAt?: string | null;
-      body?: string;
-      bodyHTML: string;
-      viewerCanUpdate?: boolean;
-      viewerCanClose?: boolean;
-      viewerCanReopen?: boolean;
-      viewerCanReact?: boolean;
-      viewerCanSubscribe?: boolean;
-      locked?: boolean;
-      viewerSubscription?: string | null;
-      viewerDidAuthor?: boolean;
-      author?: Person | null;
-      mergedBy?: { login: string } | null;
-      planningStatus?: { name: string } | null;
-      baseRefName: string;
-      headRefName: string;
-      isCrossRepository?: boolean;
-      headRepositoryOwner?: { login: string } | null;
-      additions?: number;
-      deletions?: number;
-      changedFiles?: number;
-      commits?: { totalCount: number } | null;
-      files?: List<{ path: string; additions: number; deletions: number; changeType: string }> | null;
-      mergeable?: string;
-      mergeStateStatus?: string;
-      reviewDecision?: string | null;
-      autoMergeRequest?: { mergeMethod: string } | null;
-      statusCheckRollup?: { state: string; contexts?: List<CheckNode> | null } | null;
-      reviewRequests?: List<{
-        requestedReviewer?: { login?: string; avatarUrl?: string; name?: string } | null;
-      }> | null;
-      latestOpinionatedReviews?: List<{ state: string; author?: Person | null }> | null;
-      assignees?: List<Person>;
-      labels?: List<{ name: string; color: string }> | null;
-      milestone?: { title: string } | null;
-      projectItems?: List<{
-        project?: { title: string; number: number; owner?: { login?: string } } | null;
-        fieldValues?: List<ValueNode> | null;
-      }> | null;
-      closingIssuesReferences?: List<LinkedNode> | null;
-      participants?: List<Person> | null;
-      reactionGroups?: ReactionGroupNode[] | null;
-      comments?: { totalCount: number } | null;
-      timelineItems?: TimelinePage | null;
-    } | null;
-  } | null;
 }
 
 function toCheck(node: CheckNode): Check {
@@ -256,7 +181,7 @@ export async function pullRequest(
   number: number,
 ): Promise<PullRequest | undefined> {
   const [answer, attached] = await Promise.all([
-    github.graphql<PullRequestAnswer>(PULL_REQUEST, { owner, name, number }, true).catch((error: unknown) => {
+    github.graphql(PULL_REQUEST, { owner, name, number }, true).catch((error: unknown) => {
       // GitHub answers a missing pull request with an error and no data.
       if (error instanceof Error && /Could not resolve/.test(error.message)) return undefined;
       throw error;
@@ -266,9 +191,9 @@ export async function pullRequest(
   const found = answer?.repository?.pullRequest;
   if (!found) return undefined;
   const timeline = toTimeline(found.timelineItems?.nodes ?? [], found.number);
-  let page = found.timelineItems?.pageInfo;
+  let page: Page | undefined = found.timelineItems?.pageInfo;
   for (let pages = 1; page?.hasNextPage && page.endCursor && pages < MOST_PAGES; pages++) {
-    const more = await github.graphql<{ node?: { timelineItems?: TimelinePage } | null }>(
+    const more: MorePullTimelineQuery = await github.graphql(
       MORE_PULL_TIMELINE,
       { id: found.id, after: page.endCursor },
       true,
@@ -276,10 +201,12 @@ export async function pullRequest(
     timeline.push(...toTimeline(more.node?.timelineItems?.nodes ?? [], found.number));
     page = more.node?.timelineItems?.pageInfo;
   }
-  const asked = present(found.reviewRequests).flatMap((request) => {
+  const asked = present(found.reviewRequests).flatMap((request): Reviewer[] => {
     const reviewer = request.requestedReviewer;
-    const called = reviewer?.login ?? reviewer?.name;
-    return called ? [{ name: called, avatarUrl: reviewer?.avatarUrl, state: "REQUESTED" }] : [];
+    if (!reviewer) return [];
+    return "login" in reviewer
+      ? [{ name: reviewer.login, avatarUrl: reviewer.avatarUrl, state: "REQUESTED" }]
+      : [{ name: reviewer.name, state: "REQUESTED" }];
   });
   const answered = present(found.latestOpinionatedReviews).flatMap((review) =>
     review.author && !asked.some((each) => each.name === review.author?.login)

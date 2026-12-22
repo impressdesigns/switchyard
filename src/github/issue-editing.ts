@@ -1,6 +1,9 @@
 /** What can be changed in an issue's side column: the choices on offer, what is set, and the writes. */
 
 import type { GitHub } from "./app";
+import { type List, present } from "./connections";
+import { graphql } from "./generated";
+import type { EditingQuery } from "./generated/graphql";
 
 export interface Choice {
   id: string;
@@ -47,10 +50,9 @@ export interface Editing {
   projects: EditableProject[];
 }
 
-/** The projects an issue or pull request is in, with each project's fields and what they hold. */
-export const EDITABLE_PROJECT_ITEMS = `
-projectItems(first: 10) {
-          nodes {
+/** A project an issue or pull request is in, with the project's fields and what they hold. */
+graphql(`
+  fragment EditableProjectItem on ProjectV2Item {
             id
             project {
               id title viewerCanUpdate
@@ -71,12 +73,11 @@ projectItems(first: 10) {
                 ... on ProjectV2ItemFieldIterationValue { iterationId field { ... on Node { id } } }
               }
             }
-          }
-        }
-`;
+  }
+`);
 
-export const EDITING = `
-  query($owner: String!, $name: String!, $number: Int!) {
+export const EDITING = graphql(`
+  query Editing($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       assignableUsers(first: 100) { nodes { id login avatarUrl } }
       labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color } }
@@ -110,15 +111,11 @@ export const EDITING = `
             ... on IssueFieldDateValue { date: value field { ... on Node { id } } }
           }
         }
-        ${EDITABLE_PROJECT_ITEMS}
+        projectItems(first: 10) { nodes { ...EditableProjectItem } }
       }
     }
   }
-`;
-
-export interface List<T> {
-  nodes: (T | null)[];
-}
+`);
 
 interface Identified {
   id: string;
@@ -147,36 +144,6 @@ export interface ProjectItemNode {
   id: string;
   project?: { id: string; title: string; viewerCanUpdate: boolean; fields?: List<FieldNode> | null } | null;
   fieldValues?: List<ValueNode> | null;
-}
-
-interface EditingAnswer {
-  repository: {
-    assignableUsers?: List<{ id: string; login: string; avatarUrl: string }> | null;
-    labels?: List<{ id: string; name: string; color: string }> | null;
-    milestones?: List<{ id: string; title: string }> | null;
-    issueTypes?: List<{ id: string; name: string; color: string }> | null;
-    planningStatuses?: List<{ id: string; name: string }> | null;
-    issueFields?: List<FieldNode> | null;
-    issue: {
-      viewerCanAssign?: boolean;
-      viewerCanLabel?: boolean;
-      viewerCanSetMilestone?: boolean;
-      viewerCanType?: boolean;
-      viewerCanSetFields?: boolean;
-      viewerCanSetStatus?: boolean;
-      assignees?: List<Identified> | null;
-      labels?: List<Identified> | null;
-      milestone?: Identified | null;
-      issueType?: Identified | null;
-      status?: Identified | null;
-      issueFieldValues?: List<ValueNode> | null;
-      projectItems?: List<ProjectItemNode> | null;
-    } | null;
-  } | null;
-}
-
-function present<T>(list: List<T> | null | undefined): T[] {
-  return (list?.nodes ?? []).filter((node): node is T => node !== null);
 }
 
 const ISSUE_FIELD_KINDS: Record<string, FieldKind> = {
@@ -257,9 +224,9 @@ export function toEditableProjects(items: List<ProjectItemNode> | null | undefin
  * the person may not change, is left out, and the page shows that part as read.
  */
 export async function editing(github: GitHub, owner: string, name: string, number: number): Promise<Editing> {
-  let answer: EditingAnswer;
+  let answer: EditingQuery;
   try {
-    answer = await github.graphql<EditingAnswer>(EDITING, { owner, name, number }, true);
+    answer = await github.graphql(EDITING, { owner, name, number }, true);
   } catch (error) {
     console.warn("The choices for editing could not be read:", error instanceof Error ? error.message : error);
     return { projects: [] };
@@ -300,36 +267,36 @@ export async function editing(github: GitHub, owner: string, name: string, numbe
   };
 }
 
-export const UPDATE = `
-  mutation($input: UpdateIssueInput!) { updateIssue(input: $input) { clientMutationId } }
-`;
-export const SET_TYPE = `
-  mutation($issue: ID!, $type: ID) {
+export const UPDATE = graphql(`
+  mutation Update($input: UpdateIssueInput!) { updateIssue(input: $input) { clientMutationId } }
+`);
+export const SET_TYPE = graphql(`
+  mutation SetType($issue: ID!, $type: ID) {
     updateIssueIssueType(input: { issueId: $issue, issueTypeId: $type }) { clientMutationId }
   }
-`;
-export const SET_STATUS = `
-  mutation($issue: ID!, $status: ID!) {
+`);
+export const SET_STATUS = graphql(`
+  mutation SetStatus($issue: ID!, $status: ID!) {
     setIssueStatus(input: { issueId: $issue, statusId: $status }) { clientMutationId }
   }
-`;
-export const SET_FIELDS = `
-  mutation($issue: ID!, $fields: [IssueFieldCreateOrUpdateInput!]!) {
+`);
+export const SET_FIELDS = graphql(`
+  mutation SetFields($issue: ID!, $fields: [IssueFieldCreateOrUpdateInput!]!) {
     setIssueFieldValue(input: { issueId: $issue, issueFields: $fields }) { clientMutationId }
   }
-`;
-export const SET_PROJECT_FIELD = `
-  mutation($project: ID!, $item: ID!, $field: ID!, $value: ProjectV2FieldValue!) {
+`);
+export const SET_PROJECT_FIELD = graphql(`
+  mutation SetProjectField($project: ID!, $item: ID!, $field: ID!, $value: ProjectV2FieldValue!) {
     updateProjectV2ItemFieldValue(input: { projectId: $project, itemId: $item, fieldId: $field, value: $value }) {
       clientMutationId
     }
   }
-`;
-export const CLEAR_PROJECT_FIELD = `
-  mutation($project: ID!, $item: ID!, $field: ID!) {
+`);
+export const CLEAR_PROJECT_FIELD = graphql(`
+  mutation ClearProjectField($project: ID!, $item: ID!, $field: ID!) {
     clearProjectV2ItemFieldValue(input: { projectId: $project, itemId: $item, fieldId: $field }) { clientMutationId }
   }
-`;
+`);
 
 /** A new value for one field: option ids for a select, otherwise the one value, and nothing to clear it. */
 export interface FieldChange {

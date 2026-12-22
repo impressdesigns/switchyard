@@ -6,6 +6,7 @@
 
 import { Octokit } from "@octokit/core";
 import { GraphqlResponseError } from "@octokit/graphql";
+import type { TypedDocumentString } from "./generated/graphql";
 
 export { RequestError as GitHubError } from "@octokit/request-error";
 
@@ -13,6 +14,10 @@ const API_VERSION = "2026-03-10";
 const USER_AGENT = "switchyard";
 
 /** Reads and writes with one person's token, so GitHub shows and records things as them. */
+type AnyDocument = TypedDocumentString<unknown, never>;
+type ResultOf<Document> = Document extends TypedDocumentString<infer Result, infer _> ? Result : never;
+type VariablesOf<Document> = Document extends TypedDocumentString<infer _, infer Variables> ? Variables : never;
+
 export class GitHub {
   private constructor(private readonly octokit: Octokit) {}
 
@@ -34,15 +39,19 @@ export class GitHub {
    * is still used: what it withheld, such as a field the caller may not read,
    * comes back empty.
    */
-  async graphql<T>(query: string, variables: Record<string, unknown>, partial = false): Promise<T> {
+  async graphql<Document extends AnyDocument>(
+    document: Document,
+    variables: VariablesOf<Document>,
+    partial = false,
+  ): Promise<ResultOf<Document>> {
     try {
-      return await this.octokit.graphql<T>(query, variables);
+      return await this.octokit.graphql(document.toString(), variables as Record<string, unknown>);
     } catch (error) {
       if (!(error instanceof GraphqlResponseError)) throw error;
       const messages = (error.errors ?? []).map((each) => each.message).join("; ");
       if (partial && error.data) {
         console.warn("GitHub answered in part:", messages);
-        return error.data as T;
+        return error.data as ResultOf<Document>;
       }
       throw new Error(`GitHub refused the request: ${messages || "no data"}`);
     }

@@ -4,7 +4,7 @@ import { bindings, defineConfig } from "cf/config";
 declare const process: { env: Record<string, string | undefined> };
 
 // A deployment's own values come from the build's environment, so the
-// repository names no organization or domain. See the README.
+// repository names no organization or domain. See docs/setup.md.
 const domain = process.env.SWITCHYARD_DOMAIN;
 
 export default defineConfig({

@@ -42,6 +42,7 @@ for (const column of document.querySelectorAll(".column")) {
         projectId: document.body.dataset.project,
         fieldId: document.body.dataset.field,
         optionId: column.dataset.option,
+        iteration: document.body.dataset.iteration === "true",
       }),
     }).catch(() => undefined);
     card.classList.remove("busy");

@@ -1,0 +1,71 @@
+.roadmap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 13px;
+  scrollbar-width: thin;
+}
+.roadmap-row {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+.roadmap-name {
+  position: sticky;
+  left: 0;
+  flex: 0 0 320px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.roadmap-name a:hover {
+  text-decoration: underline;
+}
+.roadmap-track {
+  position: relative;
+  flex: none;
+  min-height: 30px;
+}
+.roadmap-scale {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  color: var(--muted);
+}
+.roadmap-group,
+.roadmap-group .roadmap-name {
+  background: var(--bg);
+  font-size: 14px;
+}
+.roadmap-count {
+  color: var(--muted);
+  font-weight: normal;
+}
+.roadmap-month {
+  position: absolute;
+  top: 6px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+}
+.roadmap-today {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-left: 2px solid var(--current);
+}
+.roadmap-bar {
+  position: absolute;
+  top: 7px;
+  height: 16px;
+  border-radius: var(--radius-small);
+  background: var(--accent);
+}

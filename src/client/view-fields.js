@@ -1,8 +1,8 @@
 // @ts-check
 // Which fields a board's cards show. The choice is this browser's own, kept
-// per project.
+// per view of a project.
 
-const viewKey = `switchyard.view.${document.body.dataset.project}`;
+const viewKey = `switchyard.view.${document.body.dataset.project}.${document.body.dataset.view}`;
 
 /** @type {Record<string, boolean>} */
 let view = {};

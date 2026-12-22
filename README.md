@@ -7,7 +7,7 @@ GitHub is the only data store: every page is read from the GitHub API and every
 change is written straight back to it.
 
 Today it shows, for each organization the GitHub App is installed on, a
-dashboard of open work and every project as a board. Drag a card to another
+dashboard of open work and every project with its saved views, as a board, a table or a roadmap. Drag a card to another
 column and the project's field changes on GitHub.
 
 - [Set up and deploy](docs/setup.md)

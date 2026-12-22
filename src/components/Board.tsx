@@ -57,9 +57,11 @@ export function BoardCard({ card, column, columnField }: BoardCardProps) {
       <Pills>
         {column.optionId ? <Pill text={column.name} color={column.color} field={columnField} /> : null}
         {card.type ? <Pill {...card.type} field="Type" /> : null}
-        {card.fields.map((value) => (
-          <Pill {...value} />
-        ))}
+        {card.fields
+          .filter((value) => value.field !== columnField)
+          .map((value) => (
+            <Pill {...value} />
+          ))}
         {card.labels.map((label) => (
           <Pill {...label} field="Labels" />
         ))}

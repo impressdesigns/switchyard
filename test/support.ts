@@ -9,7 +9,7 @@ export const issue = {
   id: "PVTI_1",
   type: "ISSUE",
   isArchived: false,
-  fieldValueByName: { optionId: "b" },
+  fieldValues: { nodes: [{ name: "Done", color: "PURPLE", optionId: "b", field: { name: "Status" } }] },
   content: {
     title: "Ship <the> thing",
     number: 5,
@@ -23,7 +23,6 @@ export const draft = {
   id: "PVTI_2",
   type: "DRAFT_ISSUE",
   isArchived: false,
-  fieldValueByName: null,
   content: { title: "An idea" },
 };
 export const archived = { ...issue, id: "PVTI_3", isArchived: true, content: { ...issue.content, title: "Old news" } };
@@ -35,12 +34,57 @@ export function page(nodes: unknown[], next: string | null) {
         projectV2: {
           id: "PVT_1",
           title: "Roadmap",
-          field: {
-            id: "PVTSSF_1",
-            name: "Status",
-            options: [
-              { id: "a", name: "Todo", color: "GREEN" },
-              { id: "b", name: "Done", color: "PURPLE" },
+          number: 1,
+          viewerCanUpdate: true,
+          fields: {
+            nodes: [
+              { id: "PVTF_0", name: "Title", dataType: "TITLE" },
+              { id: "PVTF_1", name: "Assignees", dataType: "ASSIGNEES" },
+              {
+                id: "PVTSSF_1",
+                name: "Status",
+                dataType: "SINGLE_SELECT",
+                options: [
+                  { id: "a", name: "Todo", color: "GREEN" },
+                  { id: "b", name: "Done", color: "PURPLE" },
+                ],
+              },
+              { id: "PVTF_2", name: "Estimate", dataType: "NUMBER" },
+              {
+                id: "PVTIF_1",
+                name: "Iteration",
+                dataType: "ITERATION",
+                configuration: {
+                  iterations: [{ id: "it4", title: "Sprint 4", startDate: "2026-01-05", duration: 14 }],
+                  completedIterations: [],
+                },
+              },
+            ],
+          },
+          views: {
+            nodes: [
+              {
+                id: "PVTV_1",
+                number: 1,
+                name: "Board",
+                layout: "BOARD_LAYOUT",
+                filter: "",
+                fields: { nodes: [] },
+                groupByFields: { nodes: [] },
+                verticalGroupByFields: { nodes: [{ name: "Status" }] },
+                sortByFields: { nodes: [] },
+              },
+              {
+                id: "PVTV_2",
+                number: 2,
+                name: "Everything",
+                layout: "TABLE_LAYOUT",
+                filter: "is:open",
+                fields: { nodes: [{ name: "Title" }, { name: "Status" }] },
+                groupByFields: { nodes: [{ name: "Status" }] },
+                verticalGroupByFields: { nodes: [] },
+                sortByFields: { nodes: [{ direction: "DESC", field: { name: "Estimate" } }] },
+              },
             ],
           },
           items: { pageInfo: { hasNextPage: next !== null, endCursor: next }, nodes },
@@ -607,6 +651,8 @@ export function fakeGitHub(
       });
     }
     if (board) return Response.json(board[0]);
+    // The project's own details come in one answer; only its items come in pages.
+    if (!body.query.includes("items(")) return Response.json(page([], null));
     return Response.json(body.variables.after ? page([draft, archived], null) : page([issue], "cursor-1"));
   };
 }

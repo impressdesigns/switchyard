@@ -1,6 +1,19 @@
 import { expect, test } from "vitest";
 import app from "../src/index";
-import { context, cookies, env, fakeGitHub, goodMove, issue, move, page, redirect, signIn, visit } from "./support";
+import {
+  context,
+  cookies,
+  draft,
+  env,
+  fakeGitHub,
+  goodMove,
+  issue,
+  move,
+  page,
+  redirect,
+  signIn,
+  visit,
+} from "./support";
 
 test("the board shows each card under its column, across pages", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
@@ -18,8 +31,8 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
     ...issue,
     fieldValues: {
       nodes: [
-        { name: "Done", color: "GREEN", field: { name: "Status" } },
-        { title: "Sprint 4", field: { name: "Iteration" } },
+        { name: "Done", color: "GREEN", optionId: "b", field: { name: "Status" } },
+        { title: "Sprint 4", iterationId: "it4", startDate: "2026-01-05", duration: 14, field: { name: "Iteration" } },
         {},
       ],
     },
@@ -93,7 +106,12 @@ test("moving a card writes the option to GitHub", async () => {
   expect(response.status).toBe(200);
   expect(sent).toHaveLength(1);
   expect(sent[0]?.query).toContain("updateProjectV2ItemFieldValue");
-  expect(sent[0]?.variables).toEqual({ project: "PVT_1", item: "PVTI_1", field: "PVTSSF_1", option: "a" });
+  expect(sent[0]?.variables).toEqual({
+    project: "PVT_1",
+    item: "PVTI_1",
+    field: "PVTSSF_1",
+    value: { singleSelectOptionId: "a" },
+  });
 });
 
 test("moving a card to the column with no value clears it", async () => {
@@ -146,4 +164,74 @@ test("nobody moves a card without signing in", async () => {
 
   expect((await move(goodMove, "http://localhost")).status).toBe(401);
   expect(sent).toHaveLength(0);
+});
+
+test("a saved table view lists its items in groups, with the view's own filter and sort", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  const estimated = (id: string, title: string, estimate: number, option: string) => ({
+    ...issue,
+    id,
+    fieldValues: {
+      nodes: [
+        { name: option === "a" ? "Todo" : "Done", color: "GREEN", optionId: option, field: { name: "Status" } },
+        { number: estimate, field: { name: "Estimate" } },
+      ],
+    },
+    content: { ...issue.content, title },
+  });
+  const rows = [estimated("PVTI_7", "Small one", 1, "b"), estimated("PVTI_8", "Big one", 8, "b"), draft];
+  globalThis.fetch = fakeGitHub(sent, [page(rows, null)]) as typeof fetch;
+
+  const html = await (await visit("/orgs/example/projects/1/views/2")).text();
+
+  expect(sent.at(-1)?.variables.filter).toBe("is:open");
+  expect(html).toContain("<table>");
+  expect(html.indexOf("Big one")).toBeLessThan(html.indexOf("Small one"));
+  expect(html.indexOf("Small one")).toBeLessThan(html.indexOf("No Status"));
+  expect(html).toContain('href="/orgs/example/projects/1/views/1"');
+});
+
+test("the address changes how a view is laid out, and slices it by a field", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent, [page([issue, draft], null)]) as typeof fetch;
+
+  const html = await (
+    await visit("/orgs/example/projects/1?layout=table&q=label%3Abug&group=&slice=Status&only=Done")
+  ).text();
+
+  expect(sent.at(-1)?.variables.filter).toBe("label:bug");
+  expect(html).toContain("Ship &lt;the&gt; thing");
+  expect(html).not.toContain("An idea");
+  expect(html).toContain("only=Done");
+  expect((await visit("/orgs/example/projects/1/views/9")).status).toBe(404);
+});
+
+test("a board whose columns are iterations moves a card by its iteration", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const cookie = await signIn();
+  const html = await (await visit("/orgs/example/projects/1?columns=Iteration")).text();
+  expect(html).toContain("Sprint 4");
+  expect(html).toContain('data-iteration="true"');
+
+  sent.length = 0;
+  await move({ projectId: "PVT_1", fieldId: "PVTIF_1", optionId: "it4", iteration: true }, "http://localhost", cookie);
+  expect(sent[0]?.variables.value).toEqual({ iterationId: "it4" });
+});
+
+test("a roadmap draws each item over the days its iteration covers", async () => {
+  const planned = {
+    ...issue,
+    fieldValues: {
+      nodes: [
+        { title: "Sprint 4", iterationId: "it4", startDate: "2026-01-05", duration: 14, field: { name: "Iteration" } },
+      ],
+    },
+  };
+  globalThis.fetch = fakeGitHub([], [page([planned, draft], null)]) as typeof fetch;
+
+  const html = await (await visit("/orgs/example/projects/1?layout=roadmap")).text();
+
+  expect(html).toContain("2026-01-05 to 2026-01-18");
+  expect(html).toContain("An idea");
 });

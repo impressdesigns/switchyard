@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fakeGitHub, visit } from "./support";
+import { edit, fakeGitHub, visit } from "./support";
 
 test("an issue's page shows what GitHub holds for it", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
@@ -33,6 +33,10 @@ test("an issue's page shows what GitHub holds for it", async () => {
   }
   expect(page).not.toContain("Buy things");
   expect(page.match(/class="side-none"/g)).toHaveLength(2);
+  // Milestone is the one part octocat may not change here.
+  expect(page.match(/<summary>Edit<\/summary>/g)).toHaveLength(6);
+  expect(page).toContain('name="was:F_2" value="2026-02-03"');
+  expect(page).not.toContain("PF_0");
 });
 
 test("an artifact's own HTML is kept inside a frame that runs nothing", async () => {
@@ -49,4 +53,70 @@ test("an issue that is not there is not found, and a board card opens the issue 
 
   expect((await visit("/orgs/example/app/issues/6")).status).toBe(404);
   expect(await (await visit("/orgs/example/projects/1")).text()).toContain('href="/orgs/example/app/issues/5"');
+});
+
+test("the side column's forms write only what changed, each to its own place", async () => {
+  const sent: Parameters<typeof fakeGitHub>[0] = [];
+  globalThis.fetch = fakeGitHub(sent) as typeof fetch;
+  const writes = async (fields: [string, string][]) => {
+    const response = await edit(fields);
+    expect(response.headers.get("Location")).toBe("/orgs/example/app/issues/5");
+    return sent.filter((each) => each.query.includes("mutation")).map((each) => each.variables);
+  };
+
+  expect((await edit([["what", "labels"]], "https://elsewhere.example")).status).toBe(403);
+  expect(sent.filter((each) => each.query.includes("mutation"))).toHaveLength(0);
+
+  expect(
+    await writes([
+      ["what", "labels"],
+      ["issue", "I_5"],
+      ["id", "L_1"],
+    ]),
+  ).toEqual([{ input: { id: "I_5", labelIds: ["L_1"] } }]);
+
+  sent.length = 0;
+  expect(
+    await writes([
+      ["what", "type"],
+      ["issue", "I_5"],
+      ["id", ""],
+    ]),
+  ).toEqual([{ issue: "I_5", type: null }]);
+
+  sent.length = 0;
+  expect(
+    await writes([
+      ["what", "fields"],
+      ["issue", "I_5"],
+      ["field", "F_1"],
+      ["kind:F_1", "single"],
+      ["was:F_1", "O_1"],
+      ["value:F_1", "O_1"],
+      ["field", "F_2"],
+      ["kind:F_2", "date"],
+      ["was:F_2", "2026-02-03"],
+      ["value:F_2", ""],
+    ]),
+  ).toEqual([{ issue: "I_5", fields: [{ fieldId: "F_2", delete: true }] }]);
+
+  sent.length = 0;
+  expect(
+    await writes([
+      ["what", "project"],
+      ["project", "PVT_1"],
+      ["item", "PVTI_1"],
+      ["field", "PF_1"],
+      ["kind:PF_1", "text"],
+      ["was:PF_1", "Old note"],
+      ["value:PF_1", ""],
+      ["field", "PF_2"],
+      ["kind:PF_2", "iteration"],
+      ["was:PF_2", ""],
+      ["value:PF_2", "it1"],
+    ]),
+  ).toEqual([
+    { project: "PVT_1", item: "PVTI_1", field: "PF_1" },
+    { project: "PVT_1", item: "PVTI_1", field: "PF_2", value: { iterationId: "it1" } },
+  ]);
 });

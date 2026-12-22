@@ -1,4 +1,5 @@
 import { Avatar } from "../components/Avatar";
+import { ChooseMany, ChooseOne, EditForm, FieldEditor } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Pill, Pills } from "../components/Pill";
@@ -6,6 +7,7 @@ import { Progress } from "../components/Progress";
 import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
+import type { Editing } from "../github/issue-editing";
 import type { Artifact, Comment, Issue, Linked } from "../github/issues";
 import type { Person } from "../github/projects";
 
@@ -94,11 +96,33 @@ function ArtifactEntry({ artifact }: { artifact: Artifact }) {
   );
 }
 
-function Side({ issue }: { issue: Issue }) {
+function Side({ issue, editing, path }: { issue: Issue; editing: Editing; path: string }) {
+  const action = `${path}/edit`;
+  const hidden = { issue: issue.id };
   return (
     <>
-      <SideItem title="Assignees">{issue.assignees.length > 0 ? <People people={issue.assignees} /> : null}</SideItem>
-      <SideItem title="Labels">
+      <SideItem
+        title="Assignees"
+        edit={
+          editing.assignees ? (
+            <EditForm action={action} what="assignees" hidden={hidden}>
+              <ChooseMany name="id" {...editing.assignees} />
+            </EditForm>
+          ) : null
+        }
+      >
+        {issue.assignees.length > 0 ? <People people={issue.assignees} /> : null}
+      </SideItem>
+      <SideItem
+        title="Labels"
+        edit={
+          editing.labels ? (
+            <EditForm action={action} what="labels" hidden={hidden}>
+              <ChooseMany name="id" {...editing.labels} />
+            </EditForm>
+          ) : null
+        }
+      >
         {issue.labels.length > 0 ? (
           <Pills>
             {issue.labels.map((label) => (
@@ -107,8 +131,42 @@ function Side({ issue }: { issue: Issue }) {
           </Pills>
         ) : null}
       </SideItem>
-      <SideItem title="Type">{issue.type ? <Pill {...issue.type} /> : null}</SideItem>
-      <SideItem title="Fields">
+      <SideItem
+        title="Status"
+        edit={
+          editing.status ? (
+            <EditForm action={action} what="status" hidden={hidden}>
+              <ChooseOne name="id" label="Status" clearable={false} {...editing.status} />
+            </EditForm>
+          ) : null
+        }
+      >
+        {issue.status}
+      </SideItem>
+      <SideItem
+        title="Type"
+        edit={
+          editing.type ? (
+            <EditForm action={action} what="type" hidden={hidden}>
+              <ChooseOne name="id" label="Type" {...editing.type} />
+            </EditForm>
+          ) : null
+        }
+      >
+        {issue.type ? <Pill {...issue.type} /> : null}
+      </SideItem>
+      <SideItem
+        title="Fields"
+        edit={
+          editing.fields && editing.fields.length > 0 ? (
+            <EditForm action={action} what="fields" hidden={hidden}>
+              {editing.fields.map((field) => (
+                <FieldEditor field={field} />
+              ))}
+            </EditForm>
+          ) : null
+        }
+      >
         {issue.fields.length > 0 ? (
           <Pills>
             {issue.fields.map((field) => (
@@ -131,7 +189,34 @@ function Side({ issue }: { issue: Issue }) {
             ))
           : null}
       </SideItem>
-      <SideItem title="Milestone">{issue.milestone}</SideItem>
+      {editing.projects
+        .filter((project) => project.fields.length > 0)
+        .map((project) => (
+          <SideItem
+            title={`${project.title} fields`}
+            edit={
+              <EditForm action={action} what="project" hidden={{ project: project.projectId, item: project.itemId }}>
+                {project.fields.map((field) => (
+                  <FieldEditor field={field} />
+                ))}
+              </EditForm>
+            }
+          >
+            {project.fields.filter((field) => field.current.length > 0).length} of {project.fields.length} set
+          </SideItem>
+        ))}
+      <SideItem
+        title="Milestone"
+        edit={
+          editing.milestone ? (
+            <EditForm action={action} what="milestone" hidden={hidden}>
+              <ChooseOne name="id" label="Milestone" {...editing.milestone} />
+            </EditForm>
+          ) : null
+        }
+      >
+        {issue.milestone}
+      </SideItem>
       <SideItem title="Parent">{issue.parent ? <LinkedList items={[issue.parent]} /> : null}</SideItem>
       <SideItem title="Blocked by">
         {issue.blockedBy.length > 0 ? <LinkedList items={issue.blockedBy} /> : null}
@@ -162,7 +247,14 @@ function Side({ issue }: { issue: Issue }) {
   );
 }
 
-export function IssuePage({ issue, viewer, path }: { issue: Issue; viewer: Viewer; path: string }) {
+interface IssuePageProps {
+  issue: Issue;
+  editing: Editing;
+  viewer: Viewer;
+  path: string;
+}
+
+export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
   const state = issue.stateReason && issue.state === "CLOSED" ? words(issue.stateReason) : words(issue.state);
   return (
     <Layout title={`${issue.title} · ${issue.repository} #${issue.number}`} viewer={viewer} path={path} width="wide">
@@ -188,7 +280,7 @@ export function IssuePage({ issue, viewer, path }: { issue: Issue; viewer: Viewe
           </a>
         </div>
       </header>
-      <WithSide side={<Side issue={issue} />}>
+      <WithSide side={<Side issue={issue} editing={editing} path={path} />}>
         <section class="panel">
           <div class="comment-head">
             {issue.author ? <Avatar src={issue.author.avatarUrl} size="small" /> : null}

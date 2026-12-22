@@ -1,0 +1,35 @@
+.list-filter {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.list-filter .field {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.list-ready {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: var(--gap);
+  font-size: 13px;
+  color: var(--muted);
+}
+.list-ready a:hover,
+.list-ready a[aria-current] {
+  color: var(--text);
+}
+.list-ready a[aria-current] {
+  font-weight: 600;
+}
+.new-issue {
+  padding-top: var(--gap);
+}
+.list-filter .button {
+  display: inline-flex;
+  align-items: center;
+}
+.list-next {
+  display: inline-block;
+}

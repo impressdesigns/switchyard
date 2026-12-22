@@ -11,7 +11,11 @@ export interface Viewer {
 }
 
 /** The sections of the site, in the order the navigation lists them. */
-const SECTIONS = [{ name: "Projects", path: "/projects" }] as const;
+const SECTIONS = [
+  { name: "Issues", path: "/issues" },
+  { name: "Pull requests", path: "/pulls" },
+  { name: "Projects", path: "/projects" },
+] as const;
 
 // Past this many, the organization menu gets a box to find one by name.
 const MANY = 8;

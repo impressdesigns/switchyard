@@ -18,8 +18,6 @@ export interface WorkList {
   /** How many GitHub found; the list holds only the most recently updated. */
   total: number;
   items: WorkItem[];
-  /** The same search on GitHub, for the rest. Absent when the list took more than one search. */
-  url?: string;
 }
 
 const ITEM = `
@@ -60,7 +58,7 @@ interface ListAnswer {
   nodes: (ListNode | null)[];
 }
 
-function toList(answer: ListAnswer | undefined | null, query: string): WorkList {
+function toList(answer: ListAnswer | undefined | null): WorkList {
   const items: WorkItem[] = [];
   for (const node of answer?.nodes ?? []) {
     if (!node?.title || node.number === undefined || !node.url) continue;
@@ -76,11 +74,7 @@ function toList(answer: ListAnswer | undefined | null, query: string): WorkList 
       updatedAt: node.updatedAt ?? "",
     });
   }
-  return {
-    total: answer?.issueCount ?? 0,
-    items,
-    url: `https://github.com/search?type=issues&q=${encodeURIComponent(query)}`,
-  };
+  return { total: answer?.issueCount ?? 0, items };
 }
 
 export interface Work {
@@ -145,9 +139,9 @@ export async function work(github: GitHub, orgs: string[]): Promise<Work> {
         true,
       );
       return {
-        pullRequests: toList(answer.pulls, queries.pulls),
-        reviewRequested: toList(answer.review, queries.review),
-        assigned: toList(answer.assigned, queries.assigned),
+        pullRequests: toList(answer.pulls),
+        reviewRequested: toList(answer.review),
+        assigned: toList(answer.assigned),
       };
     }),
   );

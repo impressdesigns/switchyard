@@ -50,6 +50,9 @@ export function page(nodes: unknown[], next: string | null) {
   };
 }
 
+/** Each change the stand-in was sent over REST. */
+export const rest: { method: string; path: string; body?: unknown }[] = [];
+
 /** Stands in for GitHub, and records each GraphQL request it is sent. */
 export function fakeGitHub(
   sent: { query: string; variables: Record<string, unknown>; authorization?: string | null }[],
@@ -81,6 +84,11 @@ export function fakeGitHub(
         ],
       });
     }
+    if (path.includes("/artifacts") && request.method !== "GET") {
+      const gone = request.method === "DELETE";
+      rest.push({ method: request.method, path, body: gone ? undefined : await request.json() });
+      return new Response(gone ? null : "{}", { status: gone ? 204 : 200 });
+    }
     if (path.endsWith("/artifacts")) {
       return Response.json([
         { number: 1, type: "plan", name: "Rollout plan", body: "1. Ship <it>" },
@@ -91,6 +99,10 @@ export function fakeGitHub(
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });
     if (body.query.includes("mutation")) return Response.json({ data: {} });
+    if (body.query.includes("issue(number: $number) { id }")) {
+      const { name, number } = body.variables;
+      return Response.json({ data: { repository: { issue: { id: `I_${name}_${number}` } } } });
+    }
     if (body.query.includes("viewerCanAssign")) {
       return Response.json({
         data: {
@@ -175,6 +187,7 @@ export function fakeGitHub(
         });
       }
       const other = (number: number, title: string) => ({
+        id: `I_${number}`,
         number,
         title,
         url: `https://github.com/example/app/issues/${number}`,

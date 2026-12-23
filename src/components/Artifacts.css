@@ -15,17 +15,41 @@
   border-radius: var(--radius);
   background: var(--panel);
 }
-.artifact-add {
-  border-top: 1px solid var(--line);
+.artifact-types {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
-.artifact-add > summary {
-  padding: 10px var(--gap);
-  color: var(--accent);
-  cursor: pointer;
+.artifact-types > legend {
+  float: left;
+  margin-right: 6px;
+  padding: 5px 0;
   font-size: 13px;
+  color: var(--muted);
 }
-.artifact-add > .write {
-  padding: 0 var(--gap) var(--gap);
+.artifact-type {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.artifact-type > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.artifact-type:hover {
+  background: var(--hover);
+}
+.artifact-type:has(input:checked) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.artifact-type:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
 }
 .artifact-by {
   font-size: 12px;

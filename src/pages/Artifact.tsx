@@ -1,3 +1,4 @@
+import preview from "../client/preview.js?raw";
 import { ConfirmDialog, ConfirmRow, SwapRow } from "../components/Actions";
 import { ArtifactForm, Artifacts } from "../components/Artifacts";
 import { Layout, type Viewer } from "../components/Layout";
@@ -44,7 +45,28 @@ export function ArtifactsPage({ artifacts, home, viewer, path }: ArtifactsPagePr
           <HomeLink home={home} />
         </div>
       </header>
-      <Artifacts artifacts={artifacts} path={home.path} action={`${home.path}/edit`} pull={home.pull} />
+      <Artifacts artifacts={artifacts} path={home.path} action />
+    </Layout>
+  );
+}
+
+interface NewArtifactPageProps {
+  home: Home;
+  viewer: Viewer;
+  path: string;
+}
+
+/** The form that makes an artifact. */
+export function NewArtifactPage({ home, viewer, path }: NewArtifactPageProps) {
+  return (
+    <Layout title={`New artifact · ${home.repository} #${home.number}`} viewer={viewer} path={path} scripts={[preview]}>
+      <header class="issue-head">
+        <h1 class="issue-title">New artifact</h1>
+        <div class="issue-about">
+          <HomeLink home={home} />
+        </div>
+      </header>
+      <ArtifactForm action={`${home.path}/edit`} pull={home.pull} back={home.path} />
     </Layout>
   );
 }
@@ -67,7 +89,13 @@ export function ArtifactPage({ artifact, shown, html, home, viewer, path }: Arti
   const action = `${home.path}/edit`;
   const link = artifact.type === "link" && /^https:\/\//.test(shown.body.trim()) ? shown.body.trim() : undefined;
   return (
-    <Layout title={`${shown.name} · ${home.repository} #${home.number}`} viewer={viewer} path={path} width="wide">
+    <Layout
+      title={`${shown.name} · ${home.repository} #${home.number}`}
+      viewer={viewer}
+      path={path}
+      width="wide"
+      scripts={[preview]}
+    >
       <header class="issue-head">
         <h1 class="issue-title">{shown.name}</h1>
         <div class="issue-about">

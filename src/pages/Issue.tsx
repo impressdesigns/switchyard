@@ -112,7 +112,7 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
           ) : null
         }
       >
-        {issue.status}
+        {issue.status ? <Pill text={issue.status} color={issue.statusColor} /> : null}
       </SideItem>
       <SideItem
         title="Type"
@@ -387,7 +387,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
         ) : null}
         <div class="issue-about">
           <StateMenu issue={issue} action={action} label={issue.state === "CLOSED" ? `Closed: ${state}` : "Open"} />
-          {issue.status ? <Pill text={issue.status} field="Status" /> : null}
+          {issue.status ? <Pill text={issue.status} color={issue.statusColor} field="Status" /> : null}
           {issue.locked ? <Pill text="Locked" quiet /> : null}
           {issue.pinned ? <Pill text="Pinned" quiet /> : null}
           <span>

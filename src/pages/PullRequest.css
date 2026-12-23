@@ -57,11 +57,54 @@
 .checks-fold[open] .checks-fold-mark {
   rotate: 90deg;
 }
-.merge-row {
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+.merging-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--gap);
+  border-bottom: 1px solid var(--line);
 }
-.merge-row .button,
-.write .act .button {
-  white-space: nowrap;
+.merging-mark .icon {
+  width: 24px;
+  height: 24px;
+}
+.merging-stands {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.merging-stands strong {
+  font-size: 15px;
+  color: var(--text);
+}
+.checks-rerun {
+  padding: 6px var(--gap);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.merge-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px var(--gap);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.split {
+  display: inline-flex;
+}
+.split > .button:first-of-type {
+  border-radius: var(--radius-small) 0 0 var(--radius-small);
+}
+.split-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  border-left-color: color-mix(in srgb, var(--go-text) 30%, transparent);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+}
+.menu-item-quiet {
+  color: var(--muted);
 }

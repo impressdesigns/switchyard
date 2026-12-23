@@ -4,9 +4,19 @@ import type { GitHub } from "./app";
 import { present } from "./connections";
 import { graphql } from "./generated";
 import type { MorePullTimelineQuery } from "./generated/graphql";
+import { statusColor } from "./issue-editing";
 import { type Artifact, artifacts, type Linked, type ProjectPlace, toLinked } from "./issues";
 import { type Person, type Pill, SHOWN_ELSEWHERE, toPills } from "./projects";
-import { MORE_PULL_TIMELINE, type Page, type Reaction, type TimelineItem, toReactions, toTimeline } from "./timeline";
+import {
+  type Edit,
+  MORE_PULL_TIMELINE,
+  type Page,
+  type Reaction,
+  type TimelineItem,
+  toEdits,
+  toReactions,
+  toTimeline,
+} from "./timeline";
 
 /** One check or commit status on the newest commit. */
 export interface Check {
@@ -45,6 +55,9 @@ export interface PullRequest {
   isDraft: boolean;
   /** The planning status, where the repository has them and GitHub returns one. */
   status?: string;
+  statusColor?: string;
+  /** Each time the description was changed, newest first. */
+  edits: Edit[];
   author?: Person;
   createdAt: string;
   mergedAt?: string;
@@ -99,11 +112,12 @@ export const PULL_REQUEST = graphql(`
     repository(owner: $owner, name: $name) {
       pullRequest(number: $number) {
         id title number url state isDraft createdAt mergedAt body bodyHTML
+        userContentEdits(first: 10) { nodes { editedAt editor { login } diff } }
         viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe
         locked viewerSubscription viewerDidAuthor
         author { login avatarUrl }
         mergedBy { login }
-        planningStatus { name }
+        planningStatus { name category { key } }
         baseRefName headRefName isCrossRepository headRepositoryOwner { login }
         additions deletions changedFiles
         commits { totalCount }
@@ -224,6 +238,8 @@ export async function pullRequest(
     state: found.state,
     isDraft: found.isDraft ?? false,
     status: found.planningStatus?.name,
+    statusColor: found.planningStatus ? statusColor(found.planningStatus.category.key) : undefined,
+    edits: toEdits(found.userContentEdits),
     author: found.author ?? undefined,
     createdAt: found.createdAt,
     mergedAt: found.mergedAt ?? undefined,

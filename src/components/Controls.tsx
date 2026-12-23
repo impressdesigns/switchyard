@@ -11,6 +11,7 @@ export function Menu({
   label,
   align = "right",
   round = false,
+  small = false,
   children,
 }: {
   /** A name for it that no other menu on the page has. */
@@ -19,12 +20,16 @@ export function Menu({
   align?: "left" | "right";
   /** Whether the button is drawn as a rounded badge, as a state is. */
   round?: boolean;
+  /** Whether the button is a quiet one that sits inside a row. */
+  small?: boolean;
   children?: Child;
 }) {
   return (
     <span class="menu">
       <button
-        class={round ? "button menu-button menu-button-round" : "button menu-button"}
+        class={["button menu-button", round && "menu-button-round", small && "menu-button-small"]
+          .filter(Boolean)
+          .join(" ")}
         type="button"
         popovertarget={id}
         style={`anchor-name: --${id}`}

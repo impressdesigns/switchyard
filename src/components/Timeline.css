@@ -147,3 +147,24 @@
   gap: 8px;
   padding: 0 var(--gap) var(--gap);
 }
+.edits-open {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+}
+.edit-text {
+  width: min(720px, 90vw);
+  max-width: none;
+}
+.edit-text pre {
+  max-height: 60vh;
+  margin: 0 0 16px;
+  padding: 12px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  background: var(--control);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}

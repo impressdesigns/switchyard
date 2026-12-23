@@ -2,6 +2,7 @@ import type { Child } from "hono/jsx";
 import type { Choice, EditableField, EditableProject } from "../github/issue-editing";
 import type { Pill as PillValue } from "../github/projects";
 import { Avatar } from "./Avatar";
+import { Icon } from "./Icon";
 import { colorOf, Pill, Pills } from "./Pill";
 import { SideGroup, SideItem } from "./Side";
 
@@ -75,7 +76,7 @@ function ChoiceLabel({ choice }: { choice: Choice }) {
 }
 
 // Past this many choices, a list gets a box to find one by name.
-const MANY = 6;
+const MANY = 10;
 
 /** The choices of a list as rows, under a box that narrows them when there are many. */
 function Choices({ options, children }: { options: Choice[]; children?: Child }) {
@@ -112,21 +113,28 @@ interface PickOneProps {
   clearable?: boolean;
 }
 
-/** One of the choices, or none, as rows of a picker. */
+/** One of the choices, or none, each drawn as a pill. Picking one is the whole act: there is no button to mark. */
 export function PickOne({ name, options, current, clearable = true }: PickOneProps) {
   const chosen = current[0] ?? "";
   return (
     <Choices options={options}>
       {clearable ? (
-        <label data-name="none">
+        <label class="pick" data-name="none">
           <input type="radio" name={name} value="" checked={!chosen} />
           <span class="choice-none">None</span>
+          <Icon name="check" />
         </label>
       ) : null}
       {options.map((choice) => (
-        <label data-name={choice.name.toLowerCase()}>
+        <label class="pick" data-name={choice.name.toLowerCase()}>
           <input type="radio" name={name} value={choice.id} checked={choice.id === chosen} />
-          <ChoiceLabel choice={choice} />
+          <span class="choice">
+            <span class="choice-name">
+              <Pill text={choice.name} color={choice.color} />
+            </span>
+            {choice.description ? <span class="choice-about">{choice.description}</span> : null}
+          </span>
+          <Icon name="check" />
         </label>
       ))}
     </Choices>

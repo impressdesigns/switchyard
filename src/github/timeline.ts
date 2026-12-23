@@ -10,12 +10,32 @@ export interface Reaction {
   mine: boolean;
 }
 
+/** One change to a comment or description: who made it, when, and the text it left. */
+export interface Edit {
+  at: string;
+  by?: string;
+  text: string;
+}
+
+interface EditNodes {
+  nodes?: ({ editedAt: string; editor?: { login: string } | null; diff?: string | null } | null)[] | null;
+}
+
+/** The changes GitHub keeps for a comment. One that was only written, never changed, has none to show. */
+export function toEdits(edits: EditNodes | null | undefined): Edit[] {
+  const kept = (edits?.nodes ?? []).flatMap((each) =>
+    each ? [{ at: each.editedAt, by: each.editor?.login, text: each.diff ?? "" }] : [],
+  );
+  return kept.length > 1 ? kept : [];
+}
+
 export interface Comment {
   kind: "comment";
   id: string;
   author?: Person;
   createdAt: string;
-  edited: boolean;
+  /** Each time it was changed, newest first. Empty when it never was. */
+  edits: Edit[];
   /** The Markdown as written, for editing. */
   body: string;
   /** HTML as GitHub renders and sanitizes it. */
@@ -75,6 +95,7 @@ graphql(`
     __typename
     ... on IssueComment {
       id createdAt lastEditedAt body bodyHTML isMinimized minimizedReason isPinned
+      userContentEdits(first: 10) { nodes { editedAt editor { login } diff } }
       author { ...Actor }
       viewerCanUpdate viewerCanDelete viewerCanMinimize viewerCanUnminimize viewerCanReact viewerCanPin
       ...Reactions
@@ -214,6 +235,7 @@ export interface TimelineNode {
   id?: string | null;
   createdAt?: string | null;
   lastEditedAt?: string | null;
+  userContentEdits?: EditNodes | null;
   body?: string | null;
   bodyHTML?: string | null;
   isMinimized?: boolean | null;
@@ -500,7 +522,7 @@ export function toTimeline(nodes: (TimelineNode | null)[], issueNumber: number):
         id: node.id,
         author: node.author ?? undefined,
         createdAt: node.createdAt,
-        edited: Boolean(node.lastEditedAt),
+        edits: toEdits(node.userContentEdits),
         body: node.body ?? "",
         bodyHTML: node.bodyHTML ?? "",
         hidden: node.isMinimized ? (node.minimizedReason ?? "hidden") : undefined,

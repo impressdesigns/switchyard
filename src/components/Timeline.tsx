@@ -1,5 +1,5 @@
 import type { Child } from "hono/jsx";
-import type { Comment, Event, Part, Reaction, Review, TimelineItem } from "../github/timeline";
+import type { Comment, Edit, Event, Part, Reaction, Review, TimelineItem } from "../github/timeline";
 import { ActionMenu, ActionRow, ConfirmDialog, ConfirmRow, SwapRow } from "./Actions";
 import { Avatar } from "./Avatar";
 import { Act } from "./Editors";
@@ -24,6 +24,53 @@ const HIDE_REASONS = ["OUTDATED", "RESOLVED", "DUPLICATE", "OFF_TOPIC", "LOW_QUA
 /** An id from GitHub as a name a menu on the page can go by. */
 function named(start: string, id: string): string {
   return `${start}-${id.replace(/[^A-Za-z0-9]+/g, "-")}`;
+}
+
+/** "edited" in a comment's bar: a menu of each change, which opens the text that change left. */
+function Edits({ id, edits }: { id: string; edits: Edit[] }) {
+  if (edits.length === 0) return null;
+  return (
+    <>
+      <button class="link edits-open" type="button" popovertarget={id} style={`anchor-name: --${id}`}>
+        edited
+        <Icon name="triangle-down" />
+      </button>
+      <div id={id} popover="auto" class="menu-items menu-items-left" style={`position-anchor: --${id}`}>
+        {edits.map((edit, index) => (
+          <button class="menu-item" type="button" data-opens={`${id}-${index}`}>
+            <span class="choice">
+              <span class="choice-name">{edit.by ?? "ghost"}</span>
+              <span class="choice-about">
+                {index === edits.length - 1 ? "wrote it" : "edited"} {day(edit.at)}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** The dialogs an Edits menu opens. They go outside the comment's bar, and outside any menu. */
+function EditTexts({ id, edits }: { id: string; edits: Edit[] }) {
+  return (
+    <>
+      {edits.map((edit, index) => (
+        <dialog id={`${id}-${index}`} class="confirm edit-text">
+          <p>
+            <strong>{edit.by ?? "ghost"}</strong> {index === edits.length - 1 ? "wrote it" : "edited"}{" "}
+            <time datetime={edit.at}>{day(edit.at)}</time>
+          </p>
+          <pre>{edit.text}</pre>
+          <form class="confirm-row" method="dialog">
+            <button class="button" type="submit">
+              Close
+            </button>
+          </form>
+        </dialog>
+      ))}
+    </>
+  );
 }
 
 /** The "..." at the end of a comment's bar, and the menu of rows it opens. */
@@ -175,6 +222,7 @@ interface OpeningProps {
   body: string;
   bodyHTML: string;
   reactions: Reaction[];
+  edits: Edit[];
   can: { update: boolean; react: boolean };
   action: string;
   /** The signed-in person's login. */
@@ -182,7 +230,8 @@ interface OpeningProps {
 }
 
 /** The description an issue or pull request opens with, drawn as its first comment. */
-export function Opening({ subject, author, createdAt, body, bodyHTML, reactions, can, action, login }: OpeningProps) {
+export function Opening(props: OpeningProps) {
+  const { subject, author, createdAt, body, bodyHTML, reactions, edits, can, action, login } = props;
   return (
     <section class="panel comment">
       <div class="comment-head">
@@ -190,6 +239,7 @@ export function Opening({ subject, author, createdAt, body, bodyHTML, reactions,
         <strong>{author?.login ?? "ghost"}</strong>
         <span>opened this</span>
         <time datetime={createdAt}>{day(createdAt)}</time>
+        <Edits id="edits-opening" edits={edits} />
         {author?.login === login ? <Pill text="You" quiet /> : null}
         {can.update ? (
           <More id="more-opening" title="Change the description">
@@ -197,6 +247,7 @@ export function Opening({ subject, author, createdAt, body, bodyHTML, reactions,
           </More>
         ) : null}
       </div>
+      <EditTexts id="edits-opening" edits={edits} />
       <div id="opening-shown">
         <Prose html={bodyHTML} />
         <Reactions action={action} subject={subject} reactions={reactions} can={can.react} />
@@ -232,7 +283,7 @@ function CommentEntry({ comment, action, login }: { comment: Comment; action: st
         <strong>{comment.author?.login ?? "ghost"}</strong>
         <span>commented</span>
         <time datetime={comment.createdAt}>{day(comment.createdAt)}</time>
-        {comment.edited ? <span>· edited</span> : null}
+        <Edits id={named("edits", comment.id)} edits={comment.edits} />
         {comment.author?.login === login ? <Pill text="You" quiet /> : null}
         {comment.pinned ? <Pill text="Pinned" quiet /> : null}
         {any ? (
@@ -267,6 +318,7 @@ function CommentEntry({ comment, action, login }: { comment: Comment; action: st
           </More>
         ) : null}
       </div>
+      <EditTexts id={named("edits", comment.id)} edits={comment.edits} />
       {can.delete ? (
         <ConfirmDialog
           id={remove}

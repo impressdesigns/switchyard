@@ -47,6 +47,22 @@ for (const button of document.querySelectorAll("button[data-opens]")) {
   });
 }
 
+// A button marked this way swaps one part of the page for another, as Edit swaps a comment for its box.
+for (const button of document.querySelectorAll("button[data-shows]")) {
+  if (!(button instanceof HTMLButtonElement)) continue;
+  button.addEventListener("click", () => {
+    const shown = document.getElementById(button.dataset.shows ?? "");
+    const hidden = document.getElementById(button.dataset.hides ?? "");
+    if (!shown || !hidden) return;
+    hidden.hidden = true;
+    shown.hidden = false;
+    const menu = button.closest("[popover]");
+    if (menu instanceof HTMLElement) menu.hidePopover();
+    const first = shown.querySelector("textarea, input:not([type=hidden])");
+    if (first instanceof HTMLElement) first.focus();
+  });
+}
+
 // A browser without anchor positioning is told where each menu hangs.
 if (!CSS.supports("anchor-name: --menu")) {
   for (const menu of document.querySelectorAll(".menu-items[popover]")) {

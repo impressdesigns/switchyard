@@ -13,15 +13,15 @@ import {
   PickOne,
   ProjectFields,
 } from "../components/Editors";
+import { Icon } from "../components/Icon";
 import { Layout, type Viewer } from "../components/Layout";
 import { LinkedList, People } from "../components/Linked";
 import { Panel } from "../components/Panel";
 import { Pill, Pills } from "../components/Pill";
 import { Progress } from "../components/Progress";
-import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { Reactions, Timeline, Write } from "../components/Timeline";
+import { Opening, Timeline, Write } from "../components/Timeline";
 import { day, words } from "../components/words";
 import type { Editing } from "../github/issue-editing";
 import type { Issue, Linked } from "../github/issues";
@@ -356,21 +356,34 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
       scripts={[preview]}
     >
       <header class="issue-head">
-        <h1 class="issue-title">
+        <h1 class="issue-title" id="title-shown">
           {issue.title} <span class="issue-number">#{issue.number}</span>
+          {issue.can.update ? (
+            <button
+              class="icon-button"
+              type="button"
+              title="Edit the title"
+              data-shows="title-edit"
+              data-hides="title-shown"
+            >
+              <Icon name="pencil" label="Edit the title" />
+            </button>
+          ) : null}
         </h1>
         {issue.can.update ? (
-          <details class="issue-edit">
-            <summary>Edit title</summary>
-            <form class="write" method="post" action={action}>
+          <div class="title-edit" id="title-edit" hidden>
+            <form class="act" method="post" action={action}>
               <input type="hidden" name="what" value="title" />
               <input type="hidden" name="issue" value={issue.id} />
               <input class="field" name="title" value={issue.title} aria-label="Title" required />
-              <button class="button" type="submit">
+              <button class="button button-go" type="submit">
                 Save
               </button>
+              <button class="button" type="button" data-shows="title-shown" data-hides="title-edit">
+                Cancel
+              </button>
             </form>
-          </details>
+          </div>
         ) : null}
         <div class="issue-about">
           <StateMenu issue={issue} action={action} label={issue.state === "CLOSED" ? `Closed: ${state}` : "Open"} />
@@ -388,25 +401,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
         </div>
       </header>
       <WithSide side={<Side issue={issue} editing={editing} path={path} login={viewer.person.login} />}>
-        <section class="panel">
-          <div class="comment-head">
-            {issue.author ? <Avatar src={issue.author.avatarUrl} size="small" /> : null}
-            <strong>{issue.author?.login ?? "ghost"}</strong>
-            <time datetime={issue.createdAt}>{day(issue.createdAt)}</time>
-            {issue.can.update ? (
-              <details class="more more-end">
-                <summary class="button" title="Change the description">
-                  …
-                </summary>
-                <div class="more-items">
-                  <Write action={action} what="body" values={hidden} body={issue.body} label="Save" optional />
-                </div>
-              </details>
-            ) : null}
-          </div>
-          <Prose html={issue.bodyHTML} />
-          <Reactions action={action} subject={issue.id} reactions={issue.reactions} can={issue.can.react} />
-        </section>
+        <Opening {...issue} subject={issue.id} action={action} login={viewer.person.login} />
         {issue.subIssues.length > 0 || issue.can.update ? (
           <Panel title="Sub-issues" count={issue.subIssues.length}>
             {issue.subIssuesSummary && issue.subIssues.length > 0 ? (
@@ -448,7 +443,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
           </Panel>
         ) : null}
         <Artifacts artifacts={issue.artifacts} action={issue.can.update ? action : undefined} />
-        <Timeline items={issue.timeline} action={action} />
+        <Timeline items={issue.timeline} action={action} login={viewer.person.login} />
         <section class="panel">
           <Write action={action} what="comment" values={hidden} label="Comment" />
         </section>

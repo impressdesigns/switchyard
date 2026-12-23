@@ -33,14 +33,24 @@
   color: var(--text);
   font-weight: 600;
 }
-.issue-edit > summary {
-  display: inline;
-  font-size: 12px;
-  color: var(--accent);
-  cursor: pointer;
+.issue-title .icon-button {
+  vertical-align: middle;
 }
-.issue-edit .write {
-  padding: 8px 0 0;
+.title-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.title-edit .act {
+  display: flex;
+}
+.title-edit .button {
+  white-space: nowrap;
+}
+.issue-about-end {
+  margin-left: auto;
+  color: var(--text);
 }
 .sub-issue {
   display: flex;

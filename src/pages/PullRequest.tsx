@@ -9,10 +9,9 @@ import { Layout, type Viewer } from "../components/Layout";
 import { LinkedList, People } from "../components/Linked";
 import { Panel } from "../components/Panel";
 import { Pill, Pills } from "../components/Pill";
-import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { Reactions, Timeline, Write } from "../components/Timeline";
+import { Opening, Timeline, Write } from "../components/Timeline";
 import { day, words } from "../components/words";
 import { type PullEditing, REVIEW_EVENTS, UPDATE_METHODS } from "../github/pull-request-editing";
 import type { Check, PullRequest } from "../github/pull-requests";
@@ -77,6 +76,11 @@ const MERGE_STATES: Record<string, string> = {
 
 const HOW: Record<string, string> = { MERGE: "Merge commit", SQUASH: "Squash", REBASE: "Rebase" };
 const VERDICTS: Record<string, string> = { COMMENT: "Comment", APPROVE: "Approve", REQUEST_CHANGES: "Request changes" };
+const VERDICT_MEANS: Record<string, string> = {
+  COMMENT: "Feedback without a verdict",
+  APPROVE: "The changes can merge",
+  REQUEST_CHANGES: "Something must change before it merges",
+};
 
 /** Where an open pull request stands on merging: reviews, conflicts and checks. */
 function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEditing; action: string }) {
@@ -371,34 +375,44 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
       scripts={[preview]}
     >
       <header class="issue-head">
-        <h1 class="issue-title">
+        <h1 class="issue-title" id="title-shown">
           {pull.title} <span class="issue-number">#{pull.number}</span>
+          {pull.can.update ? (
+            <button
+              class="icon-button"
+              type="button"
+              title="Edit the title"
+              data-shows="title-edit"
+              data-hides="title-shown"
+            >
+              <Icon name="pencil" label="Edit the title" />
+            </button>
+          ) : null}
         </h1>
         {pull.can.update ? (
-          <details class="issue-edit">
-            <summary>Edit title</summary>
-            <form class="write" method="post" action={action}>
+          <div class="title-edit" id="title-edit" hidden>
+            <form class="act" method="post" action={action}>
               <input type="hidden" name="what" value="title" />
               <input type="hidden" name="issue" value={pull.id} />
               <input class="field" name="title" value={pull.title} aria-label="Title" required />
-              <button class="button" type="submit">
+              <button class="button button-go" type="submit">
                 Save
               </button>
-            </form>
-          </details>
-        ) : null}
-        {pull.can.update && pull.state === "OPEN" ? (
-          <details class="issue-edit">
-            <summary>Change base</summary>
-            <form class="write" method="post" action={action}>
-              <input type="hidden" name="what" value="base" />
-              <input type="hidden" name="issue" value={pull.id} />
-              <input class="field" name="base" value={pull.base} aria-label="Base branch" required />
-              <button class="button" type="submit">
-                Save
+              <button class="button" type="button" data-shows="title-shown" data-hides="title-edit">
+                Cancel
               </button>
             </form>
-          </details>
+            {pull.state === "OPEN" ? (
+              <form class="act" method="post" action={action}>
+                <input type="hidden" name="what" value="base" />
+                <input type="hidden" name="issue" value={pull.id} />
+                <input class="field" name="base" value={pull.base} aria-label="Base branch" required />
+                <button class="button" type="submit">
+                  Change base
+                </button>
+              </form>
+            ) : null}
+          </div>
         ) : null}
         <div class="issue-about">
           <StateMenu pull={pull} action={action} label={state} />
@@ -419,28 +433,37 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
           <a href={pull.url} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
+          {pull.state === "OPEN" && !pull.mine ? (
+            <span class="issue-about-end">
+              <button class="button button-go" type="button" popovertarget="review" style="anchor-name: --review">
+                Submit review
+              </button>
+              <div
+                id="review"
+                popover="auto"
+                class="menu-items menu-items-right review"
+                style="position-anchor: --review"
+              >
+                <Write action={action} what="review" values={hidden} label="Submit review" optional>
+                  <div class="choices">
+                    {REVIEW_EVENTS.map((event, index) => (
+                      <label>
+                        <input type="radio" name="event" value={event} checked={index === 0} />
+                        <span class="choice">
+                          <span class="choice-name">{VERDICTS[event]}</span>
+                          <span class="choice-about">{VERDICT_MEANS[event]}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </Write>
+              </div>
+            </span>
+          ) : null}
         </div>
       </header>
       <WithSide side={<Side pull={pull} editing={editing} action={action} login={viewer.person.login} />}>
-        <section class="panel">
-          <div class="comment-head">
-            {pull.author ? <Avatar src={pull.author.avatarUrl} size="small" /> : null}
-            <strong>{pull.author?.login ?? "ghost"}</strong>
-            <time datetime={pull.createdAt}>{day(pull.createdAt)}</time>
-            {pull.can.update ? (
-              <details class="more more-end">
-                <summary class="button" title="Change the description">
-                  …
-                </summary>
-                <div class="more-items">
-                  <Write action={action} what="body" values={hidden} body={pull.body} label="Save" optional />
-                </div>
-              </details>
-            ) : null}
-          </div>
-          <Prose html={pull.bodyHTML} />
-          <Reactions action={action} subject={pull.id} reactions={pull.reactions} can={pull.can.react} />
-        </section>
+        <Opening {...pull} subject={pull.id} action={action} login={viewer.person.login} />
         <Panel
           title="Files changed"
           count={pull.fileCount}
@@ -464,27 +487,13 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
           </ul>
         </Panel>
         <Artifacts artifacts={pull.artifacts} action={pull.can.update ? action : undefined} pull />
-        <Timeline items={pull.timeline} action={action} dismiss={editing.push ? pull.id : undefined} />
+        <Timeline
+          items={pull.timeline}
+          action={action}
+          login={viewer.person.login}
+          dismiss={editing.push ? pull.id : undefined}
+        />
         {pull.state === "OPEN" ? <Merging pull={pull} editing={editing} action={action} /> : null}
-        {pull.state === "OPEN" && !pull.mine ? (
-          <Panel title="Review">
-            <form class="write" method="post" action={action}>
-              <input type="hidden" name="what" value="review" />
-              <input type="hidden" name="issue" value={pull.id} />
-              <textarea class="field" name="body" rows={4} aria-label="Markdown" />
-              <span class="act">
-                <select class="field" name="event" aria-label="Verdict">
-                  {REVIEW_EVENTS.map((event) => (
-                    <option value={event}>{VERDICTS[event]}</option>
-                  ))}
-                </select>
-                <button class="button" type="submit">
-                  Send review
-                </button>
-              </span>
-            </form>
-          </Panel>
-        ) : null}
         <section class="panel">
           <Write action={action} what="comment" values={hidden} label="Comment" />
         </section>

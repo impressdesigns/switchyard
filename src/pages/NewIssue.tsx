@@ -3,6 +3,7 @@ import { ChooseMany, ChooseOne } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
 import { Empty, Panel } from "../components/Panel";
 import { Row, Rows } from "../components/Rows";
+import { MarkdownBox } from "../components/Timeline";
 import type { NewIssueChoices, RepositoryChoice, Template } from "../github/lists";
 
 /** Where a new issue goes, when there is more than one place it could. */
@@ -75,9 +76,7 @@ export function NewIssuePage({ organization, repository, choices, template, pare
             aria-label="Title"
             required
           />
-          <textarea class="field" name="body" rows={12} aria-label="Markdown">
-            {template?.body ?? ""}
-          </textarea>
+          <MarkdownBox body={template?.body ?? ""} rows={12} />
           {choices.types.length > 0 ? (
             <div class="new-issue-part">
               Type

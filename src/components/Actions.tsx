@@ -60,38 +60,74 @@ export function ActionMenu({ id, icon, label, children }: ActionMenuProps) {
   );
 }
 
-interface ActionConfirmProps extends ActionRowProps {
+interface ConfirmProps extends ActionRowProps {
   /** A name for its dialog that no other on the page has. */
   id: string;
   /** What the dialog asks. */
   question: string;
 }
 
-/** A row that takes something away for good, and asks first. src/client/menus.js opens the dialog. */
-export function ActionConfirm({ id, question, action, what, values, icon, label }: ActionConfirmProps) {
+/** A row that takes something away for good. It opens the dialog of the same id, which asks first. */
+export function ConfirmRow({ id, icon, label }: Pick<ConfirmProps, "id" | "icon" | "label">) {
+  return (
+    <button class="menu-item menu-item-danger" type="button" data-opens={id}>
+      <Icon name={icon} />
+      {label}
+    </button>
+  );
+}
+
+/**
+ * The dialog a ConfirmRow opens; src/client/menus.js opens it. It goes outside
+ * any menu, since a menu closes when a dialog opens and would take it along.
+ */
+export function ConfirmDialog({ id, question, action, what, values, label }: Omit<ConfirmProps, "icon">) {
+  return (
+    <dialog id={id} class="confirm">
+      <p>{question}</p>
+      <div class="confirm-row">
+        <form method="dialog">
+          <button class="button" type="submit">
+            Cancel
+          </button>
+        </form>
+        <form method="post" action={action}>
+          <Hidden what={what} values={values} />
+          <button class="button button-danger" type="submit">
+            {label}
+          </button>
+        </form>
+      </div>
+    </dialog>
+  );
+}
+
+/** A row that takes something away for good, with the dialog that asks first. */
+export function ActionConfirm(props: ConfirmProps) {
   return (
     <>
-      <button class="menu-item menu-item-danger" type="button" data-opens={id}>
-        <Icon name={icon} />
-        {label}
-      </button>
-      <dialog id={id} class="confirm">
-        <p>{question}</p>
-        <div class="confirm-row">
-          <form method="dialog">
-            <button class="button" type="submit">
-              Cancel
-            </button>
-          </form>
-          <form method="post" action={action}>
-            <Hidden what={what} values={values} />
-            <button class="button button-danger" type="submit">
-              {label}
-            </button>
-          </form>
-        </div>
-      </dialog>
+      <ConfirmRow {...props} />
+      <ConfirmDialog {...props} />
     </>
+  );
+}
+
+interface SwapRowProps {
+  icon: IconName;
+  label: string;
+  /** The id of what the row brings up. */
+  shows: string;
+  /** The id of what it puts away meanwhile. */
+  hides: string;
+}
+
+/** A row that swaps one part of the page for another, as Edit swaps a comment for its box. */
+export function SwapRow({ icon, label, shows, hides }: SwapRowProps) {
+  return (
+    <button class="menu-item" type="button" data-shows={shows} data-hides={hides}>
+      <Icon name={icon} />
+      {label}
+    </button>
   );
 }
 

@@ -235,6 +235,7 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
       await createArtifact(client, artifactAt, { type: artifactType, name: artifactName, body: body ?? "" });
     } else if (what === "artifact-edit" && artifactNumber && artifactName) {
       await updateArtifact(client, artifactAt, artifactNumber, { name: artifactName, body: body ?? "" });
+      to = `${(isPullRequest ? pullPath : issuePath)(at.org, at.repo, at.number)}/artifacts/${artifactNumber}`;
     } else if (what === "artifact-delete" && artifactNumber) await deleteArtifact(client, artifactAt, artifactNumber);
     else if (!target) return c.text("The request names no issue.", 400);
     else if (

@@ -32,7 +32,7 @@ test("an issue's page shows what GitHub holds for it", async () => {
     "First *thoughts*",
     "Reopen",
     "Rollout plan",
-    "1. Ship &lt;it&gt;",
+    'href="/example/app/issues/5/artifacts/1"',
   ]) {
     expect(page).toContain(shown);
   }
@@ -46,11 +46,34 @@ test("an issue's page shows what GitHub holds for it", async () => {
 
 test("an artifact's own HTML is kept inside a frame that runs nothing", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const page = await (await visit("/example/app/issues/5")).text();
+  const page = await (await visit("/example/app/issues/5/artifacts/2")).text();
 
   expect(page).toContain('sandbox=""');
   expect(page).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   expect(page).not.toContain("<script>alert(1)</script>");
+});
+
+test("an artifact opens on a page of its own, rendered, at any version GitHub keeps", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+
+  const list = await (await visit("/example/app/issues/5/artifacts")).text();
+  expect(list).toContain('href="/example/app/issues/5/artifacts/2"');
+
+  const newest = await (await visit("/example/app/issues/5/artifacts/1")).text();
+  expect(newest).toContain("<p>Version 2 as GitHub rendered it</p>");
+  expect(newest).toContain('href="/example/app/issues/5/artifacts/1?version=1"');
+  expect(newest).toContain('name="what" value="artifact-edit"');
+
+  const older = await (await visit("/example/app/issues/5/artifacts/1?version=1")).text();
+  expect(older).toContain("<p>Version 1 as GitHub rendered it</p>");
+  expect(older).not.toContain('name="what" value="artifact-edit"');
+
+  // A pull request's artifact comes as Markdown only, so GitHub is asked to render it.
+  const pull = await (await visit("/example/app/pull/7/artifacts/1")).text();
+  expect(pull).toContain('<a href="https://github.com/example/app/blob/main/a.py">a file</a>');
+  expect(pull).toContain("example/app/commit/2222222");
+
+  expect((await visit("/example/app/issues/5/artifacts/1?version=9")).status).toBe(404);
 });
 
 test("an issue that is not there is not found, and a board card opens the issue here", async () => {

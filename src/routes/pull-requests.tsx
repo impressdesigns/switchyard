@@ -26,7 +26,7 @@ import {
 import { pullRequest } from "../github/pull-requests";
 import { PullRequestPage } from "../pages/PullRequest";
 import { track } from "../telemetry";
-import { type Asked, change, named } from "./issues";
+import { type Asked, change, type Done, named } from "./changes";
 
 export const pullRequests = new Hono<AppBindings>();
 
@@ -44,7 +44,7 @@ pullRequests.get("/:org/:repo/pull/:number{[0-9]+}", async (c) => {
 });
 
 /** The writes that differ from an issue's. Comments, reactions, artifacts and the rest are the same for both. */
-async function own({ what, target, at, client, text, one, id, all }: Asked): Promise<{ anchor: string } | undefined> {
+async function own({ what, target, at, client, text, one, id, all }: Asked): Promise<Done | undefined> {
   const update = (input: Record<string, unknown>) =>
     client.graphql(UPDATE_PULL, { input: { pullRequestId: target, ...input } });
   // The commit the page showed, so nothing pushed since is merged unseen.
@@ -55,7 +55,7 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
   const review = id("review");
   const message = text("message");
   const branch = id("branch");
-  const done = { anchor: "" };
+  const done = {};
   switch (what) {
     case "title":
       if (!text("title")) return undefined;

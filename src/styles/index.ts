@@ -22,6 +22,7 @@ import side from "../components/Side.css?inline";
 import state from "../components/State.css?inline";
 import timeline from "../components/Timeline.css?inline";
 import who from "../components/Who.css?inline";
+import write from "../components/Write.css?inline";
 import issue from "../pages/Issue.css?inline";
 import list from "../pages/List.css?inline";
 import profile from "../pages/Profile.css?inline";
@@ -58,5 +59,6 @@ export const stylesheet = [
   pullRequest,
   signIn,
   who,
+  write,
   profile,
 ].join("\n");

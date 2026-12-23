@@ -3,7 +3,7 @@ import { ChooseMany, ChooseOne } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
 import { Empty, Panel } from "../components/Panel";
 import { Row, Rows } from "../components/Rows";
-import { MarkdownBox } from "../components/Timeline";
+import { MarkdownBox } from "../components/Write";
 import type { NewIssueChoices, RepositoryChoice, Template } from "../github/lists";
 
 /** Where a new issue goes, when there is more than one place it could. */

@@ -4,7 +4,7 @@ import { Icon } from "./Icon";
 import { Panel } from "./Panel";
 import { Pill } from "./Pill";
 import { Row, Rows } from "./Rows";
-import { MarkdownBox } from "./Timeline";
+import { MarkdownBox } from "./Write";
 import { day, words } from "./words";
 
 interface ArtifactFormProps {

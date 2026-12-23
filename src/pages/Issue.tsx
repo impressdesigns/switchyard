@@ -1,28 +1,20 @@
 import preview from "../client/preview.js?raw";
 import { ActionConfirm, ActionMenu, ActionRow, Actions, LockAction, SubscribeAction } from "../components/Actions";
 import { Artifacts } from "../components/Artifacts";
-import { Avatar } from "../components/Avatar";
 import { Menu } from "../components/Controls";
-import {
-  Act,
-  AssignSelf,
-  ChooseMany,
-  EditForm,
-  FieldEditor,
-  fieldValue,
-  PickOne,
-  ProjectFields,
-} from "../components/Editors";
-import { Icon } from "../components/Icon";
+import { EditForm, FieldEditor, fieldValue, PickOne, ProjectFields } from "../components/Editors";
+import { Act, ActForm } from "../components/Form";
+import { ItemTitle, SharedSide, SideMilestone, SideParticipants } from "../components/Item";
 import { Layout, type Viewer } from "../components/Layout";
-import { LinkedList, People } from "../components/Linked";
+import { LinkedList } from "../components/Linked";
 import { Panel } from "../components/Panel";
 import { Pill, Pills } from "../components/Pill";
 import { Progress } from "../components/Progress";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { Opening, Timeline, Write } from "../components/Timeline";
+import { Opening, Timeline } from "../components/Timeline";
 import { Who } from "../components/Who";
+import { Write } from "../components/Write";
 import { day, words } from "../components/words";
 import type { Editing } from "../github/issue-editing";
 import type { Issue, Linked } from "../github/issues";
@@ -52,14 +44,12 @@ function Ties({ action, issue, what, items, one }: TiesProps) {
           />
         ) : null,
       )}
-      <form class="act" method="post" action={action}>
-        <input type="hidden" name="what" value={one ? `${what}-set` : `${what}-add`} />
-        <input type="hidden" name="issue" value={issue} />
+      <ActForm action={action} what={one ? `${what}-set` : `${what}-add`} values={{ issue: issue }}>
         <input class="field" name="named" placeholder="#12, repo#12 or a link" aria-label="An issue" required />
         <button class="button" type="submit">
           {one ? "Set" : "Add"}
         </button>
-      </form>
+      </ActForm>
     </div>
   );
 }
@@ -69,52 +59,7 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
   const hidden = { issue: issue.id };
   return (
     <>
-      <SideItem
-        title="Assignees"
-        edit={
-          editing.assignees ? (
-            <EditForm action={action} what="assignees" hidden={hidden}>
-              <ChooseMany name="id" {...editing.assignees} />
-            </EditForm>
-          ) : null
-        }
-      >
-        {issue.assignees.length > 0 ? (
-          <People people={issue.assignees} />
-        ) : (
-          <AssignSelf action={action} hidden={hidden} choices={editing.assignees?.options} login={login} />
-        )}
-      </SideItem>
-      <SideItem
-        title="Labels"
-        edit={
-          editing.labels ? (
-            <EditForm action={action} what="labels" hidden={hidden}>
-              <ChooseMany name="id" {...editing.labels} />
-            </EditForm>
-          ) : null
-        }
-      >
-        {issue.labels.length > 0 ? (
-          <Pills>
-            {issue.labels.map((label) => (
-              <Pill {...label} />
-            ))}
-          </Pills>
-        ) : null}
-      </SideItem>
-      <SideItem
-        title="Status"
-        edit={
-          editing.status ? (
-            <EditForm action={action} what="status" hidden={hidden}>
-              <PickOne name="id" clearable={false} {...editing.status} />
-            </EditForm>
-          ) : null
-        }
-      >
-        {issue.status ? <Pill text={issue.status} color={issue.statusColor} /> : null}
-      </SideItem>
+      <SharedSide item={issue} editing={editing} action={action} login={login} />
       <SideItem
         title="Type"
         edit={
@@ -153,18 +98,7 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
         </SideItem>
       )}
       <ProjectFields projects={issue.projects} editing={editing.projects} action={action} />
-      <SideItem
-        title="Milestone"
-        edit={
-          editing.milestone ? (
-            <EditForm action={action} what="milestone" hidden={hidden}>
-              <PickOne name="id" {...editing.milestone} />
-            </EditForm>
-          ) : null
-        }
-      >
-        {issue.milestone}
-      </SideItem>
+      <SideMilestone subject={issue.id} milestone={issue.milestone} editing={editing.milestone} action={action} />
       <SideItem
         title="Parent"
         edit={
@@ -210,15 +144,12 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
                   label={`Unlink ${branch.name}`}
                 />
               ))}
-              <form class="act" method="post" action={action}>
-                <input type="hidden" name="what" value="branch-add" />
-                <input type="hidden" name="issue" value={issue.id} />
-                <input type="hidden" name="head" value={issue.head} />
+              <ActForm action={action} what="branch-add" values={{ issue: issue.id, head: issue.head }}>
                 <input class="field" name="name" placeholder="Branch name" aria-label="Branch name" />
                 <button class="button" type="submit">
                   Create branch
                 </button>
-              </form>
+              </ActForm>
             </div>
           ) : null
         }
@@ -237,17 +168,7 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
         {" · "}
         <a href={`/${issue.organization}/${issue.repository}/milestones`}>Milestones</a>
       </SideItem>
-      <SideItem title="Participants">
-        {issue.participants.length > 0 ? (
-          <span>
-            {issue.participants.map((person) => (
-              <a href={`/${person.login}`} title={person.name ?? person.login}>
-                <Avatar src={person.avatarUrl} size="small" />
-              </a>
-            ))}
-          </span>
-        ) : null}
-      </SideItem>
+      <SideParticipants people={issue.participants} />
       <Actions>
         {issue.can.subscribe ? (
           <SubscribeAction action={action} subject={issue.id} subscription={issue.subscription} />
@@ -265,14 +186,12 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
               label={issue.pinned ? "Unpin issue" : "Pin issue"}
             />
             <ActionMenu id="transfer" icon="arrow-right" label="Transfer issue">
-              <form class="act" method="post" action={action}>
-                <input type="hidden" name="what" value="transfer" />
-                <input type="hidden" name="issue" value={issue.id} />
+              <ActForm action={action} what="transfer" values={{ issue: issue.id }}>
                 <input class="field" name="named" placeholder="owner/repo" aria-label="Repository" required autofocus />
                 <button class="button" type="submit">
                   Transfer
                 </button>
-              </form>
+              </ActForm>
             </ActionMenu>
           </>
         ) : null}
@@ -326,14 +245,12 @@ function StateMenu({ issue, action, label }: { issue: Issue; action: string; lab
         label="Close as not planned"
       />
       <hr />
-      <form class="act" method="post" action={action}>
-        <input type="hidden" name="what" value="duplicate" />
-        <input type="hidden" name="issue" value={issue.id} />
+      <ActForm action={action} what="duplicate" values={{ issue: issue.id }}>
         <input class="field" name="named" placeholder="#12, repo#12 or a link" aria-label="An issue" required />
         <button class="button" type="submit">
           Close as duplicate
         </button>
-      </form>
+      </ActForm>
     </Menu>
   );
 }
@@ -359,35 +276,12 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
       scripts={[preview]}
     >
       <header class="issue-head">
-        <h1 class="issue-title" id="title-shown">
-          {issue.title} <span class="issue-number">#{issue.number}</span>
-          {issue.can.update ? (
-            <button
-              class="icon-button"
-              type="button"
-              title="Edit the title"
-              data-shows="title-edit"
-              data-hides="title-shown"
-            >
-              <Icon name="pencil" label="Edit the title" />
-            </button>
-          ) : null}
-        </h1>
-        {issue.can.update ? (
-          <div class="title-edit" id="title-edit" hidden>
-            <form class="act" method="post" action={action}>
-              <input type="hidden" name="what" value="title" />
-              <input type="hidden" name="issue" value={issue.id} />
-              <input class="field" name="title" value={issue.title} aria-label="Title" required />
-              <button class="button button-go" type="submit">
-                Save
-              </button>
-              <button class="button" type="button" data-shows="title-shown" data-hides="title-edit">
-                Cancel
-              </button>
-            </form>
-          </div>
-        ) : null}
+        <ItemTitle
+          subject={issue.id}
+          title={issue.title}
+          number={issue.number}
+          action={issue.can.update ? action : undefined}
+        />
         <div class="issue-about">
           <StateMenu issue={issue} action={action} label={issue.state === "CLOSED" ? `Closed: ${state}` : "Open"} />
           {issue.status ? <Pill text={issue.status} color={issue.statusColor} field="Status" /> : null}

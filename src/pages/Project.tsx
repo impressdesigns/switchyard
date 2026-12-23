@@ -186,7 +186,7 @@ export function ProjectPage({
   query,
   today,
 }: ProjectPageProps) {
-  const home = `/orgs/${organization}/projects/${project.number}`;
+  const home = `/${organization}/projects/${project.number}`;
   // With several organizations on show, say whose project this is.
   const several = viewer.scope.selected.length > 1;
   const board = choice.layout === "board" ? arranged.by : undefined;

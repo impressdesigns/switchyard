@@ -17,7 +17,7 @@ export function ChooseRepositoryPage({ repositories, viewer }: { repositories: R
             {repositories.map((repository) => (
               <Row
                 title={`${repository.owner}/${repository.name}`}
-                href={`/orgs/${repository.owner}/${repository.name}/issues/new`}
+                href={`/${repository.owner}/${repository.name}/issues/new`}
               />
             ))}
           </Rows>

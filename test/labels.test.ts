@@ -17,7 +17,7 @@ async function post(path: string, fields: Record<string, string>, origin = "http
 }
 
 test("a repository's labels are listed, and one is renamed and recolored", async () => {
-  const labels = "/orgs/example/app/labels";
+  const labels = "/example/app/labels";
   const html = await (await visit(labels)).text();
   expect(html).toContain("good first issue");
   expect(html).toContain("Easy &lt;to&gt; start on");
@@ -36,7 +36,7 @@ test("a repository's labels are listed, and one is renamed and recolored", async
 });
 
 test("milestones come open first and by due date, and one is given a date, closed and deleted", async () => {
-  const milestones = "/orgs/example/app/milestones";
+  const milestones = "/example/app/milestones";
   const html = await (await visit(milestones)).text();
   expect(html.indexOf("Launch")).toBeLessThan(html.indexOf("Later"));
   expect(html.indexOf("Later")).toBeLessThan(html.indexOf("Done already"));

@@ -47,8 +47,10 @@ status.get("/session", async (c) => {
         title: "GitHub",
         facts: [
           ["Reached", limit ? "yes" : "no"],
-          ["GraphQL points left this hour", limit && `${limit.remaining} of ${limit.limit}`],
-          ["Allowance resets", instant(limit?.resetsAt)],
+          ["GraphQL points left this hour", limit && `${limit.graphql.remaining} of ${limit.graphql.limit}`],
+          ["GraphQL allowance resets", instant(limit?.graphql.resetsAt)],
+          ["REST requests left this hour", limit && `${limit.rest.remaining} of ${limit.rest.limit}`],
+          ["REST allowance resets", instant(limit?.rest.resetsAt)],
         ],
       },
     ],

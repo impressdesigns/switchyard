@@ -119,7 +119,12 @@ export function fakeGitHub(
       );
     }
     if (path === "/rate_limit")
-      return Response.json({ resources: { graphql: { limit: 5000, remaining: 4990, reset: 1_800_000_000 } } });
+      return Response.json({
+        resources: {
+          graphql: { limit: 5000, remaining: 4990, reset: 1_800_000_000 },
+          core: { limit: 15000, remaining: 14900, reset: 1_800_000_000 },
+        },
+      });
     if (path === "/user/installations") {
       const names = ["zeta", "Alpha"];
       return Response.json({
@@ -747,7 +752,7 @@ export async function visit(path: string, settings: Record<string, unknown> = en
 export async function edit(
   fields: [string, string][],
   origin = "http://localhost",
-  page = "/orgs/example/app/issues/5",
+  page = "/example/app/issues/5",
 ): Promise<Response> {
   const body = new URLSearchParams(fields);
   return app.request(

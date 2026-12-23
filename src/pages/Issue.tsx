@@ -289,9 +289,9 @@ function Side({ issue, editing, path }: { issue: Issue; editing: Editing; path: 
         </SideItem>
       ) : null}
       <SideItem title="Repository">
-        <a href={`/orgs/${issue.organization}/${issue.repository}/labels`}>Labels</a>
+        <a href={`/${issue.organization}/${issue.repository}/labels`}>Labels</a>
         {" · "}
-        <a href={`/orgs/${issue.organization}/${issue.repository}/milestones`}>Milestones</a>
+        <a href={`/${issue.organization}/${issue.repository}/milestones`}>Milestones</a>
       </SideItem>
       <SideItem title="Participants">
         {issue.participants.length > 0 ? (
@@ -414,10 +414,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
             {issue.can.update ? (
               <div class="sub-issue">
                 <Ties action={action} issue={issue.id} what="sub" items={[]} />
-                <a
-                  class="button"
-                  href={`/orgs/${issue.organization}/${issue.repository}/issues/new?parent=${issue.id}`}
-                >
+                <a class="button" href={`/${issue.organization}/${issue.repository}/issues/new?parent=${issue.id}`}>
                   New sub-issue
                 </a>
               </div>

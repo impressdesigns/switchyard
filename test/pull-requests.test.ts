@@ -3,7 +3,7 @@ import { edit, fakeGitHub, rest, visit } from "./support";
 
 test("a pull request's page shows what GitHub holds for it", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const response = await visit("/orgs/example/app/pull/7");
+  const response = await visit("/example/app/pull/7");
   const page = await response.text();
 
   expect(response.status).toBe(200);
@@ -29,7 +29,7 @@ test("a pull request's page shows what GitHub holds for it", async () => {
     "abc1234 Tidy up",
     "requested a review from Platform",
     "force-pushed the branch from abc1234 to",
-    'href="/orgs/example/app/issues/5"',
+    'href="/example/app/issues/5"',
     "<p>Thanks</p>",
     "chore",
   ]) {
@@ -40,7 +40,7 @@ test("a pull request's page shows what GitHub holds for it", async () => {
 
 test("a pull request's page offers what the person may change", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const page = await (await visit("/orgs/example/app/pull/7")).text();
+  const page = await (await visit("/example/app/pull/7")).text();
 
   for (const shown of [
     "Edit title",
@@ -68,8 +68,8 @@ test("a pull request's page offers what the person may change", async () => {
 test("a pull request that is not there is not found, and the dashboard opens one here", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
-  expect((await visit("/orgs/example/app/pull/8")).status).toBe(404);
-  expect(await (await visit("/")).text()).toContain('href="/orgs/example/app/pull/7"');
+  expect((await visit("/example/app/pull/8")).status).toBe(404);
+  expect(await (await visit("/")).text()).toContain('href="/example/app/pull/7"');
 });
 
 test("a comment on a pull request is written to it, and the page comes back to the comment", async () => {
@@ -82,11 +82,11 @@ test("a comment on a pull request is written to it, and the page comes back to t
       ["body", "Nice"],
     ],
     "http://localhost",
-    "/orgs/example/app/pull/7",
+    "/example/app/pull/7",
   );
 
   expect(response.status).toBe(303);
-  expect(response.headers.get("Location")).toMatch(/^\/orgs\/example\/app\/pull\/7/);
+  expect(response.headers.get("Location")).toMatch(/^\/example\/app\/pull\/7/);
   expect(sent.find((each) => each.query.includes("addComment"))?.variables).toMatchObject({ body: "Nice" });
 });
 
@@ -95,7 +95,7 @@ test("a pull request's own changes go to GitHub as a pull request's", async () =
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   const write = async (fields: [string, string][]) => {
     sent.length = 0;
-    const response = await edit([["issue", "PR_7"], ...fields], "http://localhost", "/orgs/example/app/pull/7");
+    const response = await edit([["issue", "PR_7"], ...fields], "http://localhost", "/example/app/pull/7");
     const made = sent.filter((each) => each.query.includes("mutation"));
     return { status: response.status, query: made[0]?.query ?? "", variables: made[0]?.variables };
   };
@@ -172,4 +172,59 @@ test("a pull request's own changes go to GitHub as a pull request's", async () =
   ).toEqual({
     input: { pullRequestId: "PR_7", baseRefName: "release" },
   });
+});
+
+test("a pull request's artifacts are read and written at a pull request's own address", async () => {
+  const asked: string[] = [];
+  const github = fakeGitHub([]);
+  globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+    asked.push(new URL(new Request(input, init).url).pathname);
+    return github(input, init);
+  }) as typeof fetch;
+  expect(await (await visit("/example/app/pull/7")).text()).toContain("Rollout plan");
+  expect(asked).toContain("/repos/example/app/pulls/7/artifacts");
+  rest.length = 0;
+  const page = "/example/app/pull/7";
+  await edit(
+    [
+      ["issue", "PR_7"],
+      ["what", "artifact-add"],
+      ["type", "generic"],
+      ["name", "Test results"],
+      ["body", "Fine"],
+    ],
+    "http://localhost",
+    page,
+  );
+  await edit(
+    [
+      ["issue", "PR_7"],
+      ["what", "artifact-edit"],
+      ["artifact", "2"],
+      ["name", "Mockup"],
+      ["body", "New"],
+    ],
+    "http://localhost",
+    page,
+  );
+  const refused = await edit(
+    [
+      ["issue", "PR_7"],
+      ["what", "artifact-add"],
+      ["type", "plan"],
+      ["name", "Plan"],
+      ["body", ""],
+    ],
+    "http://localhost",
+    page,
+  );
+  expect(refused.status).not.toBe(303);
+  expect(rest).toEqual([
+    {
+      method: "PUT",
+      path: "/repos/example/app/pulls/7/artifacts/Test%20results",
+      body: { type: "generic", body: "Fine" },
+    },
+    { method: "PATCH", path: "/repos/example/app/pulls/7/artifacts/2", body: { body: "New" } },
+  ]);
 });

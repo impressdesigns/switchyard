@@ -8,14 +8,7 @@ test("the lists show what a search finds, and open each thing here", async () =>
 
   const issues = await (await visit("/issues")).text();
   expect(sent.at(-1)?.variables.search).toBe("org:Alpha org:zeta is:issue archived:false is:open sort:updated-desc");
-  for (const shown of [
-    "Ship &lt;the&gt; thing",
-    'href="/orgs/example/app/issues/5"',
-    "Epic",
-    "In review",
-    "bug",
-    "61",
-  ]) {
+  for (const shown of ["Ship &lt;the&gt; thing", 'href="/example/app/issues/5"', "Epic", "In review", "bug", "61"]) {
     expect(issues).toContain(shown);
   }
   expect(issues).toContain('href="/issues?q=is%3Aopen&amp;after=Y3Vyc29yOjUw"');
@@ -28,7 +21,7 @@ test("the lists show what a search finds, and open each thing here", async () =>
     search: "org:Alpha org:zeta is:pr archived:false is:merged label:bug sort:updated-desc",
     after: "Y3Vyc29yOjUw",
   });
-  expect(pulls).toContain('href="/orgs/example/app/pull/7"');
+  expect(pulls).toContain('href="/example/app/pull/7"');
   expect(pulls).not.toContain(">Next<");
 });
 
@@ -37,12 +30,12 @@ test("a new issue is opened in a repository that allows it, with what it was giv
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
 
   const where = await (await visit("/issues/new")).text();
-  expect(where).toContain('href="/orgs/example/app/issues/new"');
+  expect(where).toContain('href="/example/app/issues/new"');
   expect(where).not.toContain("example/locked");
-  expect((await visit("/issues/new?repo=example/app")).headers.get("Location")).toBe("/orgs/example/app/issues/new");
-  expect((await visit("/orgs/example/locked/issues/new")).status).toBe(404);
+  expect((await visit("/issues/new?repo=example/app")).headers.get("Location")).toBe("/example/app/issues/new");
+  expect((await visit("/example/locked/issues/new")).status).toBe(404);
 
-  const form = await (await visit("/orgs/example/app/issues/new?template=bug.md&parent=I_5")).text();
+  const form = await (await visit("/example/app/issues/new?template=bug.md&parent=I_5")).text();
   for (const shown of [
     'value="Bug: "',
     "Steps",
@@ -62,7 +55,7 @@ test("a new issue is opened in a repository that allows it, with what it was giv
         context,
       ),
     );
-  const made = await post("/orgs/example/app/issues/new", [
+  const made = await post("/example/app/issues/new", [
     ["repository", "R_1"],
     ["title", " A thing "],
     ["body", "Why"],
@@ -71,7 +64,7 @@ test("a new issue is opened in a repository that allows it, with what it was giv
     ["parent", "I_5"],
   ]);
   expect(made.status).toBe(303);
-  expect(made.headers.get("Location")).toBe("/orgs/example/app/issues/13");
+  expect(made.headers.get("Location")).toBe("/example/app/issues/13");
   expect(sent.at(-1)?.variables).toEqual({
     input: {
       repositoryId: "R_1",
@@ -85,7 +78,7 @@ test("a new issue is opened in a repository that allows it, with what it was giv
   });
   expect(
     (
-      await post("/orgs/example/app/issues/new", [
+      await post("/example/app/issues/new", [
         ["repository", "R_1"],
         ["title", " "],
       ])
@@ -94,7 +87,7 @@ test("a new issue is opened in a repository that allows it, with what it was giv
   expect(
     (
       await post(
-        "/orgs/example/app/issues/new",
+        "/example/app/issues/new",
         [
           ["repository", "R_1"],
           ["title", "A"],

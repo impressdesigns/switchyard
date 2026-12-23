@@ -27,15 +27,15 @@ lists.get("/pulls", (c) => show(c, "pull request"));
 // Choosing where a new issue goes. With one repository to choose from, or one named, its form comes straight away.
 lists.get("/issues/new", async (c) => {
   const named = /^([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+)$/.exec(c.req.query("repo") ?? "");
-  if (named) return c.redirect(`/orgs/${named[1]}/${named[2]}/issues/new`);
+  if (named) return c.redirect(`/${named[1]}/${named[2]}/issues/new`);
   const { selected } = await scopeOf(c);
   const choices = await repositories(github(c), selected);
   const only = choices.length === 1 ? choices[0] : undefined;
-  if (only) return c.redirect(`/orgs/${only.owner}/${only.name}/issues/new`);
+  if (only) return c.redirect(`/${only.owner}/${only.name}/issues/new`);
   return render(c, <ChooseRepositoryPage repositories={choices} viewer={await viewerOf(c)} />);
 });
 
-lists.get("/orgs/:org/:repo/issues/new", async (c) => {
+lists.get("/:org/:repo/issues/new", async (c) => {
   const at = repositoryOf(c);
   const choices = at && (await newIssueChoices(github(c), at.org, at.repo));
   if (!at || !choices) return c.notFound();
@@ -54,7 +54,7 @@ lists.get("/orgs/:org/:repo/issues/new", async (c) => {
   );
 });
 
-lists.post("/orgs/:org/:repo/issues/new", async (c) => {
+lists.post("/:org/:repo/issues/new", async (c) => {
   if (!sameOrigin(c)) return crossSite(c);
   const { text, id, ids } = await fields(c);
   const title = text("title")?.trim();

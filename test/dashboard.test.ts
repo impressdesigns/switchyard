@@ -12,14 +12,16 @@ test("the dashboard covers the chosen organizations and a person's own lists", a
     await app.request("http://localhost/", { headers: { Cookie: cookie } }, env, context)
   ).text();
   expect(everything).toContain("All organizations");
-  expect(everything).toContain('href="/orgs/Alpha/projects/1"');
-  expect(everything).toContain('href="/orgs/zeta/projects/1"');
+  expect(everything).toContain('href="/Alpha/projects/1"');
+  expect(everything).toContain('href="/zeta/projects/1"');
   expect(everything).not.toContain('value="octocat"');
   expect(everything).toContain("Assigned to you");
   expect(everything).toContain("Nobody is waiting on your review.");
   expect(everything).not.toContain("Old plan");
   expect(everything).toContain("Tidy &lt;things&gt; up");
-  expect(everything.indexOf("Open pull requests")).toBeLessThan(everything.indexOf("All projects"));
+  expect(everything.indexOf("Open pull requests")).toBeLessThan(
+    everything.indexOf('class="panel-action" href="/projects"'),
+  );
 
   const form = new URLSearchParams({ organization: "zeta", return_to: "/projects" });
   const refused = await app.request(
@@ -41,8 +43,8 @@ test("the dashboard covers the chosen organizations and a person's own lists", a
   const narrowed = await (
     await app.request("http://localhost/", { headers: { Cookie: `${cookie}; ${choice}` } }, env, context)
   ).text();
-  expect(narrowed).toContain('href="/orgs/zeta/projects/1"');
-  expect(narrowed).not.toContain('href="/orgs/Alpha/projects/1"');
+  expect(narrowed).toContain('href="/zeta/projects/1"');
+  expect(narrowed).not.toContain('href="/Alpha/projects/1"');
   expect(narrowed).toMatch(/popovertarget="organizations"[^>]*>zeta</);
 
   const signedIn = { headers: { Cookie: cookie } };

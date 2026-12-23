@@ -95,38 +95,48 @@ export async function find(github: GitHub, named: string, owner: string, name: s
   }
 }
 
-export const ARTIFACT_TYPES = ["generic", "plan", "link", "embedded_html"];
-
-function artifactsPath(owner: string, name: string, issue: number, artifact?: number): string {
-  return `/repos/${owner}/${name}/issues/${issue}/artifacts${artifact === undefined ? "" : `/${artifact}`}`;
-}
+export const ARTIFACT_TYPES = ["generic", "plan", "link", "embedded_html"] as const;
+/** A pull request's artifact is one of fewer types. */
+export const PULL_ARTIFACT_TYPES = ["generic", "embedded_html"] as const;
+/** What GitHub allows as the name of a pull request's artifact, which is part of its address. */
+export const PULL_ARTIFACT_NAME = /^(?![0-9]+$)[\p{L}\p{N}](?:[\p{L}\p{N}\p{M} ._-]{0,229}[\p{L}\p{N}\p{M}])?$/u;
 
 export interface ArtifactAt {
   owner: string;
   name: string;
+  /** The number of the issue or pull request. */
   issue: number;
+  /** Whether it is a pull request, whose artifacts are kept at an address of their own. */
+  pull: boolean;
 }
 
+function artifactsPath(at: ArtifactAt, artifact?: number | string): string {
+  const all = `/repos/${at.owner}/${at.name}/${at.pull ? "pulls" : "issues"}/${at.issue}/artifacts`;
+  return artifact === undefined ? all : `${all}/${encodeURIComponent(artifact)}`;
+}
+
+/** An issue's artifact is numbered by GitHub. A pull request's is made under its name. */
 export async function createArtifact(
   github: GitHub,
   at: ArtifactAt,
   artifact: { type: string; name: string; body: string },
 ): Promise<void> {
-  await github.rest("POST", artifactsPath(at.owner, at.name, at.issue), artifact);
+  if (at.pull) await github.rest("PUT", artifactsPath(at, artifact.name), { type: artifact.type, body: artifact.body });
+  else await github.rest("POST", artifactsPath(at), artifact);
 }
 
-/** An artifact's type is fixed when it is made; its name and body can change. */
+/** An artifact's type is fixed when it is made. On a pull request so is its name. */
 export async function updateArtifact(
   github: GitHub,
   at: ArtifactAt,
   number: number,
   artifact: { name: string; body: string },
 ): Promise<void> {
-  await github.rest("PATCH", artifactsPath(at.owner, at.name, at.issue, number), artifact);
+  await github.rest("PATCH", artifactsPath(at, number), at.pull ? { body: artifact.body } : artifact);
 }
 
 export async function deleteArtifact(github: GitHub, at: ArtifactAt, number: number): Promise<void> {
-  await github.rest("DELETE", artifactsPath(at.owner, at.name, at.issue, number));
+  await github.rest("DELETE", artifactsPath(at, number));
 }
 
 /**

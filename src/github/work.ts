@@ -23,8 +23,9 @@ export interface WorkList {
 }
 
 export const LISTS = graphql(`
-  query Lists($pulls: String!, $review: String!, $assigned: String!) {
+  query Lists($pulls: String!, $issues: String!, $review: String!, $assigned: String!) {
     pulls: search(query: $pulls, type: ISSUE, first: 10) { ...list }
+    issues: search(query: $issues, type: ISSUE, first: 10) { ...list }
     review: search(query: $review, type: ISSUE, first: 10) { ...list }
     assigned: search(query: $assigned, type: ISSUE, first: 10) { ...list }
   }
@@ -74,6 +75,7 @@ function toList(answer: ListAnswer | undefined | null): WorkList {
 
 export interface Work {
   pullRequests: WorkList;
+  issues: WorkList;
   /** Only for a signed-in person. */
   reviewRequested: WorkList;
   assigned: WorkList;
@@ -125,12 +127,14 @@ export async function work(github: GitHub, orgs: string[]): Promise<Work> {
       const scope = `${group.map((org) => `org:${org}`).join(" ")} is:open archived:false sort:updated-desc`;
       const queries = {
         pulls: `${scope} is:pr`,
+        issues: `${scope} is:issue`,
         review: `${scope} is:pr review-requested:@me`,
         assigned: `${scope} assignee:@me`,
       };
       const answer = await github.graphql(LISTS, queries, true);
       return {
         pullRequests: toList(answer.pulls),
+        issues: toList(answer.issues),
         reviewRequested: toList(answer.review),
         assigned: toList(answer.assigned),
       };
@@ -138,6 +142,7 @@ export async function work(github: GitHub, orgs: string[]): Promise<Work> {
   );
   return {
     pullRequests: merge(answers.map((answer) => answer.pullRequests)),
+    issues: merge(answers.map((answer) => answer.issues)),
     reviewRequested: merge(answers.map((answer) => answer.reviewRequested)),
     assigned: merge(answers.map((answer) => answer.assigned)),
   };

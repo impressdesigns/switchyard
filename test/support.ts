@@ -648,9 +648,21 @@ export function fakeGitHub(
         author: { login: "octocat" },
         isDraft: true,
       };
+      const issue = {
+        ...pull,
+        __typename: "Issue",
+        title: "Ship <the> thing",
+        number: 5,
+        url: "https://github.com/example/app/issues/5",
+      };
       const list = { issueCount: 12, nodes: [pull] };
       return Response.json({
-        data: { pulls: list, review: { issueCount: 0, nodes: [] }, assigned: list },
+        data: {
+          pulls: list,
+          issues: { issueCount: 61, nodes: [issue] },
+          review: { issueCount: 0, nodes: [] },
+          assigned: list,
+        },
       });
     }
     if (body.query.includes("projectsV2(first")) {

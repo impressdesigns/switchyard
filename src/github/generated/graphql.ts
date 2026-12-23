@@ -2257,12 +2257,22 @@ export type MorePullTimelineQuery = { node:
 
 export type ListsQueryVariables = Exact<{
   pulls: string;
+  issues: string;
   review: string;
   assigned: string;
 }>;
 
 
 export type ListsQuery = { pulls: { issueCount: number, nodes: Array<
+      | { __typename: 'App' }
+      | { __typename: 'Discussion' }
+      | { __typename: 'Issue', title: string, number: number, url: string, updatedAt: string, repository: { name: string, owner: { login: string } }, author: { login: string } | null }
+      | { __typename: 'MarketplaceListing' }
+      | { __typename: 'Organization' }
+      | { __typename: 'PullRequest', title: string, number: number, url: string, updatedAt: string, isDraft: boolean, repository: { name: string, owner: { login: string } }, author: { login: string } | null }
+      | { __typename: 'Repository' }
+      | { __typename: 'User' }
+     | null> | null }, issues: { issueCount: number, nodes: Array<
       | { __typename: 'App' }
       | { __typename: 'Discussion' }
       | { __typename: 'Issue', title: string, number: number, url: string, updatedAt: string, repository: { name: string, owner: { login: string } }, author: { login: string } | null }
@@ -8655,8 +8665,11 @@ fragment PullTimeline on PullRequestTimelineItemsConnection {
   }
 }`) as unknown as TypedDocumentString<MorePullTimelineQuery, MorePullTimelineQueryVariables>;
 export const ListsDocument = new TypedDocumentString(`
-    query Lists($pulls: String!, $review: String!, $assigned: String!) {
+    query Lists($pulls: String!, $issues: String!, $review: String!, $assigned: String!) {
   pulls: search(query: $pulls, type: ISSUE, first: 10) {
+    ...list
+  }
+  issues: search(query: $issues, type: ISSUE, first: 10) {
     ...list
   }
   review: search(query: $review, type: ISSUE, first: 10) {

@@ -18,7 +18,7 @@ test("a pull request's page shows what GitHub holds for it", async () => {
     "Review required",
     "Merging is blocked",
     "Auto-merge: squash",
-    "1 of 3 checks failed",
+    "1 failed, 1 running, 1 passed",
     'href="https://ci.example/1"',
     "deploy/preview",
     "Platform",

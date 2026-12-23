@@ -34,7 +34,28 @@
   color: var(--danger);
 }
 .issue-state-named {
+  display: inline-flex;
+  align-items: center;
   text-transform: capitalize;
+}
+.checks-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 13px;
+}
+.checks-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.checks-fold > summary:hover {
+  background: var(--hover);
+}
+.checks-fold-mark {
+  display: inline-flex;
+  color: var(--muted);
+  transition: rotate 0.1s;
+}
+.checks-fold[open] .checks-fold-mark {
+  rotate: 90deg;
 }
 .merge-row {
   padding-top: 12px;

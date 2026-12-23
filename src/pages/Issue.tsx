@@ -1,6 +1,8 @@
 import preview from "../client/preview.js?raw";
+import { ActionConfirm, ActionMenu, ActionRow, Actions, LockAction, SubscribeAction } from "../components/Actions";
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
+import { Menu } from "../components/Controls";
 import {
   Act,
   AssignSelf,
@@ -19,7 +21,7 @@ import { Progress } from "../components/Progress";
 import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { LockControl, Reactions, Timeline, Write } from "../components/Timeline";
+import { Reactions, Timeline, Write } from "../components/Timeline";
 import { day, words } from "../components/words";
 import type { Editing } from "../github/issue-editing";
 import type { Issue, Linked } from "../github/issues";
@@ -229,54 +231,6 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
           </>
         ) : null}
       </SideItem>
-      <SideItem title="Notifications">
-        {issue.subscription ? words(issue.subscription) : null}
-        {issue.can.subscribe ? (
-          <Act
-            action={action}
-            what="subscribe"
-            values={{ ...hidden, state: issue.subscription === "SUBSCRIBED" ? "UNSUBSCRIBED" : "SUBSCRIBED" }}
-            label={issue.subscription === "SUBSCRIBED" ? "Unsubscribe" : "Subscribe"}
-          />
-        ) : null}
-      </SideItem>
-      {issue.can.close || issue.can.reopen ? (
-        <SideItem title="Conversation">
-          {issue.locked ? "Locked" : "Open to comments"}
-          <LockControl action={action} subject={issue.id} locked={issue.locked} />
-        </SideItem>
-      ) : null}
-      {issue.can.push || issue.can.delete ? (
-        <SideItem
-          title="Manage"
-          edit={
-            <div class="edit-form">
-              {issue.can.push ? (
-                <form class="act" method="post" action={action}>
-                  <input type="hidden" name="what" value="transfer" />
-                  <input type="hidden" name="issue" value={issue.id} />
-                  <input class="field" name="named" placeholder="owner/repo" aria-label="Repository" required />
-                  <button class="button" type="submit">
-                    Transfer
-                  </button>
-                </form>
-              ) : null}
-              {issue.can.delete ? (
-                <Act action={action} what="delete" values={hidden} label="Delete this issue" />
-              ) : null}
-            </div>
-          }
-        >
-          {issue.can.push ? (
-            <Act
-              action={action}
-              what={issue.pinned ? "unpin" : "pin"}
-              values={hidden}
-              label={issue.pinned ? "Unpin" : "Pin"}
-            />
-          ) : null}
-        </SideItem>
-      ) : null}
       <SideItem title="Repository">
         <a href={`/${issue.organization}/${issue.repository}/labels`}>Labels</a>
         {" · "}
@@ -291,7 +245,93 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
           </span>
         ) : null}
       </SideItem>
+      <Actions>
+        {issue.can.subscribe ? (
+          <SubscribeAction action={action} subject={issue.id} subscription={issue.subscription} />
+        ) : null}
+        {issue.can.close || issue.can.reopen ? (
+          <LockAction action={action} subject={issue.id} locked={issue.locked} />
+        ) : null}
+        {issue.can.push ? (
+          <>
+            <ActionRow
+              action={action}
+              what={issue.pinned ? "unpin" : "pin"}
+              values={hidden}
+              icon="pin"
+              label={issue.pinned ? "Unpin issue" : "Pin issue"}
+            />
+            <ActionMenu id="transfer" icon="arrow-right" label="Transfer issue">
+              <form class="act" method="post" action={action}>
+                <input type="hidden" name="what" value="transfer" />
+                <input type="hidden" name="issue" value={issue.id} />
+                <input class="field" name="named" placeholder="owner/repo" aria-label="Repository" required autofocus />
+                <button class="button" type="submit">
+                  Transfer
+                </button>
+              </form>
+            </ActionMenu>
+          </>
+        ) : null}
+        {issue.can.delete ? (
+          <ActionConfirm
+            id="delete"
+            question="Delete this issue? It cannot be brought back."
+            action={action}
+            what="delete"
+            values={hidden}
+            icon="trash"
+            label="Delete issue"
+          />
+        ) : null}
+      </Actions>
     </>
+  );
+}
+
+/** Where the issue stands, as a menu of the states it can move to for those who may move it. */
+function StateMenu({ issue, action, label }: { issue: Issue; action: string; label: string }) {
+  const hidden = { issue: issue.id };
+  const shown = (
+    <>
+      <State {...issue} />
+      {label}
+    </>
+  );
+  if (issue.state === "CLOSED" && issue.can.reopen) {
+    return (
+      <Menu id="state" label={shown} align="left" round>
+        <ActionRow action={action} what="reopen" values={hidden} icon="issue-reopened" label="Reopen issue" />
+      </Menu>
+    );
+  }
+  if (issue.state !== "OPEN" || !issue.can.close) return <span class="issue-state">{shown}</span>;
+  return (
+    <Menu id="state" label={shown} align="left" round>
+      <ActionRow
+        action={action}
+        what="close"
+        values={{ ...hidden, reason: "COMPLETED" }}
+        icon="issue-closed"
+        label="Close as completed"
+      />
+      <ActionRow
+        action={action}
+        what="close"
+        values={{ ...hidden, reason: "NOT_PLANNED" }}
+        icon="skip"
+        label="Close as not planned"
+      />
+      <hr />
+      <form class="act" method="post" action={action}>
+        <input type="hidden" name="what" value="duplicate" />
+        <input type="hidden" name="issue" value={issue.id} />
+        <input class="field" name="named" placeholder="#12, repo#12 or a link" aria-label="An issue" required />
+        <button class="button" type="submit">
+          Close as duplicate
+        </button>
+      </form>
+    </Menu>
   );
 }
 
@@ -333,10 +373,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
           </details>
         ) : null}
         <div class="issue-about">
-          <span class="issue-state">
-            <State {...issue} />
-            {issue.state === "CLOSED" ? `Closed: ${state}` : "Open"}
-          </span>
+          <StateMenu issue={issue} action={action} label={issue.state === "CLOSED" ? `Closed: ${state}` : "Open"} />
           {issue.status ? <Pill text={issue.status} field="Status" /> : null}
           {issue.locked ? <Pill text="Locked" quiet /> : null}
           {issue.pinned ? <Pill text="Pinned" quiet /> : null}
@@ -414,41 +451,6 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
         <Timeline items={issue.timeline} action={action} />
         <section class="panel">
           <Write action={action} what="comment" values={hidden} label="Comment" />
-          <div class="write-row">
-            {issue.state === "OPEN" && issue.can.close ? (
-              <>
-                <Act
-                  action={action}
-                  what="close"
-                  values={{ ...hidden, reason: "COMPLETED" }}
-                  label="Close as completed"
-                />
-                <Act
-                  action={action}
-                  what="close"
-                  values={{ ...hidden, reason: "NOT_PLANNED" }}
-                  label="Close as not planned"
-                />
-                <form class="act" method="post" action={action}>
-                  <input type="hidden" name="what" value="duplicate" />
-                  <input type="hidden" name="issue" value={issue.id} />
-                  <input
-                    class="field"
-                    name="named"
-                    placeholder="#12, repo#12 or a link"
-                    aria-label="An issue"
-                    required
-                  />
-                  <button class="button" type="submit">
-                    Close as duplicate
-                  </button>
-                </form>
-              </>
-            ) : null}
-            {issue.state === "CLOSED" && issue.can.reopen ? (
-              <Act action={action} what="reopen" values={hidden} label="Reopen" />
-            ) : null}
-          </div>
         </section>
       </WithSide>
     </Layout>

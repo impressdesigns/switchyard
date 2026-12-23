@@ -17,6 +17,7 @@ import pullRequestDraft from "@primer/octicons/build/svg/git-pull-request-draft-
 import issueClosed from "@primer/octicons/build/svg/issue-closed-16.svg?raw";
 import issueDraft from "@primer/octicons/build/svg/issue-draft-16.svg?raw";
 import issueOpened from "@primer/octicons/build/svg/issue-opened-16.svg?raw";
+import issueReopened from "@primer/octicons/build/svg/issue-reopened-16.svg?raw";
 import kebabHorizontal from "@primer/octicons/build/svg/kebab-horizontal-16.svg?raw";
 import linkExternal from "@primer/octicons/build/svg/link-external-16.svg?raw";
 import lock from "@primer/octicons/build/svg/lock-16.svg?raw";
@@ -56,6 +57,7 @@ const ICONS = {
   "issue-closed": issueClosed,
   "issue-draft": issueDraft,
   "issue-opened": issueOpened,
+  "issue-reopened": issueReopened,
   "kebab-horizontal": kebabHorizontal,
   "link-external": linkExternal,
   lock,

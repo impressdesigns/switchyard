@@ -1,7 +1,10 @@
 import preview from "../client/preview.js?raw";
+import { ActionRow, Actions, LockAction, SubscribeAction } from "../components/Actions";
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
+import { Menu } from "../components/Controls";
 import { Act, AssignSelf, ChooseMany, EditForm, PickOne, ProjectFields } from "../components/Editors";
+import { Icon } from "../components/Icon";
 import { Layout, type Viewer } from "../components/Layout";
 import { LinkedList, People } from "../components/Linked";
 import { Panel } from "../components/Panel";
@@ -9,7 +12,7 @@ import { Pill, Pills } from "../components/Pill";
 import { Prose } from "../components/Prose";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { LockControl, Reactions, Timeline, Write } from "../components/Timeline";
+import { Reactions, Timeline, Write } from "../components/Timeline";
 import { day, words } from "../components/words";
 import { type PullEditing, REVIEW_EVENTS, UPDATE_METHODS } from "../github/pull-request-editing";
 import type { Check, PullRequest } from "../github/pull-requests";
@@ -41,6 +44,21 @@ function CheckEntry({ check }: { check: Check }) {
   );
 }
 
+const TALLIED = [
+  ["failure", "failed"],
+  ["pending", "running"],
+  ["success", "passed"],
+  ["neutral", "skipped"],
+] as const;
+
+/** How many checks came out each way, the ones that need a look first. */
+function tally(checks: Check[]): string {
+  return TALLIED.flatMap(([kind, word]) => {
+    const count = checks.filter((check) => outcome(check.state) === kind).length;
+    return count > 0 ? [`${count} ${word}`] : [];
+  }).join(", ");
+}
+
 const DECISIONS: Record<string, string> = {
   APPROVED: "Approved",
   CHANGES_REQUESTED: "Changes requested",
@@ -64,7 +82,6 @@ const VERDICTS: Record<string, string> = { COMMENT: "Comment", APPROVE: "Approve
 function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEditing; action: string }) {
   const hidden = { issue: pull.id, head: editing.head ?? "" };
   const failing = pull.checks.filter((check) => outcome(check.state) === "failure");
-  const failed = failing.length;
   // The workflow runs behind the failed checks. A check from outside Actions has none.
   const failedRuns = [...new Set(failing.flatMap((check) => (check.run ? [check.run] : [])))];
   return (
@@ -83,21 +100,23 @@ function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEd
           {MERGE_STATES[pull.mergeState] ?? words(pull.mergeState)}
           {pull.autoMerge ? <Pill text={`Auto-merge: ${words(pull.autoMerge)}`} quiet /> : null}
         </li>
-        {pull.checks.length > 0 ? (
-          <li class="check">
-            <State state={outcome(pull.checkState ?? "PENDING")} />
-            {failed > 0
-              ? `${failed} of ${pull.checks.length} checks failed`
-              : `${pull.checks.length} ${pull.checks.length === 1 ? "check" : "checks"}`}
-          </li>
-        ) : null}
       </ul>
       {pull.checks.length > 0 ? (
-        <ul class="checks checks-each">
-          {pull.checks.map((check) => (
-            <CheckEntry check={check} />
-          ))}
-        </ul>
+        <details class="checks-fold">
+          <summary class="check">
+            <State state={outcome(pull.checkState ?? "PENDING")} />
+            {pull.checks.length} {pull.checks.length === 1 ? "check" : "checks"}
+            <span class="check-state">{tally(pull.checks)}</span>
+            <span class="checks-fold-mark">
+              <Icon name="chevron-right" />
+            </span>
+          </summary>
+          <ul class="checks checks-each">
+            {pull.checks.map((check) => (
+              <CheckEntry check={check} />
+            ))}
+          </ul>
+        </details>
       ) : null}
       {editing.merge || editing.updateBranch || (editing.push && failedRuns.length > 0) ? (
         <div class="write-row merge-row">
@@ -256,23 +275,6 @@ function Side({ pull, editing, action, login }: SideProps) {
         {pull.milestone}
       </SideItem>
       <SideItem title="Development">{pull.issues.length > 0 ? <LinkedList items={pull.issues} /> : null}</SideItem>
-      <SideItem title="Notifications">
-        {pull.subscription ? words(pull.subscription) : null}
-        {pull.can.subscribe ? (
-          <Act
-            action={action}
-            what="subscribe"
-            values={{ ...hidden, state: pull.subscription === "SUBSCRIBED" ? "UNSUBSCRIBED" : "SUBSCRIBED" }}
-            label={pull.subscription === "SUBSCRIBED" ? "Unsubscribe" : "Subscribe"}
-          />
-        ) : null}
-      </SideItem>
-      {pull.can.close || pull.can.reopen ? (
-        <SideItem title="Conversation">
-          {pull.locked ? "Locked" : "Open to comments"}
-          <LockControl action={action} subject={pull.id} locked={pull.locked} />
-        </SideItem>
-      ) : null}
       <SideItem title="Participants">
         {pull.participants.length > 0 ? (
           <span class="side-people">
@@ -284,7 +286,67 @@ function Side({ pull, editing, action, login }: SideProps) {
           </span>
         ) : null}
       </SideItem>
+      <Actions>
+        {pull.can.subscribe ? (
+          <SubscribeAction action={action} subject={pull.id} subscription={pull.subscription} />
+        ) : null}
+        {pull.can.close || pull.can.reopen ? (
+          <LockAction action={action} subject={pull.id} locked={pull.locked} />
+        ) : null}
+        {editing.branch ? (
+          <ActionRow
+            action={action}
+            what="branch-delete"
+            values={{ ...hidden, branch: editing.branch }}
+            icon="trash"
+            label="Delete branch"
+            danger
+          />
+        ) : null}
+      </Actions>
     </>
+  );
+}
+
+/** Where the pull request stands, as a menu of the states it can move to for those who may move it. */
+function StateMenu({ pull, action, label }: { pull: PullRequest; action: string; label: string }) {
+  const hidden = { issue: pull.id };
+  const shown = (
+    <span class="issue-state-named">
+      <State {...pull} pull />
+      {label}
+    </span>
+  );
+  const open = pull.state === "OPEN";
+  const rows = [
+    open && pull.can.update ? (
+      <ActionRow
+        action={action}
+        what={pull.isDraft ? "ready" : "draft"}
+        values={hidden}
+        icon={pull.isDraft ? "git-pull-request" : "git-pull-request-draft"}
+        label={pull.isDraft ? "Ready for review" : "Convert to draft"}
+      />
+    ) : null,
+    open && pull.can.close ? (
+      <ActionRow
+        action={action}
+        what="close"
+        values={hidden}
+        icon="git-pull-request-closed"
+        label="Close pull request"
+        danger
+      />
+    ) : null,
+    pull.state === "CLOSED" && pull.can.reopen ? (
+      <ActionRow action={action} what="reopen" values={hidden} icon="git-pull-request" label="Reopen pull request" />
+    ) : null,
+  ].filter(Boolean);
+  if (rows.length === 0) return <span class="issue-state">{shown}</span>;
+  return (
+    <Menu id="state" label={shown} align="left" round>
+      {rows}
+    </Menu>
   );
 }
 
@@ -339,10 +401,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
           </details>
         ) : null}
         <div class="issue-about">
-          <span class="issue-state issue-state-named">
-            <State {...pull} pull />
-            {state}
-          </span>
+          <StateMenu pull={pull} action={action} label={state} />
           {pull.status ? <Pill text={pull.status} field="Status" /> : null}
           {pull.locked ? <Pill text="Locked" quiet /> : null}
           <span>
@@ -428,30 +487,6 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
         ) : null}
         <section class="panel">
           <Write action={action} what="comment" values={hidden} label="Comment" />
-          <div class="write-row">
-            {pull.state === "OPEN" && pull.can.update ? (
-              <Act
-                action={action}
-                what={pull.isDraft ? "ready" : "draft"}
-                values={hidden}
-                label={pull.isDraft ? "Ready for review" : "Convert to draft"}
-              />
-            ) : null}
-            {pull.state === "OPEN" && pull.can.close ? (
-              <Act action={action} what="close" values={hidden} label="Close" />
-            ) : null}
-            {pull.state === "CLOSED" && pull.can.reopen ? (
-              <Act action={action} what="reopen" values={hidden} label="Reopen" />
-            ) : null}
-            {editing.branch ? (
-              <Act
-                action={action}
-                what="branch-delete"
-                values={{ ...hidden, branch: editing.branch }}
-                label="Delete branch"
-              />
-            ) : null}
-          </div>
         </section>
       </WithSide>
     </Layout>

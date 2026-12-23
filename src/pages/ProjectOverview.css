@@ -1,0 +1,125 @@
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.overview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.overview-section h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.overview-group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  overflow: hidden;
+}
+.overview-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--control);
+}
+.overview-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color, var(--muted));
+}
+.overview-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.overview-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.overview-item + .overview-item {
+  border-top: 1px solid var(--line);
+}
+.overview-item:target {
+  background: var(--hover);
+}
+.overview-item > .state {
+  margin-top: 2px;
+}
+.overview-main {
+  flex: 1;
+  min-width: 0;
+}
+.overview-title {
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.overview-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.overview-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rank {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rank-choice {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+.rank-choice:hover {
+  border-color: var(--color, var(--muted));
+  color: var(--color, var(--text));
+}
+.rank-choice[aria-pressed="true"] {
+  border-color: var(--color, var(--muted));
+  background: color-mix(in srgb, var(--color, var(--muted)) 18%, transparent);
+  color: var(--color, var(--text));
+  cursor: default;
+}
+@media (max-width: 720px) {
+  .overview-item {
+    flex-wrap: wrap;
+  }
+  .rank {
+    flex-basis: 100%;
+    padding-left: 26px;
+  }
+  .rank-choice {
+    padding: 4px 12px;
+  }
+}
+.overview-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}

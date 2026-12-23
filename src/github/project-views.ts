@@ -414,7 +414,8 @@ export interface Arranged {
 
 const NONE = "";
 
-function grouped(list: Item[], field: Field, every: boolean): Group[] {
+/** The items under each value of a field, in the field's own order. */
+export function grouped(list: Item[], field: Field, every: boolean): Group[] {
   const groups = new Map<string, Group>();
   const group = (key: string, name: string, option?: Option): Group => {
     let found = groups.get(key);

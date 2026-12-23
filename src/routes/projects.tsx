@@ -15,6 +15,7 @@ import {
 import { fields, NODE_ID } from "../forms";
 import { setFields, setProjectFields } from "../github/issue-editing";
 import { addItem, changeItems, createView, deleteView, ITEM_KINDS, updateView } from "../github/project-editing";
+import { overview } from "../github/project-overview";
 import {
   arrange,
   type Choice,
@@ -29,6 +30,7 @@ import {
 } from "../github/project-views";
 import { projectsAcross } from "../github/projects";
 import { ProjectPage } from "../pages/Project";
+import { ProjectOverviewPage } from "../pages/ProjectOverview";
 import { ProjectsPage } from "../pages/Projects";
 import { crossSite, refused, unusable } from "../problems";
 import { track } from "../telemetry";
@@ -127,6 +129,65 @@ async function show(c: AppContext): Promise<Response> {
 projects.get("/:org/projects/:number{[0-9]+}", show);
 projects.get("/:org/projects/:number{[0-9]+}/views", show);
 projects.get("/:org/projects/:number{[0-9]+}/views/:view{[0-9]+}", show);
+
+projects.get("/:org/projects/:number{[0-9]+}/overview", async (c) => {
+  const org = organization(c);
+  const number = Number(c.req.param("number"));
+  const found = org && (await project(github(c), org, number));
+  if (!org || !found) return c.notFound();
+  const list = await items(github(c), org, number, "");
+  const summary = overview(
+    found,
+    list,
+    { by: c.req.query("by"), started: c.req.query("started"), status: c.env.BOARD_FIELD },
+    new Date(),
+  );
+  track(c, "project overview viewed", { grouped: summary.by !== undefined });
+  return render(
+    c,
+    <ProjectOverviewPage
+      organization={org}
+      project={found}
+      overview={summary}
+      viewer={await viewerOf(c)}
+      path={c.req.path}
+      query={new URL(c.req.url).searchParams}
+    />,
+  );
+});
+
+// Giving an item another of a field's choices from the overview: an issue field on the issue, a project's own on the item.
+projects.post("/:org/projects/:number{[0-9]+}/overview", async (c) => {
+  if (!sameOrigin(c)) return crossSite(c);
+  const org = organization(c);
+  const { text, id } = await fields(c);
+  const item = id("item");
+  const value = id("value");
+  const found = org && (await project(github(c), org, Number(c.req.param("number"))));
+  if (!org || !found) return c.notFound();
+  const field = found.fields.find((each) => each.name === text("by"));
+  const edit = field?.edit;
+  if (!item || !value || !field || edit?.kind !== "single" || !edit.options.some((option) => option.id === value)) {
+    return unusable(c, "The request names no item, field or choice of this project.");
+  }
+  const content = id("content");
+  try {
+    if (edit.issueField) {
+      if (!content) return unusable(c, "The request names no issue.");
+      await setFields(github(c), content, [{ id: edit.issueField, kind: "single", value: [value] }]);
+    } else {
+      await setProjectFields(github(c), found.id, item, [
+        { id: field.id, kind: "single", iteration: edit.iteration, value: [value] },
+      ]);
+    }
+  } catch (error) {
+    return refused(c, error);
+  }
+  track(c, "project edited", { what: "overview field" });
+  const home = `${c.req.path}`;
+  const back = localPath(text("back"));
+  return c.redirect(`${back.startsWith(home) ? back : home}#${item}`, 303);
+});
 
 const VALUE_KINDS = ["single", "text", "number", "date"] as const;
 // The longest text taken for a field's value.

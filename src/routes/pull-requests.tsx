@@ -30,7 +30,7 @@ import { type Asked, change, named } from "./issues";
 
 export const pullRequests = new Hono<AppBindings>();
 
-pullRequests.get("/orgs/:org/:repo/pull/:number{[0-9]+}", async (c) => {
+pullRequests.get("/:org/:repo/pull/:number{[0-9]+}", async (c) => {
   const at = named(c);
   if (!at) return c.notFound();
   const client = github(c);
@@ -137,4 +137,4 @@ async function own({ what, target, at, client, text, one, id, all }: Asked): Pro
   }
 }
 
-pullRequests.post("/orgs/:org/:repo/pull/:number{[0-9]+}/edit", (c) => change(c, own));
+pullRequests.post("/:org/:repo/pull/:number{[0-9]+}/edit", (c) => change(c, own));

@@ -95,7 +95,7 @@ export function DashboardPage({ projects, work, viewer }: DashboardProps) {
           all={listPath("pull request")}
           several={several}
         />
-        <Panel title="Projects" count={open.length} action={{ label: "All projects", href: "/projects" }}>
+        <Panel title="Projects" count={open.length} action={{ label: "All", href: "/projects" }}>
           {open.length === 0 ? (
             <Empty>There are no open projects you can see.</Empty>
           ) : (
@@ -103,7 +103,7 @@ export function DashboardPage({ projects, work, viewer }: DashboardProps) {
               {open.map((project) => (
                 <Row
                   title={project.title}
-                  href={`/orgs/${project.organization}/projects/${project.number}`}
+                  href={`/${project.organization}/projects/${project.number}`}
                   about={`${several ? `${project.organization} · ` : ""}${project.items} ${project.items === 1 ? "item" : "items"}${project.description ? ` · ${project.description}` : ""}`}
                 />
               ))}

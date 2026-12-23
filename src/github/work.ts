@@ -148,19 +148,30 @@ export async function work(github: GitHub, orgs: string[]): Promise<Work> {
   };
 }
 
-export interface RateLimit {
+export interface Allowance {
   limit: number;
   remaining: number;
   /** Milliseconds since the epoch. */
   resetsAt: number;
 }
 
-/** How much of the caller's hourly GraphQL allowance is left. Asking is free. */
+export interface RateLimit {
+  graphql: Allowance;
+  rest: Allowance;
+}
+
+interface AllowanceNode {
+  limit: number;
+  remaining: number;
+  reset: number;
+}
+
+/** How much of the caller's hourly allowances is left, for GraphQL and for REST. Asking is free. */
 export async function rateLimit(github: GitHub): Promise<RateLimit> {
-  const answer = await github.rest<{ resources: { graphql: { limit: number; remaining: number; reset: number } } }>(
+  const answer = await github.rest<{ resources: { graphql: AllowanceNode; core: AllowanceNode } }>(
     "GET",
     "/rate_limit",
   );
-  const { limit, remaining, reset } = answer.resources.graphql;
-  return { limit, remaining, resetsAt: reset * 1000 };
+  const allowance = ({ limit, remaining, reset }: AllowanceNode) => ({ limit, remaining, resetsAt: reset * 1000 });
+  return { graphql: allowance(answer.resources.graphql), rest: allowance(answer.resources.core) };
 }

@@ -17,7 +17,7 @@ import {
 
 test("the board shows each card under its column, across pages", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const html = await (await visit("/orgs/example/projects/1")).text();
+  const html = await (await visit("/example/projects/1")).text();
 
   expect(html).toContain("<title>Roadmap · Switchyard</title>");
   expect(html.indexOf("Done")).toBeLessThan(html.indexOf("Ship &lt;the&gt; thing"));
@@ -67,7 +67,7 @@ test("a card shows what GitHub knows about it, and the View menu offers each fie
   };
   globalThis.fetch = fakeGitHub([], [page([rich], null)]) as typeof fetch;
 
-  const html = await (await visit("/orgs/example/projects/1")).text();
+  const html = await (await visit("/example/projects/1")).text();
 
   for (const shown of [
     "Epic",
@@ -90,7 +90,7 @@ test("the projects page lists the projects of each organization", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
   const page = await (await visit("/projects")).text();
-  expect(page).toContain('href="/orgs/Alpha/projects/1"');
+  expect(page).toContain('href="/Alpha/projects/1"');
   expect(page).toContain("What is next");
   expect(page.indexOf("What is next")).toBeLessThan(page.indexOf("Old plan"));
   expect(page).toContain("Closed");
@@ -149,7 +149,7 @@ test("a signed-in person moves a card under their own name", async () => {
   expect(session).not.toContain("user-token");
 
   const board = await (
-    await app.request("http://localhost/orgs/example/projects/1", { headers: { Cookie: session } }, env, context)
+    await app.request("http://localhost/example/projects/1", { headers: { Cookie: session } }, env, context)
   ).text();
   expect(board).toContain("octocat");
 
@@ -182,13 +182,13 @@ test("a saved table view lists its items in groups, with the view's own filter a
   const rows = [estimated("PVTI_7", "Small one", 1, "b"), estimated("PVTI_8", "Big one", 8, "b"), draft];
   globalThis.fetch = fakeGitHub(sent, [page(rows, null)]) as typeof fetch;
 
-  const html = await (await visit("/orgs/example/projects/1/views/2")).text();
+  const html = await (await visit("/example/projects/1/views/2")).text();
 
   expect(sent.at(-1)?.variables.filter).toBe("is:open");
   expect(html).toContain("<table>");
   expect(html.indexOf("Big one")).toBeLessThan(html.indexOf("Small one"));
   expect(html.indexOf("Small one")).toBeLessThan(html.indexOf("No Status"));
-  expect(html).toContain('href="/orgs/example/projects/1/views/1"');
+  expect(html).toContain('href="/example/projects/1/views/1"');
 });
 
 test("the address changes how a view is laid out, and slices it by a field", async () => {
@@ -196,21 +196,21 @@ test("the address changes how a view is laid out, and slices it by a field", asy
   globalThis.fetch = fakeGitHub(sent, [page([issue, draft], null)]) as typeof fetch;
 
   const html = await (
-    await visit("/orgs/example/projects/1?layout=table&q=label%3Abug&group=&slice=Status&only=Done")
+    await visit("/example/projects/1?layout=table&q=label%3Abug&group=&slice=Status&only=Done")
   ).text();
 
   expect(sent.at(-1)?.variables.filter).toBe("label:bug");
   expect(html).toContain("Ship &lt;the&gt; thing");
   expect(html).not.toContain("An idea");
   expect(html).toContain("only=Done");
-  expect((await visit("/orgs/example/projects/1/views/9")).status).toBe(404);
+  expect((await visit("/example/projects/1/views/9")).status).toBe(404);
 });
 
 test("a board whose columns are iterations moves a card by its iteration", async () => {
   const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   const cookie = await signIn();
-  const html = await (await visit("/orgs/example/projects/1?columns=Iteration")).text();
+  const html = await (await visit("/example/projects/1?columns=Iteration")).text();
   expect(html).toContain("Sprint 4");
   expect(html).toContain('data-iteration="true"');
 
@@ -230,7 +230,7 @@ test("a roadmap draws each item over the days its iteration covers", async () =>
   };
   globalThis.fetch = fakeGitHub([], [page([planned, draft], null)]) as typeof fetch;
 
-  const html = await (await visit("/orgs/example/projects/1?layout=roadmap")).text();
+  const html = await (await visit("/example/projects/1?layout=roadmap")).text();
 
   expect(html).toContain("2026-01-05 to 2026-01-18");
   expect(html).toContain("An idea");
@@ -251,7 +251,7 @@ test("an issue named by its address joins the project, and anything else becomes
   const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   const cookie = await signIn();
-  const items = "/orgs/example/projects/1/items";
+  const items = "/example/projects/1/items";
   sent.length = 0;
 
   const added = await post(
@@ -273,13 +273,13 @@ test("the ticked items are archived, each in its own write", async () => {
   const sent: Parameters<typeof fakeGitHub>[0] = [];
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   const cookie = await signIn();
-  const table = await (await visit("/orgs/example/projects/1/views/2")).text();
+  const table = await (await visit("/example/projects/1/views/2")).text();
   expect(table).toContain('name="item" value="PVTI_1"');
 
   sent.length = 0;
   const fields = { project: "PVT_1", what: "archive", item: ["PVTI_1", "PVTI_2"] };
-  const response = await post("/orgs/example/projects/1/items", fields, cookie);
-  expect(response.headers.get("Location")).toBe("/orgs/example/projects/1");
+  const response = await post("/example/projects/1/items", fields, cookie);
+  expect(response.headers.get("Location")).toBe("/example/projects/1");
   expect(sent.map((each) => each.variables.item)).toEqual(["PVTI_1", "PVTI_2"]);
   expect(sent[0]?.query).toContain("archiveProjectV2Item");
 });
@@ -291,9 +291,9 @@ test("what is on show is saved as a new view, with its filter", async () => {
   sent.length = 0;
 
   const fields = { project: "PVT_1", what: "new", name: "Bugs", layout: "table", filter: "label:bug" };
-  const response = await post("/orgs/example/projects/1/views", fields, cookie);
+  const response = await post("/example/projects/1/views", fields, cookie);
 
-  expect(response.headers.get("Location")).toBe("/orgs/example/projects/1/views/3");
+  expect(response.headers.get("Location")).toBe("/example/projects/1/views/3");
   expect(sent[0]?.variables).toEqual({ project: "PVT_1", name: "Bugs", layout: "TABLE_LAYOUT" });
   expect(sent[1]?.variables.input).toEqual({ viewId: "PVTV_3", filter: "label:bug" });
 });

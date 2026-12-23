@@ -3,7 +3,7 @@ import { edit, fakeGitHub, rest, visit } from "./support";
 
 test("an issue's page shows what GitHub holds for it", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const response = await visit("/orgs/example/app/issues/5");
+  const response = await visit("/example/app/issues/5");
   const page = await response.text();
 
   expect(response.status).toBe(200);
@@ -16,9 +16,9 @@ test("an issue's page shows what GitHub holds for it", async () => {
     "bug",
     "Epic",
     "High",
-    'href="/orgs/example/projects/1"',
+    'href="/example/projects/1"',
     "Launch",
-    'href="/orgs/example/app/issues/2"',
+    'href="/example/app/issues/2"',
     "A smaller thing",
     "Blocker",
     "Do it",
@@ -28,7 +28,7 @@ test("an issue's page shows what GitHub holds for it", async () => {
     "Hidden as spam",
     "added",
     "mentioned this in",
-    'href="/orgs/example/app/issues/12"',
+    'href="/example/app/issues/12"',
     "First *thoughts*",
     "Reopen",
     "Rollout plan",
@@ -46,7 +46,7 @@ test("an issue's page shows what GitHub holds for it", async () => {
 
 test("an artifact's own HTML is kept inside a frame that runs nothing", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
-  const page = await (await visit("/orgs/example/app/issues/5")).text();
+  const page = await (await visit("/example/app/issues/5")).text();
 
   expect(page).toContain('sandbox=""');
   expect(page).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
@@ -56,8 +56,8 @@ test("an artifact's own HTML is kept inside a frame that runs nothing", async ()
 test("an issue that is not there is not found, and a board card opens the issue here", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
 
-  expect((await visit("/orgs/example/app/issues/6")).status).toBe(404);
-  expect(await (await visit("/orgs/example/projects/1")).text()).toContain('href="/orgs/example/app/issues/5"');
+  expect((await visit("/example/app/issues/6")).status).toBe(404);
+  expect(await (await visit("/example/projects/1")).text()).toContain('href="/example/app/issues/5"');
 });
 
 test("the side column's forms write only what changed, each to its own place", async () => {
@@ -65,7 +65,7 @@ test("the side column's forms write only what changed, each to its own place", a
   globalThis.fetch = fakeGitHub(sent) as typeof fetch;
   const writes = async (fields: [string, string][]) => {
     const response = await edit(fields);
-    expect(response.headers.get("Location")).toBe("/orgs/example/app/issues/5");
+    expect(response.headers.get("Location")).toBe("/example/app/issues/5");
     return sent.filter((each) => each.query.includes("mutation")).map((each) => each.variables);
   };
 
@@ -146,7 +146,7 @@ test("the conversation's forms write to GitHub and come back to where they were"
     ["id", "IC_1"],
     ["body", "Better"],
   ]);
-  expect(edited.to).toBe("/orgs/example/app/issues/5#IC_1");
+  expect(edited.to).toBe("/example/app/issues/5#IC_1");
   expect(edited.variables).toEqual({ id: "IC_1", body: "Better" });
 
   const reacted = await write([
@@ -164,7 +164,7 @@ test("the conversation's forms write to GitHub and come back to where they were"
     ["on", ""],
   ]);
   expect(unreacted.query).toContain("removeReaction");
-  expect(unreacted.to).toBe("/orgs/example/app/issues/5");
+  expect(unreacted.to).toBe("/example/app/issues/5");
 
   const closed = await write([
     ["what", "close"],
@@ -287,7 +287,7 @@ test("an issue can be moved, deleted and given a branch, and the page goes where
     ["what", "transfer"],
     ["named", "other"],
   ]);
-  expect(moved.to).toBe("/orgs/example/other/issues/3");
+  expect(moved.to).toBe("/example/other/issues/3");
   expect(moved.variables).toEqual({ issue: "I_5", repository: "R_other" });
   expect((await write([["what", "delete"]])).to).toBe("/issues");
   expect(

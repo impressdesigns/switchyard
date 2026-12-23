@@ -29,6 +29,8 @@ import {
   find,
   MOVE_SUB_ISSUE,
   PIN,
+  PULL_ARTIFACT_NAME,
+  PULL_ARTIFACT_TYPES,
   REMOVE_BLOCKED_BY,
   REMOVE_RELATED,
   REMOVE_SUB_ISSUE,
@@ -116,7 +118,7 @@ export function named(c: AppContext): { org: string; repo: string; number: numbe
   return at && { ...at, number: Number(c.req.param("number")) };
 }
 
-issues.get("/orgs/:org/:repo/issues/:number{[0-9]+}", async (c) => {
+issues.get("/:org/:repo/issues/:number{[0-9]+}", async (c) => {
   const at = named(c);
   if (!at) return c.notFound();
   const client = github(c);
@@ -151,7 +153,7 @@ function changedFields(form: FormData): FieldChange[] {
   return changes;
 }
 
-issues.post("/orgs/:org/:repo/issues/:number{[0-9]+}/edit", (c) => change(c));
+issues.post("/:org/:repo/issues/:number{[0-9]+}/edit", (c) => change(c));
 
 /** A form's request, read and checked, for a page's own writes. */
 export interface Asked {
@@ -194,7 +196,9 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
   // Where on the page to come back to.
   let anchor = comment && typeof what === "string" && what.startsWith("comment-") ? `#${comment}` : "";
 
-  const artifactAt = { owner: at.org, name: at.repo, issue: at.number };
+  const artifactAt = { owner: at.org, name: at.repo, issue: at.number, pull: isPullRequest };
+  const artifactType = one("type", isPullRequest ? PULL_ARTIFACT_TYPES : ARTIFACT_TYPES);
+  const artifactName = text("name")?.trim();
   const artifactNumber = Number(text("artifact")) || undefined;
 
   const body = text("body");
@@ -225,11 +229,12 @@ export async function change(c: AppContext, own?: Own): Promise<Response> {
     else if (what === "react" && subject && content) {
       await client.graphql(form.get("on") ? ADD_REACTION : REMOVE_REACTION, { subject, content });
       anchor = subject === target ? "" : `#${subject}`;
-    } else if (what === "artifact-add" && one("type", ARTIFACT_TYPES) && text("name")) {
-      const artifact = { type: one("type", ARTIFACT_TYPES) ?? "", name: text("name") ?? "", body: text("body") ?? "" };
-      await createArtifact(client, artifactAt, artifact);
-    } else if (what === "artifact-edit" && artifactNumber && text("name")) {
-      await updateArtifact(client, artifactAt, artifactNumber, { name: text("name") ?? "", body: text("body") ?? "" });
+    } else if (what === "artifact-add" && artifactType && artifactName) {
+      if (isPullRequest && !PULL_ARTIFACT_NAME.test(artifactName))
+        return c.text("GitHub does not allow that name.", 400);
+      await createArtifact(client, artifactAt, { type: artifactType, name: artifactName, body: body ?? "" });
+    } else if (what === "artifact-edit" && artifactNumber && artifactName) {
+      await updateArtifact(client, artifactAt, artifactNumber, { name: artifactName, body: body ?? "" });
     } else if (what === "artifact-delete" && artifactNumber) await deleteArtifact(client, artifactAt, artifactNumber);
     else if (!target) return c.text("The request names no issue.", 400);
     else if (

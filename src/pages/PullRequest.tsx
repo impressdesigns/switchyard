@@ -419,7 +419,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
             ))}
           </ul>
         </Panel>
-        <Artifacts artifacts={pull.artifacts} action={pull.can.update ? action : undefined} />
+        <Artifacts artifacts={pull.artifacts} action={pull.can.update ? action : undefined} pull />
         <Timeline items={pull.timeline} action={action} dismiss={editing.push ? pull.id : undefined} />
         {pull.state === "OPEN" ? <Merging pull={pull} editing={editing} action={action} /> : null}
         {pull.state === "OPEN" && !pull.mine ? (

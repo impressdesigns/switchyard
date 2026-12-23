@@ -19,7 +19,7 @@ export function ProjectsPage({ projects, viewer }: { projects: OrganizationProje
                 {sorted.map((project) => (
                   <Row
                     title={project.title}
-                    href={`/orgs/${organization}/projects/${project.number}`}
+                    href={`/${organization}/projects/${project.number}`}
                     badge={project.closed ? <Pill text="Closed" quiet /> : null}
                     about={project.description || undefined}
                     trailing={`${project.items} ${project.items === 1 ? "item" : "items"}`}

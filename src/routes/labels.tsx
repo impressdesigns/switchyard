@@ -36,14 +36,14 @@ async function show<T>(c: AppContext, read: (org: string, repo: string) => Promi
   }
 }
 
-labelRoutes.get("/orgs/:org/:repo/labels", async (c) => {
+labelRoutes.get("/:org/:repo/labels", async (c) => {
   const found = await show(c, (org, repo) => labels(github(c), org, repo));
   if (!found) return c.notFound();
   const { list, ...page } = found;
   return render(c, <LabelsPage labels={list} {...page} />);
 });
 
-labelRoutes.get("/orgs/:org/:repo/milestones", async (c) => {
+labelRoutes.get("/:org/:repo/milestones", async (c) => {
   const found = await show(c, (org, repo) => milestones(github(c), org, repo));
   if (!found) return c.notFound();
   const { list, ...page } = found;
@@ -69,7 +69,7 @@ async function change(
   return c.redirect(c.req.path, 303);
 }
 
-labelRoutes.post("/orgs/:org/:repo/labels", (c) =>
+labelRoutes.post("/:org/:repo/labels", (c) =>
   change(c, async ({ org, repo }, text) => {
     const what = text("what");
     const color = COLOR.exec(text("color"))?.[1];
@@ -83,7 +83,7 @@ labelRoutes.post("/orgs/:org/:repo/labels", (c) =>
   }),
 );
 
-labelRoutes.post("/orgs/:org/:repo/milestones", (c) =>
+labelRoutes.post("/:org/:repo/milestones", (c) =>
   change(c, async ({ org, repo }, text) => {
     const what = text("what");
     const number = Number(text("number"));

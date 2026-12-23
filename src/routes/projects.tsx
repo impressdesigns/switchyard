@@ -115,15 +115,15 @@ async function show(c: AppContext): Promise<Response> {
   );
 }
 
-projects.get("/orgs/:org/projects/:number{[0-9]+}", show);
-projects.get("/orgs/:org/projects/:number{[0-9]+}/views/:view{[0-9]+}", show);
+projects.get("/:org/projects/:number{[0-9]+}", show);
+projects.get("/:org/projects/:number{[0-9]+}/views/:view{[0-9]+}", show);
 
 const VALUE_KINDS = ["single", "text", "number", "date"] as const;
 // The longest text taken for a field's value.
 const LONGEST_TEXT = 1000;
 
 // Adding to a project, and archiving, restoring or removing the items ticked in its table.
-projects.post("/orgs/:org/projects/:number{[0-9]+}/items", async (c) => {
+projects.post("/:org/projects/:number{[0-9]+}/items", async (c) => {
   if (!sameOrigin(c)) return crossSite(c);
   const org = organization(c);
   const { text, one, id, ids } = await fields(c);
@@ -139,13 +139,13 @@ projects.post("/orgs/:org/projects/:number{[0-9]+}/items", async (c) => {
     return refused(c, error);
   }
   track(c, "project edited", { what: what ?? "" });
-  const home = `/orgs/${org}/projects/${c.req.param("number")}`;
+  const home = `/${org}/projects/${c.req.param("number")}`;
   const back = localPath(text("back"));
   return c.redirect(back.startsWith(home) ? back : home, 303);
 });
 
 // Saving what is on show to its view, as a new view, or deleting the view.
-projects.post("/orgs/:org/projects/:number{[0-9]+}/views", async (c) => {
+projects.post("/:org/projects/:number{[0-9]+}/views", async (c) => {
   if (!sameOrigin(c)) return crossSite(c);
   const org = organization(c);
   const { text, one, id } = await fields(c);
@@ -155,7 +155,7 @@ projects.post("/orgs/:org/projects/:number{[0-9]+}/views", async (c) => {
   const layout = one("layout", LAYOUTS);
   const settings = { name: text("name")?.trim(), layout, filter: (text("filter") ?? "").slice(0, LONGEST_FILTER) };
   const { name } = settings;
-  const home = `/orgs/${org}/projects/${c.req.param("number")}`;
+  const home = `/${org}/projects/${c.req.param("number")}`;
   let to = home;
   if (!org || !project) return c.text("The request names no project.", 400);
   try {

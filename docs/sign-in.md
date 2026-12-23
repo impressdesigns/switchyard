@@ -21,4 +21,4 @@ organization and it appears; there is no list to keep.
 The dashboard and the lists read across organizations. A menu in the header
 chooses which ones, up to ten at a time, and every one is chosen until a
 person changes it. The choice is kept in a cookie in that browser. A single
-record, such as a project's board, lives under `/orgs/<organization>`.
+record, such as a project's board, lives under `/<organization>`.

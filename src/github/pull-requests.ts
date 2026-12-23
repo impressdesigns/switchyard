@@ -186,7 +186,7 @@ export async function pullRequest(
       if (error instanceof Error && /Could not resolve/.test(error.message)) return undefined;
       throw error;
     }),
-    artifacts(github, owner, name, number),
+    artifacts(github, owner, name, number, true),
   ]);
   const found = answer?.repository?.pullRequest;
   if (!found) return undefined;
@@ -271,7 +271,7 @@ export async function pullRequest(
             {
               title: item.project.title,
               path: item.project.owner?.login
-                ? `/orgs/${item.project.owner.login}/projects/${item.project.number}`
+                ? `/${item.project.owner.login}/projects/${item.project.number}`
                 : undefined,
               fields: toPills(item.fieldValues?.nodes, taken),
             },

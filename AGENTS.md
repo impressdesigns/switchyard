@@ -98,7 +98,7 @@ Keep to them:
 1. `src/github/<thing>.ts`: read it from GitHub and return a typed model.
 2. `src/pages/<Thing>.tsx`: arrange components around that model.
 3. `src/routes/<things>.tsx`: the routes, mounted in `src/index.ts`. A list
-   reads across `scopeOf(c).selected`; one record lives under `/orgs/:org/...`.
+   reads across `scopeOf(c).selected`; one record lives under `/:org/...`.
 4. One entry in `SECTIONS` in `src/components/Layout.tsx`.
 5. `test/<things>.test.ts`, with GitHub's answers added to `test/support.ts`.
 

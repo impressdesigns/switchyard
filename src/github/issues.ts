@@ -26,6 +26,9 @@ export interface Artifact {
   type: string;
   name: string;
   body: string;
+  /** Who added it. */
+  creator?: string;
+  updatedAt?: string;
 }
 
 export interface Issue {
@@ -159,16 +162,39 @@ export function toLinked(node: LinkedNode, isIssue: boolean): Linked {
   };
 }
 
-/** Artifacts have no GraphQL type. A repository without them answers 404, which is no artifacts. */
-export async function artifacts(github: GitHub, owner: string, name: string, number: number): Promise<Artifact[]> {
+interface ArtifactNode {
+  number?: number;
+  type?: string;
+  name?: string;
+  body?: string;
+  creator?: { login?: string } | null;
+  updated_at?: string;
+}
+
+/**
+ * Artifacts have no GraphQL type. An issue's and a pull request's are kept at
+ * different addresses, and a pull request's are those of its newest commit, as
+ * on GitHub. A repository without them answers 404, which is no artifacts.
+ */
+export async function artifacts(
+  github: GitHub,
+  owner: string,
+  name: string,
+  number: number,
+  pull = false,
+): Promise<Artifact[]> {
   try {
-    const answer = await github.rest<unknown>("GET", `/repos/${owner}/${name}/issues/${number}/artifacts`);
-    const list = Array.isArray(answer) ? answer : ((answer as { artifacts?: unknown[] }).artifacts ?? []);
-    return (list as Partial<Artifact>[]).map((each) => ({
+    const list = await github.rest<ArtifactNode[]>(
+      "GET",
+      `/repos/${owner}/${name}/${pull ? "pulls" : "issues"}/${number}/artifacts?per_page=100`,
+    );
+    return (Array.isArray(list) ? list : []).map((each) => ({
       number: each.number ?? 0,
       type: each.type ?? "",
       name: each.name ?? "",
       body: each.body ?? "",
+      creator: each.creator?.login,
+      updatedAt: each.updated_at,
     }));
   } catch (error) {
     console.warn("Artifacts could not be read:", error instanceof Error ? error.message : error);
@@ -242,7 +268,7 @@ export async function issue(github: GitHub, owner: string, name: string, number:
             {
               title: item.project.title,
               path: item.project.owner?.login
-                ? `/orgs/${item.project.owner.login}/projects/${item.project.number}`
+                ? `/${item.project.owner.login}/projects/${item.project.number}`
                 : undefined,
               fields: toPills(item.fieldValues?.nodes, taken),
             },

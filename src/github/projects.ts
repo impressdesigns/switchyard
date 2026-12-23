@@ -11,12 +11,12 @@ import type { ProjectsQuery } from "./generated/graphql";
 
 /** Where an issue's page is on this site. */
 export function issuePath(owner: string, repository: string, number: number): string {
-  return `/orgs/${owner}/${repository}/issues/${number}`;
+  return `/${owner}/${repository}/issues/${number}`;
 }
 
 /** The address of a pull request's page here. */
 export function pullPath(owner: string, repository: string, number: number): string {
-  return `/orgs/${owner}/${repository}/pull/${number}`;
+  return `/${owner}/${repository}/pull/${number}`;
 }
 
 export interface Person {

@@ -47,11 +47,108 @@
 .event a:hover {
   color: var(--accent);
 }
-.more {
-  position: relative;
-}
 .more-end {
   margin-left: auto;
+}
+.icon-button {
+  display: inline-flex;
+  padding: 4px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+.icon-button:hover {
+  color: var(--accent);
+  background: var(--hover);
+}
+.menu-items-row {
+  flex-direction: row;
+  min-width: 0;
+}
+.menu-item-named {
+  text-transform: capitalize;
+}
+.comment-head {
+  background: var(--control);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.review-success > .comment-head {
+  border-bottom-color: var(--open);
+}
+.review-failure > .comment-head {
+  border-bottom-color: var(--danger);
+}
+.write {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--gap);
+}
+.write textarea {
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+.write-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.button-go {
+  color: var(--go-text);
+  background: var(--go);
+  border-color: var(--go);
+}
+.button-go:hover {
+  background: var(--go-hover);
+}
+.markdown-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  margin-bottom: -1px;
+  padding: 6px 12px;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line);
+}
+.markdown-box .preview {
+  min-height: 120px;
+  padding: 0 4px;
+}
+.review {
+  width: min(560px, 90vw);
+  white-space: normal;
+}
+.review .write {
+  padding: 4px;
+}
+.write-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 var(--gap) var(--gap);
+}
+.more {
+  position: relative;
 }
 .more > summary {
   list-style: none;
@@ -84,28 +181,4 @@
   min-width: 0;
   left: 0;
   right: auto;
-}
-.write {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: var(--gap);
-}
-.more-items .write {
-  padding: 8px 0 0;
-  min-width: 420px;
-}
-.write textarea {
-  resize: vertical;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-}
-.write .button {
-  align-self: flex-start;
-}
-.write-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0 var(--gap) var(--gap);
 }

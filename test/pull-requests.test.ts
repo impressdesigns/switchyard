@@ -43,7 +43,7 @@ test("a pull request's page offers what the person may change", async () => {
   const page = await (await visit("/example/app/pull/7")).text();
 
   for (const shown of [
-    "Edit title",
+    "Edit the title",
     'name="person" value="U_2"',
     'name="team" value="T_1" checked',
     '<option value="SQUASH">Squash</option><option value="MERGE">Merge commit</option>',
@@ -52,7 +52,7 @@ test("a pull request's page offers what the person may change", async () => {
     "Update branch",
     'name="runs" value="99"',
     "Change base",
-    "Send review",
+    "Submit review",
     "Convert to draft",
     'name="what" value="review-dismiss"',
     `name="head" value="${"a".repeat(40)}"`,

@@ -101,5 +101,5 @@ test("a new issue is opened in a repository that allows it, with what it was giv
     ["text", "As *GitHub* has it"],
     ["repository", "example/app"],
   ]);
-  expect(await shown.text()).toBe("<p>As <em>GitHub</em> has it</p>");
+  expect(await shown.text()).toContain("<p>As <em>GitHub</em> has it");
 });

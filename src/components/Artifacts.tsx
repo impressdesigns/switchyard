@@ -1,11 +1,22 @@
 import { ARTIFACT_TYPES, PULL_ARTIFACT_TYPES } from "../github/issue-links";
 import type { Artifact } from "../github/issues";
-import { Act } from "./Editors";
+import { Icon } from "./Icon";
 import { Panel } from "./Panel";
 import { Pill } from "./Pill";
+import { Row, Rows } from "./Rows";
 import { day, words } from "./words";
 
-function ArtifactForm({ action, artifact, pull }: { action: string; artifact?: Artifact; pull?: boolean }) {
+interface ArtifactFormProps {
+  action: string;
+  /** The artifact to change. A new one is made without it. */
+  artifact?: Artifact;
+  pull?: boolean;
+  /** When it stands in for something on the page: the ids Cancel brings back and puts away. */
+  cancel?: { shows: string; hides: string };
+}
+
+/** Makes an artifact, or changes one. */
+export function ArtifactForm({ action, artifact, pull, cancel }: ArtifactFormProps) {
   return (
     <form class="write" method="post" action={action}>
       <input type="hidden" name="what" value={artifact ? "artifact-edit" : "artifact-add"} />
@@ -28,68 +39,56 @@ function ArtifactForm({ action, artifact, pull }: { action: string; artifact?: A
         // A pull request's artifact keeps the name it was made under.
         readonly={pull && artifact !== undefined}
       />
-      <textarea class="field" name="body" rows={6} aria-label="Body">
+      <textarea class="field" name="body" rows={artifact ? 20 : 6} aria-label="Body">
         {artifact?.body ?? ""}
       </textarea>
-      <button class="button" type="submit">
-        Save
-      </button>
+      <div class="write-foot">
+        {cancel ? (
+          <button class="button" type="button" data-shows={cancel.shows} data-hides={cancel.hides}>
+            Cancel
+          </button>
+        ) : null}
+        <button class="button button-go" type="submit">
+          Save
+        </button>
+      </div>
     </form>
   );
 }
 
-function ArtifactEntry({ artifact, action, pull }: { artifact: Artifact; action?: string; pull?: boolean }) {
-  return (
-    <div class="artifact">
-      <div class="artifact-head">
-        {artifact.name} <Pill text={words(artifact.type)} quiet />
-        {artifact.creator ? (
-          <span class="artifact-by">
-            {artifact.creator}
-            {artifact.updatedAt ? ` · ${day(artifact.updatedAt)}` : ""}
-          </span>
-        ) : null}
-        {action ? (
-          <details class="more more-end">
-            <summary class="button" title="Change this artifact">
-              …
-            </summary>
-            <div class="more-items">
-              <ArtifactForm action={action} artifact={artifact} pull={pull} />
-              <Act
-                action={action}
-                what="artifact-delete"
-                values={{ artifact: String(artifact.number) }}
-                label="Delete"
-              />
-            </div>
-          </details>
-        ) : null}
-      </div>
-      {artifact.type === "embedded_html" ? (
-        // An empty sandbox runs no script and reaches nothing of this site.
-        <iframe class="artifact-frame" sandbox="" srcdoc={artifact.body} title={artifact.name} />
-      ) : artifact.type === "link" && /^https:\/\//.test(artifact.body.trim()) ? (
-        <p class="artifact-body">
-          <a href={artifact.body.trim()} target="_blank" rel="noopener noreferrer">
-            {artifact.body.trim()}
-          </a>
-        </p>
-      ) : (
-        <pre class="artifact-body">{artifact.body}</pre>
-      )}
-    </div>
-  );
+interface ArtifactsProps {
+  artifacts: Artifact[];
+  /** The issue's or pull request's own address, which each artifact's page hangs off. */
+  path: string;
+  /** Where its edits post, when the person may add an artifact. */
+  action?: string;
+  pull?: boolean;
 }
 
-/** The artifacts of an issue or pull request. With an action, they can be added, changed and deleted. */
-export function Artifacts({ artifacts, action, pull }: { artifacts: Artifact[]; action?: string; pull?: boolean }) {
+/** The artifacts of an issue or pull request, one to a row. Each opens on a page of its own. */
+export function Artifacts({ artifacts, path, action, pull }: ArtifactsProps) {
   if (artifacts.length === 0 && !action) return null;
   return (
     <Panel title="Artifacts" count={artifacts.length}>
-      {artifacts.map((artifact) => (
-        <ArtifactEntry artifact={artifact} action={action} pull={pull} />
-      ))}
+      <Rows>
+        {artifacts.map((artifact) => (
+          <Row
+            title={artifact.name}
+            href={`${path}/artifacts/${artifact.number}`}
+            leading={
+              <span class="artifact-mark">
+                <Icon name="file" />
+              </span>
+            }
+            badge={<Pill text={words(artifact.type)} quiet />}
+            trailing={
+              <span class="artifact-by">
+                {[artifact.creator, artifact.updatedAt ? day(artifact.updatedAt) : ""].filter(Boolean).join(" · ")}
+              </span>
+            }
+          />
+        ))}
+      </Rows>
       {action ? (
         <details class="artifact-add">
           <summary>Add an artifact</summary>

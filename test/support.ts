@@ -147,6 +147,29 @@ export function fakeGitHub(
       rest.push({ method: request.method, path, body: gone ? undefined : await request.json() });
       return new Response(gone ? null : "{}", { status: gone ? 204 : 200 });
     }
+    if (/\/artifacts\/[0-9]+$/.test(path)) {
+      const pull = path.includes("/pulls/");
+      const version = (number: number, body: string) => ({
+        version: number,
+        name: "Rollout plan",
+        body,
+        body_html: pull ? undefined : `<p>Version ${number} as GitHub rendered it</p>`,
+        commit_oid: pull ? `${number}`.repeat(40) : undefined,
+        actor: { login: "hubot" },
+        created_at: `2026-01-0${number}T00:00:00Z`,
+      });
+      if (path.endsWith("/2")) {
+        return Response.json({
+          artifact: { number: 2, type: "embedded_html", name: "Mockup" },
+          versions: [{ version: 1, name: "Mockup", body: "<script>alert(1)</script><p>Hi</p>" }],
+        });
+      }
+      return Response.json({
+        artifact: { number: 1, type: pull ? "generic" : "plan", name: "Rollout plan" },
+        versions: [version(2, "1. Ship <it>"), version(1, "Draft")],
+        has_next_page: false,
+      });
+    }
     if (path.endsWith("/artifacts")) {
       return Response.json([
         { number: 1, type: "plan", name: "Rollout plan", body: "1. Ship <it>" },
@@ -170,7 +193,9 @@ export function fakeGitHub(
       ]);
     }
     if (/^\/repos\/[^/]+\/[^/]+$/.test(path)) return Response.json({ permissions: { push: true } });
-    if (path === "/markdown") return new Response("<p>As <em>GitHub</em> has it</p>");
+    if (path === "/markdown") {
+      return new Response('<p>As <em>GitHub</em> has it, with <a href="/example/app/blob/main/a.py">a file</a></p>');
+    }
     if (path === "/user") return Response.json({ login: "octocat", avatar_url: "https://avatars.example/octocat" });
     const body = (await request.json()) as { query: string; variables: Record<string, unknown> };
     sent.push({ ...body, authorization: request.headers.get("Authorization") });

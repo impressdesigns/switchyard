@@ -39,7 +39,7 @@ test("an issue's page shows what GitHub holds for it", async () => {
   expect(page).not.toContain("<p>Buy things</p>");
   expect(page.match(/class="side-none"/g)).toHaveLength(3);
   // Milestone is the one part octocat may not change here.
-  expect(page.match(/class="side-open"/g)).toHaveLength(14);
+  expect(page.match(/class="side-open"/g)).toHaveLength(13);
   expect(page).toContain('name="was:F_2" value="2026-02-03"');
   expect(page).not.toContain("PF_0");
 });

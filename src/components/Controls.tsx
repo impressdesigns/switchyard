@@ -10,17 +10,25 @@ export function Menu({
   id,
   label,
   align = "right",
+  round = false,
   children,
 }: {
   /** A name for it that no other menu on the page has. */
   id: string;
   label: Child;
   align?: "left" | "right";
+  /** Whether the button is drawn as a rounded badge, as a state is. */
+  round?: boolean;
   children?: Child;
 }) {
   return (
     <span class="menu">
-      <button class="button menu-button" type="button" popovertarget={id} style={`anchor-name: --${id}`}>
+      <button
+        class={round ? "button menu-button menu-button-round" : "button menu-button"}
+        type="button"
+        popovertarget={id}
+        style={`anchor-name: --${id}`}
+      >
         {label}
         <span class="menu-caret">
           <Icon name="triangle-down" />

@@ -57,7 +57,8 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px;
-  color: inherit;
+  color: var(--text);
+  font-weight: 400;
   background: var(--overlay);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -124,4 +125,52 @@
 }
 .link:hover {
   text-decoration: underline;
+}
+.menu-button-round {
+  padding: 3px 12px 3px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.menu-item-danger,
+.menu-item-danger > .icon {
+  color: var(--danger);
+}
+.action {
+  display: contents;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.button-danger {
+  color: var(--danger);
+}
+.button-danger:hover {
+  color: var(--button-text);
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.confirm {
+  max-width: 420px;
+  padding: 20px;
+  color: var(--text);
+  background: var(--overlay);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.confirm::backdrop {
+  background: var(--shadow);
+}
+.confirm p {
+  margin: 0 0 16px;
+}
+.confirm-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }

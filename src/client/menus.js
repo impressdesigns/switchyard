@@ -38,6 +38,15 @@ for (const box of document.querySelectorAll("input[data-narrows]")) {
   });
 }
 
+// A button marked this way opens the dialog it names, which asks before something is taken away.
+for (const button of document.querySelectorAll("button[data-opens]")) {
+  if (!(button instanceof HTMLButtonElement)) continue;
+  button.addEventListener("click", () => {
+    const dialog = document.getElementById(button.dataset.opens ?? "");
+    if (dialog instanceof HTMLDialogElement) dialog.showModal();
+  });
+}
+
 // A browser without anchor positioning is told where each menu hangs.
 if (!CSS.supports("anchor-name: --menu")) {
   for (const menu of document.querySelectorAll(".menu-items[popover]")) {

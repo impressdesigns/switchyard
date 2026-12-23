@@ -1,4 +1,4 @@
-import preview from "../client/preview.js?raw";
+import { scripts } from "../assets";
 import { ActionRow, Actions, LockAction, SubscribeAction } from "../components/Actions";
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
@@ -381,7 +381,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
       path={path}
       width="wide"
       data={{ repository: `${pull.organization}/${pull.repository}` }}
-      scripts={[preview]}
+      scripts={[scripts.preview]}
     >
       <header class="issue-head">
         <ItemTitle

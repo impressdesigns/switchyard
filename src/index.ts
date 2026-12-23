@@ -4,6 +4,7 @@ import type { AppBindings } from "./app";
 import { GitHubError } from "./github/app";
 import { session } from "./middleware/session";
 import { artifacts } from "./routes/artifacts";
+import { assets } from "./routes/assets";
 import { auth } from "./routes/auth";
 import { dashboard } from "./routes/dashboard";
 import { issues } from "./routes/issues";
@@ -15,6 +16,9 @@ import { pullRequests } from "./routes/pull-requests";
 import { status } from "./routes/status";
 
 const app = new Hono<AppBindings>();
+
+// The stylesheet and scripts are the same for everyone, and the sign-in page needs them too.
+app.route("/", assets);
 
 app.use(session);
 

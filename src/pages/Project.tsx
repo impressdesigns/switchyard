@@ -1,6 +1,4 @@
-import boardDrag from "../client/board-drag.js?raw";
-import itemEdit from "../client/item-edit.js?raw";
-import viewFields from "../client/view-fields.js?raw";
+import { scripts } from "../assets";
 import { BoardColumn } from "../components/Board";
 import { Menu } from "../components/Controls";
 import { ItemTable } from "../components/ItemTable";
@@ -218,7 +216,13 @@ export function ProjectPage({
         view: `${view?.number ?? 0}.${choice.layout}`,
         ...(board ? { field: board.id, iteration: String(board.dataType === "ITERATION") } : {}),
       }}
-      scripts={board ? [viewFields, boardDrag] : table && project.canEdit ? [viewFields, itemEdit] : [viewFields]}
+      scripts={
+        board
+          ? [scripts.viewFields, scripts.boardDrag]
+          : table && project.canEdit
+            ? [scripts.viewFields, scripts.itemEdit]
+            : [scripts.viewFields]
+      }
     >
       <div class="project">
         <div class="project-bar">

@@ -116,29 +116,33 @@ function merge(lists: WorkList[]): WorkList {
   };
 }
 
-/**
- * The open pull requests of the given organizations and, for a signed-in
- * person, what waits on them there. The app itself is nobody, so it has no
- * lists of its own.
- */
-export async function work(github: GitHub, orgs: string[]): Promise<Work> {
+const OPEN = "is:open archived:false sort:updated-desc";
+
+/** The four lists within one scope, such as a few organizations or one repository. */
+async function read(github: GitHub, scope: string, about: { author?: string; who: string }): Promise<Work> {
+  const author = about.author ? ` author:${about.author}` : "";
+  const answer = await github.graphql(
+    LISTS,
+    {
+      pulls: `${scope} ${OPEN} is:pr${author}`,
+      issues: `${scope} ${OPEN} is:issue${author}`,
+      review: `${scope} ${OPEN} is:pr review-requested:${about.who}`,
+      assigned: `${scope} ${OPEN} assignee:${about.who}`,
+    },
+    true,
+  );
+  return {
+    pullRequests: toList(answer.pulls),
+    issues: toList(answer.issues),
+    reviewRequested: toList(answer.review),
+    assigned: toList(answer.assigned),
+  };
+}
+
+/** The lists across organizations too many for one search, newest first. */
+async function across(github: GitHub, orgs: string[], about: { author?: string; who: string }): Promise<Work> {
   const answers = await Promise.all(
-    groups(orgs).map(async (group) => {
-      const scope = `${group.map((org) => `org:${org}`).join(" ")} is:open archived:false sort:updated-desc`;
-      const queries = {
-        pulls: `${scope} is:pr`,
-        issues: `${scope} is:issue`,
-        review: `${scope} is:pr review-requested:@me`,
-        assigned: `${scope} assignee:@me`,
-      };
-      const answer = await github.graphql(LISTS, queries, true);
-      return {
-        pullRequests: toList(answer.pulls),
-        issues: toList(answer.issues),
-        reviewRequested: toList(answer.review),
-        assigned: toList(answer.assigned),
-      };
-    }),
+    groups(orgs).map((group) => read(github, group.map((org) => `org:${org}`).join(" "), about)),
   );
   return {
     pullRequests: merge(answers.map((answer) => answer.pullRequests)),
@@ -148,35 +152,19 @@ export async function work(github: GitHub, orgs: string[]): Promise<Work> {
   };
 }
 
+/** What is open in the given organizations, and what there waits on the signed-in person. */
+export function work(github: GitHub, orgs: string[]): Promise<Work> {
+  return across(github, orgs, { who: "@me" });
+}
+
 /** What is open in the given organizations that one person wrote, was asked to review, or is assigned. */
-export async function workOf(github: GitHub, orgs: string[], login: string): Promise<Work> {
-  const answers = await Promise.all(
-    groups(orgs).map(async (group) => {
-      const scope = `${group.map((org) => `org:${org}`).join(" ")} is:open archived:false sort:updated-desc`;
-      const answer = await github.graphql(
-        LISTS,
-        {
-          pulls: `${scope} is:pr author:${login}`,
-          issues: `${scope} is:issue author:${login}`,
-          review: `${scope} is:pr review-requested:${login}`,
-          assigned: `${scope} assignee:${login}`,
-        },
-        true,
-      );
-      return {
-        pullRequests: toList(answer.pulls),
-        issues: toList(answer.issues),
-        reviewRequested: toList(answer.review),
-        assigned: toList(answer.assigned),
-      };
-    }),
-  );
-  return {
-    pullRequests: merge(answers.map((answer) => answer.pullRequests)),
-    issues: merge(answers.map((answer) => answer.issues)),
-    reviewRequested: merge(answers.map((answer) => answer.reviewRequested)),
-    assigned: merge(answers.map((answer) => answer.assigned)),
-  };
+export function workOf(github: GitHub, orgs: string[], login: string): Promise<Work> {
+  return across(github, orgs, { author: login, who: login });
+}
+
+/** What is open in one repository, and what there waits on the signed-in person. */
+export function workIn(github: GitHub, owner: string, name: string): Promise<Work> {
+  return read(github, `repo:${owner}/${name}`, { who: "@me" });
 }
 
 export interface Allowance {

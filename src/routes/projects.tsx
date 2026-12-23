@@ -41,6 +41,14 @@ projects.get("/projects", async (c) => {
   return render(c, <ProjectsPage projects={list} viewer={await viewerOf(c)} />);
 });
 
+projects.get("/:org/projects", async (c) => {
+  const org = organization(c);
+  if (!org) return c.notFound();
+  const list = await projectsAcross(github(c), [org]);
+  track(c, "projects viewed", { organizations: 1 });
+  return render(c, <ProjectsPage projects={list} viewer={await viewerOf(c)} />);
+});
+
 // The longest filter taken from an address.
 const LONGEST_FILTER = 500;
 
@@ -116,6 +124,7 @@ async function show(c: AppContext): Promise<Response> {
 }
 
 projects.get("/:org/projects/:number{[0-9]+}", show);
+projects.get("/:org/projects/:number{[0-9]+}/views", show);
 projects.get("/:org/projects/:number{[0-9]+}/views/:view{[0-9]+}", show);
 
 const VALUE_KINDS = ["single", "text", "number", "date"] as const;

@@ -207,6 +207,23 @@ export function fakeGitHub(
       const nodes = [{ login: "Alpha", name: "Alpha Works" }];
       return Response.json({ data: { viewer: { organizations: { nodes } } } });
     }
+    if (body.query.includes("query Repository(")) {
+      const { owner, name } = body.variables;
+      const repository =
+        name === "app"
+          ? {
+              name,
+              description: "An <app>",
+              url: `https://github.example/${owner}/${name}`,
+              isPrivate: true,
+              isArchived: false,
+              hasIssuesEnabled: true,
+              viewerCanCreateIssues: true,
+              owner: { login: owner },
+            }
+          : null;
+      return Response.json({ data: { repository } });
+    }
     if (body.query.includes("query Profile(")) {
       const { login } = body.variables;
       const known: Record<string, object> = {

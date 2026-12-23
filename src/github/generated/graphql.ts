@@ -1036,8 +1036,11 @@ export type IssueQueryVariables = Exact<{
 
 
 export type IssueQuery = { repository: { viewerPermission: RepositoryPermission | null, planningStatuses: { nodes: Array<{ name: string } | null> | null } | null, defaultBranchRef: { target: { oid: string } | null } | null, issue: { id: string, title: string, number: number, url: string, state: IssueState, stateReason: IssueStateReason | null, createdAt: string, updatedAt: string, closedAt: string | null, body: string, bodyHTML: string, viewerCanUpdate: boolean, viewerCanClose: boolean, viewerCanReopen: boolean, viewerCanReact: boolean, viewerCanSubscribe: boolean, viewerCanDelete: boolean, locked: boolean, isPinned: boolean | null, viewerSubscription: SubscriptionState | null, author:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, status: { name: string, category: { key: string } } | null, issueType: { name: string, color: IssueTypeColor } | null, assignees: { nodes: Array<{ login: string, avatarUrl: string, name: string | null } | null> | null }, labels: { nodes: Array<{ name: string, color: string } | null> | null } | null, milestone: { title: string } | null, projectItems: { nodes: Array<{ project: { title: string, number: number, owner:
               | { login: string }
               | Record<PropertyKey, never>
@@ -1051,40 +1054,67 @@ export type IssueQuery = { repository: { viewerPermission: RepositoryPermission 
              | null> | null } } | null> | null } | null, parent: { id: string, number: number, title: string, url: string, state: IssueState, stateReason: IssueStateReason | null, repository: { name: string, owner: { login: string } } } | null, subIssues: { nodes: Array<{ id: string, number: number, title: string, url: string, state: IssueState, stateReason: IssueStateReason | null, repository: { name: string, owner: { login: string } } } | null> | null }, subIssuesSummary: { total: number, completed: number, percentCompleted: number }, blockedBy: { nodes: Array<{ id: string, number: number, title: string, url: string, state: IssueState, stateReason: IssueStateReason | null, repository: { name: string, owner: { login: string } } } | null> | null }, blocking: { nodes: Array<{ id: string, number: number, title: string, url: string, state: IssueState, stateReason: IssueStateReason | null, repository: { name: string, owner: { login: string } } } | null> | null }, relatesTo: { nodes: Array<{ id: string, number: number, title: string, url: string, state: IssueState, stateReason: IssueStateReason | null, repository: { name: string, owner: { login: string } } } | null> | null }, closedByPullRequestsReferences: { nodes: Array<{ number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } } | null> | null } | null, linkedBranches: { nodes: Array<{ id: string, ref: { name: string } | null } | null> | null }, participants: { nodes: Array<{ login: string, avatarUrl: string, name: string | null } | null> | null }, comments: { totalCount: number }, timelineItems: { pageInfo: { hasNextPage: boolean, endCursor: string | null }, nodes: Array<
           | { __typename: 'AddedToProjectEvent' }
           | { __typename: 'AddedToProjectV2Event', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'AssignedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, assignee: { login: string } | null }
           | { __typename: 'BlockedByAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockedByRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockingAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockingRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'ClosedEvent', createdAt: string, stateReason: IssueStateReason | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'CommentDeletedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, deletedCommentAuthor: { login: string } | null }
           | { __typename: 'ConnectedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -1093,28 +1123,43 @@ export type IssueQuery = { repository: { viewerPermission: RepositoryPermission 
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'ConvertedFromDraftEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ConvertedNoteToIssueEvent' }
           | { __typename: 'ConvertedToDiscussionEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, discussion: { title: string, url: string } | null }
           | { __typename: 'CrossReferencedEvent', createdAt: string, willCloseTarget: boolean, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'DemilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'DisconnectedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -1123,130 +1168,217 @@ export type IssueQuery = { repository: { viewerPermission: RepositoryPermission 
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
           | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueCommentUnpinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueFieldAddedEvent', createdAt: string, color: string | null, value: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueFieldChangedEvent', createdAt: string, newColor: string | null, newValue: string | null, previousColor: string | null, previousValue: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueFieldRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueTypeAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'IssueTypeChangedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null, prevIssueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'IssueTypeRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'LabeledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, label: { name: string, color: string } }
           | { __typename: 'LockedEvent', createdAt: string, lockReason: LockReason | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'MarkedAsDuplicateEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, canonical:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              | null }
           | { __typename: 'MentionedEvent' }
           | { __typename: 'MilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'MovedColumnsInProjectEvent' }
           | { __typename: 'ParentIssueAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'ParentIssueRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'PinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ProjectV2ItemStatusChangedEvent', createdAt: string, previousStatus: string, status: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'ReferencedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'RemovedFromProjectEvent' }
           | { __typename: 'RemovedFromProjectV2Event', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'RenamedTitleEvent', createdAt: string, currentTitle: string, previousTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ReopenedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'SubIssueAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'SubIssueRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'SubscribedEvent' }
           | { __typename: 'TransferredEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, fromRepository: { nameWithOwner: string } | null }
           | { __typename: 'UnassignedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, assignee: { login: string } | null }
           | { __typename: 'UnlabeledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, label: { name: string, color: string } }
           | { __typename: 'UnlockedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'UnmarkedAsDuplicateEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, canonical:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              | null }
           | { __typename: 'UnpinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'UnsubscribedEvent' }
           | { __typename: 'UserBlockedEvent' }
@@ -1664,8 +1796,11 @@ export type PullRequestQueryVariables = Exact<{
 
 
 export type PullRequestQuery = { repository: { pullRequest: { id: string, title: string, number: number, url: string, state: PullRequestState, isDraft: boolean, createdAt: string, mergedAt: string | null, body: string, bodyHTML: string, viewerCanUpdate: boolean, viewerCanClose: boolean, viewerCanReopen: boolean, viewerCanReact: boolean, viewerCanSubscribe: boolean, locked: boolean, viewerSubscription: SubscriptionState | null, viewerDidAuthor: boolean, baseRefName: string, headRefName: string, isCrossRepository: boolean, additions: number, deletions: number, changedFiles: number, mergeable: MergeableState, mergeStateStatus: MergeStateStatus, reviewDecision: PullRequestReviewDecision | null, author:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, mergedBy: { login: string } | null, planningStatus: { name: string, category: { key: string } } | null, headRepositoryOwner: { login: string } | null, commits: { totalCount: number }, files: { nodes: Array<{ path: string, additions: number, deletions: number, changeType: PatchStatus } | null> | null } | null, autoMergeRequest: { mergeMethod: PullRequestMergeMethod } | null, statusCheckRollup: { state: StatusState, contexts: { nodes: Array<
             | { __typename: 'CheckRun', name: string, status: CheckStatusState, conclusion: CheckConclusionState | null, detailsUrl: string | null, checkSuite: { workflowRun: { databaseId: number | null } | null } }
             | { __typename: 'StatusContext', context: string, targetUrl: string | null, statusState: StatusState }
@@ -1674,8 +1809,11 @@ export type PullRequestQuery = { repository: { pullRequest: { id: string, title:
             | { name: string }
             | { login: string, avatarUrl: string, fullName: string | null }
            | null } | null> | null } | null, latestOpinionatedReviews: { nodes: Array<{ state: PullRequestReviewState, author:
-            | { login: string, avatarUrl: string }
-            | { name: string | null, login: string, avatarUrl: string }
+            | { __typename: 'Bot', login: string, avatarUrl: string }
+            | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+            | { __typename: 'Mannequin', login: string, avatarUrl: string }
+            | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+            | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
            | null } | null> | null } | null, assignees: { nodes: Array<{ login: string, avatarUrl: string, name: string | null } | null> | null }, labels: { nodes: Array<{ name: string, color: string } | null> | null } | null, milestone: { title: string } | null, projectItems: { nodes: Array<{ project: { title: string, number: number, owner:
               | { login: string }
               | Record<PropertyKey, never>
@@ -1688,79 +1826,133 @@ export type PullRequestQuery = { repository: { pullRequest: { id: string, title:
               | Record<PropertyKey, never>
              | null> | null } } | null> | null } | null, closingIssuesReferences: { nodes: Array<{ id: string, number: number, title: string, url: string, state: IssueState, stateReason: IssueStateReason | null, repository: { name: string, owner: { login: string } } } | null> | null } | null, participants: { nodes: Array<{ login: string, avatarUrl: string, name: string | null } | null> | null }, comments: { totalCount: number }, timelineItems: { pageInfo: { hasNextPage: boolean, endCursor: string | null }, nodes: Array<
           | { __typename: 'AddedToMergeQueueEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AddedToProjectEvent' }
           | { __typename: 'AddedToProjectV2Event', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'AddedToStackEvent' }
           | { __typename: 'AssignedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, assignee: { login: string } | null }
           | { __typename: 'AutoMergeDisabledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AutoMergeEnabledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AutoRebaseEnabledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AutoSquashEnabledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AutomaticBaseChangeFailedEvent' }
           | { __typename: 'AutomaticBaseChangeSucceededEvent', createdAt: string, newBase: string, oldBase: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'BaseRefChangedEvent', createdAt: string, currentRefName: string, previousRefName: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'BaseRefDeletedEvent', createdAt: string, baseRefName: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'BaseRefForcePushedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, beforeCommit: { abbreviatedOid: string } | null, afterCommit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'BlockedByAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockedByRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockingAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockingRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'ClosedEvent', createdAt: string, stateReason: IssueStateReason | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'CommentDeletedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, deletedCommentAuthor: { login: string } | null }
           | { __typename: 'ConnectedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -1769,37 +1961,58 @@ export type PullRequestQuery = { repository: { pullRequest: { id: string, title:
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'ConvertToDraftEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ConvertedFromDraftEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ConvertedNoteToIssueEvent' }
           | { __typename: 'ConvertedToDiscussionEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, discussion: { title: string, url: string } | null }
           | { __typename: 'CrossReferencedEvent', createdAt: string, willCloseTarget: boolean, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'DemilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'DeployedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, deployment: { environment: string | null } }
           | { __typename: 'DeploymentEnvironmentChangedEvent' }
           | { __typename: 'DisconnectedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -1808,195 +2021,320 @@ export type PullRequestQuery = { repository: { pullRequest: { id: string, title:
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'HeadRefDeletedEvent', createdAt: string, headRefName: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'HeadRefForcePushedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, beforeCommit: { abbreviatedOid: string } | null, afterCommit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'HeadRefRestoredEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
           | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueCommentUnpinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueFieldAddedEvent', createdAt: string, color: string | null, value: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueFieldChangedEvent', createdAt: string, newColor: string | null, newValue: string | null, previousColor: string | null, previousValue: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueFieldRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueTypeAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'IssueTypeChangedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null, prevIssueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'IssueTypeRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'LabeledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, label: { name: string, color: string } }
           | { __typename: 'LockedEvent', createdAt: string, lockReason: LockReason | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'MarkedAsDuplicateEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, canonical:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              | null }
           | { __typename: 'MentionedEvent' }
           | { __typename: 'MergedEvent', createdAt: string, mergeRefName: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'MilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'MovedColumnsInProjectEvent' }
           | { __typename: 'ParentIssueAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'ParentIssueRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'PinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ProjectV2ItemStatusChangedEvent', createdAt: string, previousStatus: string, status: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
-          | { __typename: 'PullRequestCommit', added: { abbreviatedOid: string, url: string, messageHeadline: string, committedDate: string, author: { name: string | null, user: { name: string | null, login: string, avatarUrl: string } | null } | null } }
+          | { __typename: 'PullRequestCommit', added: { abbreviatedOid: string, url: string, messageHeadline: string, committedDate: string, author: { name: string | null, user: { __typename: 'User', name: string | null, login: string, avatarUrl: string } | null } | null } }
           | { __typename: 'PullRequestCommitCommentThread' }
           | { __typename: 'PullRequestReview', id: string, createdAt: string, bodyHTML: string, url: string, reviewState: PullRequestReviewState, author:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, comments: { totalCount: number } }
           | { __typename: 'PullRequestReviewThread' }
           | { __typename: 'PullRequestRevisionMarker' }
           | { __typename: 'ReadyForReviewEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ReferencedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'RemovedFromMergeQueueEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'RemovedFromProjectEvent' }
           | { __typename: 'RemovedFromProjectV2Event', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'RemovedFromStackEvent' }
           | { __typename: 'RenamedTitleEvent', createdAt: string, currentTitle: string, previousTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ReopenedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ReviewDismissedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, review: { author: { login: string } | null } | null }
           | { __typename: 'ReviewRequestRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, requestedReviewer:
               | { login: string }
               | { name: string }
              | null }
           | { __typename: 'ReviewRequestedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, requestedReviewer:
               | { login: string }
               | { name: string }
              | null }
           | { __typename: 'SubIssueAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'SubIssueRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'SubscribedEvent' }
           | { __typename: 'TransferredEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, fromRepository: { nameWithOwner: string } | null }
           | { __typename: 'UnassignedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, assignee: { login: string } | null }
           | { __typename: 'UnlabeledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, label: { name: string, color: string } }
           | { __typename: 'UnlockedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'UnmarkedAsDuplicateEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, canonical:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              | null }
           | { __typename: 'UnpinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'UnsubscribedEvent' }
           | { __typename: 'UserBlockedEvent' }
          | null> | null }, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null } | null } | null };
 
-type Actor_Bot_Fragment = { login: string, avatarUrl: string };
+export type RepositoryQueryVariables = Exact<{
+  owner: string;
+  name: string;
+}>;
 
-type Actor_EnterpriseUserAccount_Fragment = { login: string, avatarUrl: string };
 
-type Actor_Mannequin_Fragment = { login: string, avatarUrl: string };
+export type RepositoryQuery = { repository: { name: string, description: string | null, url: string, isPrivate: boolean, isArchived: boolean, hasIssuesEnabled: boolean, viewerCanCreateIssues: boolean, owner: { login: string } } | null };
 
-type Actor_Organization_Fragment = { name: string | null, login: string, avatarUrl: string };
+type Actor_Bot_Fragment = { __typename: 'Bot', login: string, avatarUrl: string };
 
-type Actor_User_Fragment = { name: string | null, login: string, avatarUrl: string };
+type Actor_EnterpriseUserAccount_Fragment = { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string };
+
+type Actor_Mannequin_Fragment = { __typename: 'Mannequin', login: string, avatarUrl: string };
+
+type Actor_Organization_Fragment = { __typename: 'Organization', name: string | null, login: string, avatarUrl: string };
+
+type Actor_User_Fragment = { __typename: 'User', name: string | null, login: string, avatarUrl: string };
 
 export type ActorFragment =
   | Actor_Bot_Fragment
@@ -2083,48 +2421,75 @@ export type ReactionsFragment =
 type TimelineNode_AddedToProjectEvent_Fragment = { __typename: 'AddedToProjectEvent' };
 
 type TimelineNode_AddedToProjectV2Event_Fragment = { __typename: 'AddedToProjectV2Event', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, projectV2: { title: string } | null };
 
 type TimelineNode_AssignedEvent_Fragment = { __typename: 'AssignedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, assignee: { login: string } | null };
 
 type TimelineNode_BlockedByAddedEvent_Fragment = { __typename: 'BlockedByAddedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null };
 
 type TimelineNode_BlockedByRemovedEvent_Fragment = { __typename: 'BlockedByRemovedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null };
 
 type TimelineNode_BlockingAddedEvent_Fragment = { __typename: 'BlockingAddedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null };
 
 type TimelineNode_BlockingRemovedEvent_Fragment = { __typename: 'BlockingRemovedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null };
 
 type TimelineNode_ClosedEvent_Fragment = { __typename: 'ClosedEvent', createdAt: string, stateReason: IssueStateReason | null, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_CommentDeletedEvent_Fragment = { __typename: 'CommentDeletedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, deletedCommentAuthor: { login: string } | null };
 
 type TimelineNode_ConnectedEvent_Fragment = { __typename: 'ConnectedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, source:
     | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
     | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2134,33 +2499,48 @@ type TimelineNode_ConnectedEvent_Fragment = { __typename: 'ConnectedEvent', crea
    };
 
 type TimelineNode_ConvertedFromDraftEvent_Fragment = { __typename: 'ConvertedFromDraftEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_ConvertedNoteToIssueEvent_Fragment = { __typename: 'ConvertedNoteToIssueEvent' };
 
 type TimelineNode_ConvertedToDiscussionEvent_Fragment = { __typename: 'ConvertedToDiscussionEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, discussion: { title: string, url: string } | null };
 
 type TimelineNode_CrossReferencedEvent_Fragment = { __typename: 'CrossReferencedEvent', createdAt: string, willCloseTarget: boolean, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, source:
     | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
     | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
    };
 
 type TimelineNode_DemilestonedEvent_Fragment = { __typename: 'DemilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_DisconnectedEvent_Fragment = { __typename: 'DisconnectedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, source:
     | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
     | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2170,63 +2550,99 @@ type TimelineNode_DisconnectedEvent_Fragment = { __typename: 'DisconnectedEvent'
    };
 
 type TimelineNode_IssueComment_Fragment = { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null };
 
 type TimelineNode_IssueCommentPinnedEvent_Fragment = { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_IssueCommentUnpinnedEvent_Fragment = { __typename: 'IssueCommentUnpinnedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_IssueFieldAddedEvent_Fragment = { __typename: 'IssueFieldAddedEvent', createdAt: string, color: string | null, value: string | null, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, issueField: { name: string } | null };
 
 type TimelineNode_IssueFieldChangedEvent_Fragment = { __typename: 'IssueFieldChangedEvent', createdAt: string, newColor: string | null, newValue: string | null, previousColor: string | null, previousValue: string | null, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, issueField: { name: string } | null };
 
 type TimelineNode_IssueFieldRemovedEvent_Fragment = { __typename: 'IssueFieldRemovedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, issueField: { name: string } | null };
 
 type TimelineNode_IssueTypeAddedEvent_Fragment = { __typename: 'IssueTypeAddedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, issueType: { name: string, color: IssueTypeColor } | null };
 
 type TimelineNode_IssueTypeChangedEvent_Fragment = { __typename: 'IssueTypeChangedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, issueType: { name: string, color: IssueTypeColor } | null, prevIssueType: { name: string, color: IssueTypeColor } | null };
 
 type TimelineNode_IssueTypeRemovedEvent_Fragment = { __typename: 'IssueTypeRemovedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, issueType: { name: string, color: IssueTypeColor } | null };
 
 type TimelineNode_LabeledEvent_Fragment = { __typename: 'LabeledEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, label: { name: string, color: string } };
 
 type TimelineNode_LockedEvent_Fragment = { __typename: 'LockedEvent', createdAt: string, lockReason: LockReason | null, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_MarkedAsDuplicateEvent_Fragment = { __typename: 'MarkedAsDuplicateEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, canonical:
     | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
     | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2235,97 +2651,148 @@ type TimelineNode_MarkedAsDuplicateEvent_Fragment = { __typename: 'MarkedAsDupli
 type TimelineNode_MentionedEvent_Fragment = { __typename: 'MentionedEvent' };
 
 type TimelineNode_MilestonedEvent_Fragment = { __typename: 'MilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_MovedColumnsInProjectEvent_Fragment = { __typename: 'MovedColumnsInProjectEvent' };
 
 type TimelineNode_ParentIssueAddedEvent_Fragment = { __typename: 'ParentIssueAddedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null };
 
 type TimelineNode_ParentIssueRemovedEvent_Fragment = { __typename: 'ParentIssueRemovedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null };
 
 type TimelineNode_PinnedEvent_Fragment = { __typename: 'PinnedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_ProjectV2ItemStatusChangedEvent_Fragment = { __typename: 'ProjectV2ItemStatusChangedEvent', createdAt: string, previousStatus: string, status: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, projectV2: { title: string } | null };
 
 type TimelineNode_ReferencedEvent_Fragment = { __typename: 'ReferencedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null };
 
 type TimelineNode_RemovedFromProjectEvent_Fragment = { __typename: 'RemovedFromProjectEvent' };
 
 type TimelineNode_RemovedFromProjectV2Event_Fragment = { __typename: 'RemovedFromProjectV2Event', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, projectV2: { title: string } | null };
 
 type TimelineNode_RenamedTitleEvent_Fragment = { __typename: 'RenamedTitleEvent', createdAt: string, currentTitle: string, previousTitle: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_ReopenedEvent_Fragment = { __typename: 'ReopenedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_SubIssueAddedEvent_Fragment = { __typename: 'SubIssueAddedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null };
 
 type TimelineNode_SubIssueRemovedEvent_Fragment = { __typename: 'SubIssueRemovedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null };
 
 type TimelineNode_SubscribedEvent_Fragment = { __typename: 'SubscribedEvent' };
 
 type TimelineNode_TransferredEvent_Fragment = { __typename: 'TransferredEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, fromRepository: { nameWithOwner: string } | null };
 
 type TimelineNode_UnassignedEvent_Fragment = { __typename: 'UnassignedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, assignee: { login: string } | null };
 
 type TimelineNode_UnlabeledEvent_Fragment = { __typename: 'UnlabeledEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, label: { name: string, color: string } };
 
 type TimelineNode_UnlockedEvent_Fragment = { __typename: 'UnlockedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_UnmarkedAsDuplicateEvent_Fragment = { __typename: 'UnmarkedAsDuplicateEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null, canonical:
     | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
     | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
    | null };
 
 type TimelineNode_UnpinnedEvent_Fragment = { __typename: 'UnpinnedEvent', createdAt: string, actor:
-    | { login: string, avatarUrl: string }
-    | { name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'Bot', login: string, avatarUrl: string }
+    | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+    | { __typename: 'Mannequin', login: string, avatarUrl: string }
+    | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+    | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
    | null };
 
 type TimelineNode_UnsubscribedEvent_Fragment = { __typename: 'UnsubscribedEvent' };
@@ -2389,40 +2856,67 @@ export type TimelineNodeFragment =
 export type IssueTimelineFragment = { pageInfo: { hasNextPage: boolean, endCursor: string | null }, nodes: Array<
     | { __typename: 'AddedToProjectEvent' }
     | { __typename: 'AddedToProjectV2Event', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, projectV2: { title: string } | null }
     | { __typename: 'AssignedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, assignee: { login: string } | null }
     | { __typename: 'BlockedByAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'BlockedByRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'BlockingAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'BlockingRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'ClosedEvent', createdAt: string, stateReason: IssueStateReason | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'CommentDeletedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, deletedCommentAuthor: { login: string } | null }
     | { __typename: 'ConnectedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, source:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2431,28 +2925,43 @@ export type IssueTimelineFragment = { pageInfo: { hasNextPage: boolean, endCurso
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        }
     | { __typename: 'ConvertedFromDraftEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ConvertedNoteToIssueEvent' }
     | { __typename: 'ConvertedToDiscussionEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, discussion: { title: string, url: string } | null }
     | { __typename: 'CrossReferencedEvent', createdAt: string, willCloseTarget: boolean, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, source:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        }
     | { __typename: 'DemilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'DisconnectedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, source:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2461,130 +2970,217 @@ export type IssueTimelineFragment = { pageInfo: { hasNextPage: boolean, endCurso
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        }
     | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
     | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'IssueCommentUnpinnedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'IssueFieldAddedEvent', createdAt: string, color: string | null, value: string | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueField: { name: string } | null }
     | { __typename: 'IssueFieldChangedEvent', createdAt: string, newColor: string | null, newValue: string | null, previousColor: string | null, previousValue: string | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueField: { name: string } | null }
     | { __typename: 'IssueFieldRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueField: { name: string } | null }
     | { __typename: 'IssueTypeAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueType: { name: string, color: IssueTypeColor } | null }
     | { __typename: 'IssueTypeChangedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueType: { name: string, color: IssueTypeColor } | null, prevIssueType: { name: string, color: IssueTypeColor } | null }
     | { __typename: 'IssueTypeRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueType: { name: string, color: IssueTypeColor } | null }
     | { __typename: 'LabeledEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, label: { name: string, color: string } }
     | { __typename: 'LockedEvent', createdAt: string, lockReason: LockReason | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'MarkedAsDuplicateEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, canonical:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        | null }
     | { __typename: 'MentionedEvent' }
     | { __typename: 'MilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'MovedColumnsInProjectEvent' }
     | { __typename: 'ParentIssueAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'ParentIssueRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'PinnedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ProjectV2ItemStatusChangedEvent', createdAt: string, previousStatus: string, status: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, projectV2: { title: string } | null }
     | { __typename: 'ReferencedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
     | { __typename: 'RemovedFromProjectEvent' }
     | { __typename: 'RemovedFromProjectV2Event', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, projectV2: { title: string } | null }
     | { __typename: 'RenamedTitleEvent', createdAt: string, currentTitle: string, previousTitle: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ReopenedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'SubIssueAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'SubIssueRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'SubscribedEvent' }
     | { __typename: 'TransferredEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, fromRepository: { nameWithOwner: string } | null }
     | { __typename: 'UnassignedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, assignee: { login: string } | null }
     | { __typename: 'UnlabeledEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, label: { name: string, color: string } }
     | { __typename: 'UnlockedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'UnmarkedAsDuplicateEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, canonical:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        | null }
     | { __typename: 'UnpinnedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'UnsubscribedEvent' }
     | { __typename: 'UserBlockedEvent' }
@@ -2592,79 +3188,133 @@ export type IssueTimelineFragment = { pageInfo: { hasNextPage: boolean, endCurso
 
 export type PullTimelineFragment = { pageInfo: { hasNextPage: boolean, endCursor: string | null }, nodes: Array<
     | { __typename: 'AddedToMergeQueueEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'AddedToProjectEvent' }
     | { __typename: 'AddedToProjectV2Event', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, projectV2: { title: string } | null }
     | { __typename: 'AddedToStackEvent' }
     | { __typename: 'AssignedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, assignee: { login: string } | null }
     | { __typename: 'AutoMergeDisabledEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'AutoMergeEnabledEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'AutoRebaseEnabledEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'AutoSquashEnabledEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'AutomaticBaseChangeFailedEvent' }
     | { __typename: 'AutomaticBaseChangeSucceededEvent', createdAt: string, newBase: string, oldBase: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'BaseRefChangedEvent', createdAt: string, currentRefName: string, previousRefName: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'BaseRefDeletedEvent', createdAt: string, baseRefName: string | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'BaseRefForcePushedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, beforeCommit: { abbreviatedOid: string } | null, afterCommit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
     | { __typename: 'BlockedByAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'BlockedByRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'BlockingAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'BlockingRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'ClosedEvent', createdAt: string, stateReason: IssueStateReason | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'CommentDeletedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, deletedCommentAuthor: { login: string } | null }
     | { __typename: 'ConnectedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, source:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2673,37 +3323,58 @@ export type PullTimelineFragment = { pageInfo: { hasNextPage: boolean, endCursor
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        }
     | { __typename: 'ConvertToDraftEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ConvertedFromDraftEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ConvertedNoteToIssueEvent' }
     | { __typename: 'ConvertedToDiscussionEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, discussion: { title: string, url: string } | null }
     | { __typename: 'CrossReferencedEvent', createdAt: string, willCloseTarget: boolean, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, source:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        }
     | { __typename: 'DemilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'DeployedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, deployment: { environment: string | null } }
     | { __typename: 'DeploymentEnvironmentChangedEvent' }
     | { __typename: 'DisconnectedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, source:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2712,181 +3383,298 @@ export type PullTimelineFragment = { pageInfo: { hasNextPage: boolean, endCursor
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        }
     | { __typename: 'HeadRefDeletedEvent', createdAt: string, headRefName: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'HeadRefForcePushedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, beforeCommit: { abbreviatedOid: string } | null, afterCommit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
     | { __typename: 'HeadRefRestoredEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
     | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'IssueCommentUnpinnedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'IssueFieldAddedEvent', createdAt: string, color: string | null, value: string | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueField: { name: string } | null }
     | { __typename: 'IssueFieldChangedEvent', createdAt: string, newColor: string | null, newValue: string | null, previousColor: string | null, previousValue: string | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueField: { name: string } | null }
     | { __typename: 'IssueFieldRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueField: { name: string } | null }
     | { __typename: 'IssueTypeAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueType: { name: string, color: IssueTypeColor } | null }
     | { __typename: 'IssueTypeChangedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueType: { name: string, color: IssueTypeColor } | null, prevIssueType: { name: string, color: IssueTypeColor } | null }
     | { __typename: 'IssueTypeRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, issueType: { name: string, color: IssueTypeColor } | null }
     | { __typename: 'LabeledEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, label: { name: string, color: string } }
     | { __typename: 'LockedEvent', createdAt: string, lockReason: LockReason | null, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'MarkedAsDuplicateEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, canonical:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        | null }
     | { __typename: 'MentionedEvent' }
     | { __typename: 'MergedEvent', createdAt: string, mergeRefName: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
     | { __typename: 'MilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'MovedColumnsInProjectEvent' }
     | { __typename: 'ParentIssueAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'ParentIssueRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'PinnedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ProjectV2ItemStatusChangedEvent', createdAt: string, previousStatus: string, status: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, projectV2: { title: string } | null }
-    | { __typename: 'PullRequestCommit', added: { abbreviatedOid: string, url: string, messageHeadline: string, committedDate: string, author: { name: string | null, user: { name: string | null, login: string, avatarUrl: string } | null } | null } }
+    | { __typename: 'PullRequestCommit', added: { abbreviatedOid: string, url: string, messageHeadline: string, committedDate: string, author: { name: string | null, user: { __typename: 'User', name: string | null, login: string, avatarUrl: string } | null } | null } }
     | { __typename: 'PullRequestCommitCommentThread' }
     | { __typename: 'PullRequestReview', id: string, createdAt: string, bodyHTML: string, url: string, reviewState: PullRequestReviewState, author:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, comments: { totalCount: number } }
     | { __typename: 'PullRequestReviewThread' }
     | { __typename: 'PullRequestRevisionMarker' }
     | { __typename: 'ReadyForReviewEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ReferencedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
     | { __typename: 'RemovedFromMergeQueueEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'RemovedFromProjectEvent' }
     | { __typename: 'RemovedFromProjectV2Event', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, projectV2: { title: string } | null }
     | { __typename: 'RemovedFromStackEvent' }
     | { __typename: 'RenamedTitleEvent', createdAt: string, currentTitle: string, previousTitle: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ReopenedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'ReviewDismissedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, review: { author: { login: string } | null } | null }
     | { __typename: 'ReviewRequestRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, requestedReviewer:
         | { login: string }
         | { name: string }
        | null }
     | { __typename: 'ReviewRequestedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, requestedReviewer:
         | { login: string }
         | { name: string }
        | null }
     | { __typename: 'SubIssueAddedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'SubIssueRemovedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
     | { __typename: 'SubscribedEvent' }
     | { __typename: 'TransferredEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, fromRepository: { nameWithOwner: string } | null }
     | { __typename: 'UnassignedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, assignee: { login: string } | null }
     | { __typename: 'UnlabeledEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, label: { name: string, color: string } }
     | { __typename: 'UnlockedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'UnmarkedAsDuplicateEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null, canonical:
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        | null }
     | { __typename: 'UnpinnedEvent', createdAt: string, actor:
-        | { login: string, avatarUrl: string }
-        | { name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'Bot', login: string, avatarUrl: string }
+        | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+        | { __typename: 'Mannequin', login: string, avatarUrl: string }
+        | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+        | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
        | null }
     | { __typename: 'UnsubscribedEvent' }
     | { __typename: 'UserBlockedEvent' }
@@ -2902,40 +3690,67 @@ export type MoreTimelineQuery = { node:
     | { timelineItems: { pageInfo: { hasNextPage: boolean, endCursor: string | null }, nodes: Array<
           | { __typename: 'AddedToProjectEvent' }
           | { __typename: 'AddedToProjectV2Event', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'AssignedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, assignee: { login: string } | null }
           | { __typename: 'BlockedByAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockedByRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockingAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockingRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'ClosedEvent', createdAt: string, stateReason: IssueStateReason | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'CommentDeletedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, deletedCommentAuthor: { login: string } | null }
           | { __typename: 'ConnectedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2944,28 +3759,43 @@ export type MoreTimelineQuery = { node:
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'ConvertedFromDraftEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ConvertedNoteToIssueEvent' }
           | { __typename: 'ConvertedToDiscussionEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, discussion: { title: string, url: string } | null }
           | { __typename: 'CrossReferencedEvent', createdAt: string, willCloseTarget: boolean, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'DemilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'DisconnectedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -2974,130 +3804,217 @@ export type MoreTimelineQuery = { node:
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
           | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueCommentUnpinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueFieldAddedEvent', createdAt: string, color: string | null, value: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueFieldChangedEvent', createdAt: string, newColor: string | null, newValue: string | null, previousColor: string | null, previousValue: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueFieldRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueTypeAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'IssueTypeChangedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null, prevIssueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'IssueTypeRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'LabeledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, label: { name: string, color: string } }
           | { __typename: 'LockedEvent', createdAt: string, lockReason: LockReason | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'MarkedAsDuplicateEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, canonical:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              | null }
           | { __typename: 'MentionedEvent' }
           | { __typename: 'MilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'MovedColumnsInProjectEvent' }
           | { __typename: 'ParentIssueAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'ParentIssueRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'PinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ProjectV2ItemStatusChangedEvent', createdAt: string, previousStatus: string, status: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'ReferencedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'RemovedFromProjectEvent' }
           | { __typename: 'RemovedFromProjectV2Event', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'RenamedTitleEvent', createdAt: string, currentTitle: string, previousTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ReopenedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'SubIssueAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'SubIssueRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'SubscribedEvent' }
           | { __typename: 'TransferredEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, fromRepository: { nameWithOwner: string } | null }
           | { __typename: 'UnassignedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, assignee: { login: string } | null }
           | { __typename: 'UnlabeledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, label: { name: string, color: string } }
           | { __typename: 'UnlockedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'UnmarkedAsDuplicateEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, canonical:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              | null }
           | { __typename: 'UnpinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'UnsubscribedEvent' }
           | { __typename: 'UserBlockedEvent' }
@@ -3114,79 +4031,133 @@ export type MorePullTimelineQueryVariables = Exact<{
 export type MorePullTimelineQuery = { node:
     | { timelineItems: { pageInfo: { hasNextPage: boolean, endCursor: string | null }, nodes: Array<
           | { __typename: 'AddedToMergeQueueEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AddedToProjectEvent' }
           | { __typename: 'AddedToProjectV2Event', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'AddedToStackEvent' }
           | { __typename: 'AssignedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, assignee: { login: string } | null }
           | { __typename: 'AutoMergeDisabledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AutoMergeEnabledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AutoRebaseEnabledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AutoSquashEnabledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'AutomaticBaseChangeFailedEvent' }
           | { __typename: 'AutomaticBaseChangeSucceededEvent', createdAt: string, newBase: string, oldBase: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'BaseRefChangedEvent', createdAt: string, currentRefName: string, previousRefName: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'BaseRefDeletedEvent', createdAt: string, baseRefName: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'BaseRefForcePushedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, beforeCommit: { abbreviatedOid: string } | null, afterCommit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'BlockedByAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockedByRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockingAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'BlockingRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'ClosedEvent', createdAt: string, stateReason: IssueStateReason | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'CommentDeletedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, deletedCommentAuthor: { login: string } | null }
           | { __typename: 'ConnectedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -3195,37 +4166,58 @@ export type MorePullTimelineQuery = { node:
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'ConvertToDraftEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ConvertedFromDraftEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ConvertedNoteToIssueEvent' }
           | { __typename: 'ConvertedToDiscussionEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, discussion: { title: string, url: string } | null }
           | { __typename: 'CrossReferencedEvent', createdAt: string, willCloseTarget: boolean, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'DemilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'DeployedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, deployment: { environment: string | null } }
           | { __typename: 'DeploymentEnvironmentChangedEvent' }
           | { __typename: 'DisconnectedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, source:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
@@ -3234,181 +4226,298 @@ export type MorePullTimelineQuery = { node:
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
           | { __typename: 'HeadRefDeletedEvent', createdAt: string, headRefName: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'HeadRefForcePushedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, beforeCommit: { abbreviatedOid: string } | null, afterCommit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'HeadRefRestoredEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
           | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueCommentUnpinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'IssueFieldAddedEvent', createdAt: string, color: string | null, value: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueFieldChangedEvent', createdAt: string, newColor: string | null, newValue: string | null, previousColor: string | null, previousValue: string | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueFieldRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueField: { name: string } | null }
           | { __typename: 'IssueTypeAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'IssueTypeChangedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null, prevIssueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'IssueTypeRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, issueType: { name: string, color: IssueTypeColor } | null }
           | { __typename: 'LabeledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, label: { name: string, color: string } }
           | { __typename: 'LockedEvent', createdAt: string, lockReason: LockReason | null, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'MarkedAsDuplicateEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, canonical:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              | null }
           | { __typename: 'MentionedEvent' }
           | { __typename: 'MergedEvent', createdAt: string, mergeRefName: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'MilestonedEvent', createdAt: string, milestoneTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'MovedColumnsInProjectEvent' }
           | { __typename: 'ParentIssueAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'ParentIssueRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'PinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ProjectV2ItemStatusChangedEvent', createdAt: string, previousStatus: string, status: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
-          | { __typename: 'PullRequestCommit', added: { abbreviatedOid: string, url: string, messageHeadline: string, committedDate: string, author: { name: string | null, user: { name: string | null, login: string, avatarUrl: string } | null } | null } }
+          | { __typename: 'PullRequestCommit', added: { abbreviatedOid: string, url: string, messageHeadline: string, committedDate: string, author: { name: string | null, user: { __typename: 'User', name: string | null, login: string, avatarUrl: string } | null } | null } }
           | { __typename: 'PullRequestCommitCommentThread' }
           | { __typename: 'PullRequestReview', id: string, createdAt: string, bodyHTML: string, url: string, reviewState: PullRequestReviewState, author:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, comments: { totalCount: number } }
           | { __typename: 'PullRequestReviewThread' }
           | { __typename: 'PullRequestRevisionMarker' }
           | { __typename: 'ReadyForReviewEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ReferencedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, commit: { abbreviatedOid: string, url: string, messageHeadline: string } | null }
           | { __typename: 'RemovedFromMergeQueueEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'RemovedFromProjectEvent' }
           | { __typename: 'RemovedFromProjectV2Event', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, projectV2: { title: string } | null }
           | { __typename: 'RemovedFromStackEvent' }
           | { __typename: 'RenamedTitleEvent', createdAt: string, currentTitle: string, previousTitle: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ReopenedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'ReviewDismissedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, review: { author: { login: string } | null } | null }
           | { __typename: 'ReviewRequestRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, requestedReviewer:
               | { login: string }
               | { name: string }
              | null }
           | { __typename: 'ReviewRequestedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, requestedReviewer:
               | { login: string }
               | { name: string }
              | null }
           | { __typename: 'SubIssueAddedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'SubIssueRemovedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, other: { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } } | null }
           | { __typename: 'SubscribedEvent' }
           | { __typename: 'TransferredEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, fromRepository: { nameWithOwner: string } | null }
           | { __typename: 'UnassignedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, assignee: { login: string } | null }
           | { __typename: 'UnlabeledEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, label: { name: string, color: string } }
           | { __typename: 'UnlockedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'UnmarkedAsDuplicateEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null, canonical:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              | null }
           | { __typename: 'UnpinnedEvent', createdAt: string, actor:
-              | { login: string, avatarUrl: string }
-              | { name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'Bot', login: string, avatarUrl: string }
+              | { __typename: 'EnterpriseUserAccount', login: string, avatarUrl: string }
+              | { __typename: 'Mannequin', login: string, avatarUrl: string }
+              | { __typename: 'Organization', name: string | null, login: string, avatarUrl: string }
+              | { __typename: 'User', name: string | null, login: string, avatarUrl: string }
              | null }
           | { __typename: 'UnsubscribedEvent' }
           | { __typename: 'UserBlockedEvent' }
@@ -3950,6 +5059,7 @@ export const EditsFragmentDoc = new TypedDocumentString(`
     `, {"fragmentName":"Edits"}) as unknown as TypedDocumentString<EditsFragment, unknown>;
 export const ActorFragmentDoc = new TypedDocumentString(`
     fragment Actor on Actor {
+  __typename
   login
   avatarUrl
   ... on User {
@@ -4451,6 +5561,7 @@ export const TimelineNodeFragmentDoc = new TypedDocumentString(`
   }
 }
 fragment Actor on Actor {
+  __typename
   login
   avatarUrl
   ... on User {
@@ -4535,6 +5646,7 @@ export const IssueTimelineFragmentDoc = new TypedDocumentString(`
   }
 }
 fragment Actor on Actor {
+  __typename
   login
   avatarUrl
   ... on User {
@@ -5233,6 +6345,7 @@ export const PullTimelineFragmentDoc = new TypedDocumentString(`
   }
 }
 fragment Actor on Actor {
+  __typename
   login
   avatarUrl
   ... on User {
@@ -6559,6 +7672,7 @@ fragment ProjectFieldValues on ProjectV2Item {
   }
 }
 fragment Actor on Actor {
+  __typename
   login
   avatarUrl
   ... on User {
@@ -8219,6 +9333,7 @@ fragment ProjectFieldValues on ProjectV2Item {
   }
 }
 fragment Actor on Actor {
+  __typename
   login
   avatarUrl
   ... on User {
@@ -8902,6 +10017,22 @@ fragment PullTimeline on PullRequestTimelineItemsConnection {
     }
   }
 }`) as unknown as TypedDocumentString<PullRequestQuery, PullRequestQueryVariables>;
+export const RepositoryDocument = new TypedDocumentString(`
+    query Repository($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    name
+    description
+    url
+    isPrivate
+    isArchived
+    hasIssuesEnabled
+    viewerCanCreateIssues
+    owner {
+      login
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<RepositoryQuery, RepositoryQueryVariables>;
 export const MoreTimelineDocument = new TypedDocumentString(`
     query MoreTimeline($id: ID!, $after: String!) {
   node(id: $id) {
@@ -8924,6 +10055,7 @@ export const MoreTimelineDocument = new TypedDocumentString(`
   }
 }
 fragment Actor on Actor {
+  __typename
   login
   avatarUrl
   ... on User {
@@ -9422,6 +10554,7 @@ export const MorePullTimelineDocument = new TypedDocumentString(`
   }
 }
 fragment Actor on Actor {
+  __typename
   login
   avatarUrl
   ... on User {

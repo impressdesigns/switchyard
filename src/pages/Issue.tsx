@@ -288,9 +288,11 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
           {issue.locked ? <Pill text="Locked" quiet /> : null}
           {issue.pinned ? <Pill text="Pinned" quiet /> : null}
           <span>
-            {issue.organization}/{issue.repository} · opened by <Who who={issue.author} /> on{" "}
-            <time datetime={issue.createdAt}>{day(issue.createdAt)}</time> · {issue.commentCount}{" "}
-            {issue.commentCount === 1 ? "comment" : "comments"}
+            <a href={`/${issue.organization}/${issue.repository}`}>
+              {issue.organization}/{issue.repository}
+            </a>{" "}
+            · opened by <Who who={issue.author} /> on <time datetime={issue.createdAt}>{day(issue.createdAt)}</time> ·{" "}
+            {issue.commentCount} {issue.commentCount === 1 ? "comment" : "comments"}
           </span>
           <a href={issue.url} target="_blank" rel="noopener noreferrer">
             GitHub

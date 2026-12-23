@@ -15,7 +15,7 @@ import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
 import { Opening, Timeline } from "../components/Timeline";
 import { Who } from "../components/Who";
-import { Write } from "../components/Write";
+import { Mentionable, Write } from "../components/Write";
 import { day, words } from "../components/words";
 import { type PullEditing, REVIEW_EVENTS, UPDATE_METHODS } from "../github/pull-request-editing";
 import type { Check, PullRequest } from "../github/pull-requests";
@@ -381,7 +381,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
       path={path}
       width="wide"
       data={{ repository: `${pull.organization}/${pull.repository}` }}
-      scripts={[scripts.preview]}
+      scripts={[scripts.preview, scripts.mentions]}
     >
       <header class="issue-head">
         <ItemTitle
@@ -485,6 +485,12 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
         <section class="panel">
           <Write action={action} what="comment" values={hidden} label="Comment" />
         </section>
+        <Mentionable
+          people={[
+            ...pull.participants,
+            ...(editing.assignees?.options ?? []).map((each) => ({ login: each.name, name: each.description })),
+          ]}
+        />
       </WithSide>
     </Layout>
   );

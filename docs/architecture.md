@@ -43,20 +43,20 @@ may not see, that part is left empty and the rest is shown.
 
 Each layer has one job, and a request passes through them in this order.
 
-| Path                                                             | Job                                                                                                                                     |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/index.ts`                                                   | Puts the middleware and the route files together.                                                                                       |
-| `src/middleware/`                                                | What runs before every route: the session and the sign-in wall.                                                                         |
-| `src/routes/`                                                    | One file per section of the site. A route checks what came in, asks `github/` for a model, and hands it to a page. It builds no markup. |
-| `src/github/`                                                    | The only code that talks to GitHub. It returns plain typed models, never GitHub's own shapes.                                           |
-| `src/pages/`                                                     | One file per page. A page arranges components.                                                                                          |
-| `src/components/`                                                | The shared pieces, each a typed function with its stylesheet beside it.                                                                 |
-| `src/styles/`                                                    | The tokens (every color, and the shared sizes), the base rules, and the list that joins all stylesheets into one.                       |
-| `src/client/`                                                    | Script that runs in the browser, as type-checked JavaScript.                                                                            |
-| `src/app.ts`, `src/forms.ts`                                     | What routes share: the context types, how a request reaches GitHub, and how a posted form is read and checked.                          |
-| `src/session.ts`, `src/telemetry.ts`, `src/instrument.server.ts` | The session cookie, PostHog and Sentry.                                                                                                 |
-| `cloudflare.config.ts`                                           | The Worker's bindings and deployment settings.                                                                                          |
-| `test/`                                                          | One test file per route file, with the stand-in for GitHub in `support.ts`.                                                             |
+| Path                                                             | Job                                                                                                                                                            |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`                                                   | Puts the middleware and the route files together.                                                                                                              |
+| `src/middleware/`                                                | What runs before every route: the session and the sign-in wall.                                                                                                |
+| `src/routes/`                                                    | One file per section of the site. A route checks what came in, asks `github/` for a model, and hands it to a page. It builds no markup.                        |
+| `src/github/`                                                    | The only code that talks to GitHub. It returns plain typed models, never GitHub's own shapes.                                                                  |
+| `src/pages/`                                                     | One file per page. A page arranges components.                                                                                                                 |
+| `src/components/`                                                | The shared pieces, each a typed function with its stylesheet beside it.                                                                                        |
+| `src/styles/`                                                    | The tokens (every color, and the shared sizes), the base rules, and the list that joins all stylesheets into one.                                              |
+| `src/client/`                                                    | Script that runs in the browser, as type-checked JavaScript.                                                                                                   |
+| `src/app.ts`, `src/forms.ts`, `src/problems.tsx`                 | What routes share: the context types, how a request reaches GitHub, how a posted form is read and checked, and what is answered when something cannot be done. |
+| `src/session.ts`, `src/telemetry.ts`, `src/instrument.server.ts` | The session cookie, PostHog and Sentry.                                                                                                                        |
+| `cloudflare.config.ts`                                           | The Worker's bindings and deployment settings.                                                                                                                 |
+| `test/`                                                          | One test file per route file, with the stand-in for GitHub in `support.ts`.                                                                                    |
 
 Pages are rendered on the Worker with Hono's JSX; nothing is rendered in the
 browser. The stylesheet and the scripts are served by the Worker under

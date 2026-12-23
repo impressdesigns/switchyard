@@ -71,3 +71,15 @@
 .panel-form {
   padding: 0 var(--gap) var(--gap);
 }
+
+/* Too narrow for panels side by side: one under another, each as long as it needs. */
+@media (max-width: 720px) {
+  .panel-row {
+    height: auto;
+    grid-auto-flow: row;
+    grid-template-rows: none;
+  }
+  .panel-row > .panel {
+    max-height: none;
+  }
+}

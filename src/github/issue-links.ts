@@ -120,9 +120,14 @@ export async function createArtifact(
   github: GitHub,
   at: ArtifactAt,
   artifact: { type: string; name: string; body: string },
-): Promise<void> {
-  if (at.pull) await github.rest("PUT", artifactsPath(at, artifact.name), { type: artifact.type, body: artifact.body });
-  else await github.rest("POST", artifactsPath(at), artifact);
+): Promise<number | undefined> {
+  const made = at.pull
+    ? await github.rest<{ number?: number }>("PUT", artifactsPath(at, artifact.name), {
+        type: artifact.type,
+        body: artifact.body,
+      })
+    : await github.rest<{ number?: number }>("POST", artifactsPath(at), artifact);
+  return typeof made?.number === "number" ? made.number : undefined;
 }
 
 /** An artifact's type is fixed when it is made. On a pull request so is its name. */

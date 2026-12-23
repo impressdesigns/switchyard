@@ -25,6 +25,7 @@ import who from "../components/Who.css?inline";
 import write from "../components/Write.css?inline";
 import issue from "../pages/Issue.css?inline";
 import list from "../pages/List.css?inline";
+import problem from "../pages/Problem.css?inline";
 import profile from "../pages/Profile.css?inline";
 import project from "../pages/Project.css?inline";
 import pullRequest from "../pages/PullRequest.css?inline";
@@ -61,4 +62,5 @@ export const stylesheet = [
   who,
   write,
   profile,
+  problem,
 ].join("\n");

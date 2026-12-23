@@ -353,3 +353,19 @@ test("an artifact is made on a page of its own, reached from the artifacts headi
   expect(html).toContain('name="what" value="artifact-add"');
   expect(html).toContain('action="/example/app/issues/5/edit"');
 });
+
+test("a new artifact opens on its own page, and the comment box knows who can be mentioned", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+
+  const made = await edit([
+    ["what", "artifact-add"],
+    ["type", "plan"],
+    ["name", "Plan"],
+    ["body", "Steps"],
+  ]);
+  expect(made.headers.get("Location")).toBe("/example/app/issues/5/artifacts/3");
+
+  const html = await (await visit("/example/app/issues/5")).text();
+  expect(html).toContain('<datalist id="mentionable">');
+  expect(html).toContain('<option value="hubot"');
+});

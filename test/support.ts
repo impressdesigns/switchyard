@@ -145,6 +145,7 @@ export function fakeGitHub(
     if (path.includes("/artifacts") && request.method !== "GET") {
       const gone = request.method === "DELETE";
       rest.push({ method: request.method, path, body: gone ? undefined : await request.json() });
+      if (request.method === "POST") return Response.json({ number: 3 }, { status: 201 });
       return new Response(gone ? null : "{}", { status: gone ? 204 : 200 });
     }
     if (/\/artifacts\/[0-9]+$/.test(path)) {
@@ -179,6 +180,7 @@ export function fakeGitHub(
     if (/\/(labels|milestones)(\/|$)/.test(path) && request.method !== "GET") {
       const gone = request.method === "DELETE";
       rest.push({ method: request.method, path, body: gone ? undefined : await request.json() });
+      if (request.method === "POST") return Response.json({ number: 3 }, { status: 201 });
       return new Response(gone ? null : "{}", { status: gone ? 204 : 200 });
     }
     if (path.endsWith("/labels")) {

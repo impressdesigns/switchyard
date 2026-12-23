@@ -2,7 +2,9 @@ import * as Sentry from "@sentry/cloudflare";
 import { Hono } from "hono";
 import type { AppBindings } from "./app";
 import { GitHubError } from "./github/app";
+import { security } from "./middleware/security";
 import { session } from "./middleware/session";
+import { problem } from "./problems";
 import { artifacts } from "./routes/artifacts";
 import { assets } from "./routes/assets";
 import { auth } from "./routes/auth";
@@ -17,6 +19,8 @@ import { repositories } from "./routes/repositories";
 import { status } from "./routes/status";
 
 const app = new Hono<AppBindings>();
+
+app.use(security);
 
 // The stylesheet and scripts are the same for everyone, and the sign-in page needs them too.
 app.route("/", assets);
@@ -43,9 +47,11 @@ app.onError((error, c) => {
       path: new URL(error.request.url).pathname,
       body: JSON.stringify(error.response?.data ?? ""),
     });
-    return c.json({ error: error.message }, 502);
+    return problem(c, 502, "GitHub refused the request", error.message);
   }
-  return c.json({ error: error.message }, 500);
+  return problem(c, 500, "Something went wrong", error.message);
 });
+
+app.notFound((c) => problem(c, 404, "There is no page here", "Or it is one you cannot see."));
 
 export default app;

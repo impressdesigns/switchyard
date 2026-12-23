@@ -61,3 +61,20 @@ export function Write({ action, what, values, body, label, optional = false, can
     </form>
   );
 }
+
+interface MentionableProps {
+  /** People by login, with the name on their profile where they gave one. */
+  people: { login: string; name?: string | null }[];
+}
+
+/** The people an @mention can name on this page, for src/client/mentions.js to offer as one is typed. */
+export function Mentionable({ people }: MentionableProps) {
+  const known = new Map(people.map((person) => [person.login, person]));
+  return (
+    <datalist id="mentionable">
+      {[...known.values()].map((person) => (
+        <option value={person.login} label={person.name ?? person.login} />
+      ))}
+    </datalist>
+  );
+}

@@ -75,3 +75,17 @@ export function Filter({ label }: { label: string }) {
 export function GitHubMark() {
   return <Icon name="mark-github" size={20} />;
 }
+
+/** The "..." at the end of a comment's bar, and the menu of rows it opens. */
+export function More({ id, title, children }: { id: string; title: string; children?: Child }) {
+  return (
+    <span class="more-end">
+      <button class="icon-button" type="button" title={title} popovertarget={id} style={`anchor-name: --${id}`}>
+        <Icon name="kebab-horizontal" label={title} />
+      </button>
+      <div id={id} popover="auto" class="menu-items menu-items-right" style={`position-anchor: --${id}`}>
+        {children}
+      </div>
+    </span>
+  );
+}

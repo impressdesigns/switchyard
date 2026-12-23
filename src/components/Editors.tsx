@@ -2,6 +2,7 @@ import type { Child } from "hono/jsx";
 import type { Choice, EditableField, EditableProject } from "../github/issue-editing";
 import type { Pill as PillValue } from "../github/projects";
 import { Avatar } from "./Avatar";
+import { Hidden } from "./Form";
 import { Icon } from "./Icon";
 import { colorOf, Pill, Pills } from "./Pill";
 import { SideGroup, SideItem } from "./Side";
@@ -24,37 +25,8 @@ interface EditFormProps {
 export function EditForm({ action, what, hidden, children }: EditFormProps) {
   return (
     <form class="menu-form" method="post" action={action} data-submit-on-close>
-      <input type="hidden" name="what" value={what} />
-      {Object.entries(hidden).map(([name, value]) => (
-        <input type="hidden" name={name} value={value} />
-      ))}
+      <Hidden what={what} values={hidden} />
       {children}
-    </form>
-  );
-}
-
-interface ActProps {
-  /** Where the record's edits post. */
-  action: string;
-  what: string;
-  /** The thing acted on, and anything else the write needs. */
-  values: Record<string, string>;
-  label: string;
-  title?: string;
-  pressed?: boolean;
-}
-
-/** A button that makes one change with no further input. */
-export function Act({ action, what, values, label, title, pressed }: ActProps) {
-  return (
-    <form class="act" method="post" action={action}>
-      <input type="hidden" name="what" value={what} />
-      {Object.entries(values).map(([name, value]) => (
-        <input type="hidden" name={name} value={value} />
-      ))}
-      <button class="button" type="submit" title={title} aria-pressed={pressed}>
-        {label}
-      </button>
     </form>
   );
 }

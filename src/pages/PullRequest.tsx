@@ -3,16 +3,19 @@ import { ActionRow, Actions, LockAction, SubscribeAction } from "../components/A
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
 import { Menu } from "../components/Controls";
-import { AssignSelf, ChooseMany, EditForm, PickOne, ProjectFields } from "../components/Editors";
+import { ChooseMany, EditForm, ProjectFields } from "../components/Editors";
+import { ActForm } from "../components/Form";
 import { Icon } from "../components/Icon";
+import { ItemTitle, SharedSide, SideMilestone, SideParticipants } from "../components/Item";
 import { Layout, type Viewer } from "../components/Layout";
-import { LinkedList, People } from "../components/Linked";
+import { LinkedList } from "../components/Linked";
 import { Panel } from "../components/Panel";
-import { Pill, Pills } from "../components/Pill";
+import { Pill } from "../components/Pill";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
-import { Opening, Timeline, Write } from "../components/Timeline";
+import { Opening, Timeline } from "../components/Timeline";
 import { Who } from "../components/Who";
+import { Write } from "../components/Write";
 import { day, words } from "../components/words";
 import { type PullEditing, REVIEW_EVENTS, UPDATE_METHODS } from "../github/pull-request-editing";
 import type { Check, PullRequest } from "../github/pull-requests";
@@ -291,77 +294,11 @@ function Side({ pull, editing, action, login }: SideProps) {
             ))
           : null}
       </SideItem>
-      <SideItem
-        title="Assignees"
-        edit={
-          editing.assignees ? (
-            <EditForm action={action} what="assignees" hidden={hidden}>
-              <ChooseMany name="id" {...editing.assignees} />
-            </EditForm>
-          ) : null
-        }
-      >
-        {pull.assignees.length > 0 ? (
-          <People people={pull.assignees} />
-        ) : (
-          <AssignSelf action={action} hidden={hidden} choices={editing.assignees?.options} login={login} />
-        )}
-      </SideItem>
-      <SideItem
-        title="Labels"
-        edit={
-          editing.labels ? (
-            <EditForm action={action} what="labels" hidden={hidden}>
-              <ChooseMany name="id" {...editing.labels} />
-            </EditForm>
-          ) : null
-        }
-      >
-        {pull.labels.length > 0 ? (
-          <Pills>
-            {pull.labels.map((label) => (
-              <Pill {...label} />
-            ))}
-          </Pills>
-        ) : null}
-      </SideItem>
-      <SideItem
-        title="Status"
-        edit={
-          editing.status ? (
-            <EditForm action={action} what="status" hidden={hidden}>
-              <PickOne name="id" clearable={false} {...editing.status} />
-            </EditForm>
-          ) : null
-        }
-      >
-        {pull.status ? <Pill text={pull.status} color={pull.statusColor} /> : null}
-      </SideItem>
+      <SharedSide item={pull} editing={editing} action={action} login={login} />
       <ProjectFields projects={pull.projects} editing={editing.projects} action={action} />
-      <SideItem
-        title="Milestone"
-        edit={
-          editing.milestone ? (
-            <EditForm action={action} what="milestone" hidden={hidden}>
-              <PickOne name="id" {...editing.milestone} />
-            </EditForm>
-          ) : null
-        }
-      >
-        {pull.milestone}
-      </SideItem>
+      <SideMilestone subject={pull.id} milestone={pull.milestone} editing={editing.milestone} action={action} />
       <SideItem title="Development">{pull.issues.length > 0 ? <LinkedList items={pull.issues} /> : null}</SideItem>
-      <SideItem title="Participants">
-        {pull.participants.length > 0 ? (
-          <span class="side-people">
-            {pull.participants.map((person) => (
-              <a href={`/${person.login}`} title={person.name ?? person.login}>
-                <Avatar src={person.avatarUrl} size="small" />
-              </a>
-            ))}
-          </span>
-        ) : null}
-      </SideItem>
+      <SideParticipants people={pull.participants} />
       <Actions>
         {pull.can.subscribe ? (
           <SubscribeAction action={action} subject={pull.id} subscription={pull.subscription} />
@@ -447,45 +384,21 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
       scripts={[preview]}
     >
       <header class="issue-head">
-        <h1 class="issue-title" id="title-shown">
-          {pull.title} <span class="issue-number">#{pull.number}</span>
-          {pull.can.update ? (
-            <button
-              class="icon-button"
-              type="button"
-              title="Edit the title"
-              data-shows="title-edit"
-              data-hides="title-shown"
-            >
-              <Icon name="pencil" label="Edit the title" />
-            </button>
+        <ItemTitle
+          subject={pull.id}
+          title={pull.title}
+          number={pull.number}
+          action={pull.can.update ? action : undefined}
+        >
+          {pull.state === "OPEN" ? (
+            <ActForm action={action} what="base" values={{ issue: pull.id }}>
+              <input class="field" name="base" value={pull.base} aria-label="Base branch" required />
+              <button class="button" type="submit">
+                Change base
+              </button>
+            </ActForm>
           ) : null}
-        </h1>
-        {pull.can.update ? (
-          <div class="title-edit" id="title-edit" hidden>
-            <form class="act" method="post" action={action}>
-              <input type="hidden" name="what" value="title" />
-              <input type="hidden" name="issue" value={pull.id} />
-              <input class="field" name="title" value={pull.title} aria-label="Title" required />
-              <button class="button button-go" type="submit">
-                Save
-              </button>
-              <button class="button" type="button" data-shows="title-shown" data-hides="title-edit">
-                Cancel
-              </button>
-            </form>
-            {pull.state === "OPEN" ? (
-              <form class="act" method="post" action={action}>
-                <input type="hidden" name="what" value="base" />
-                <input type="hidden" name="issue" value={pull.id} />
-                <input class="field" name="base" value={pull.base} aria-label="Base branch" required />
-                <button class="button" type="submit">
-                  Change base
-                </button>
-              </form>
-            ) : null}
-          </div>
-        ) : null}
+        </ItemTitle>
         <div class="issue-about">
           <StateMenu pull={pull} action={action} label={state} />
           {pull.status ? <Pill text={pull.status} color={pull.statusColor} field="Status" /> : null}

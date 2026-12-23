@@ -1,0 +1,46 @@
+.write {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--gap);
+}
+.write textarea {
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+.write-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.markdown-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  margin-bottom: -1px;
+  padding: 6px 12px;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line);
+}
+.markdown-box .preview {
+  min-height: 120px;
+  padding: 0 4px;
+}

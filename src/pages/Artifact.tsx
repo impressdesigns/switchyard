@@ -1,11 +1,11 @@
 import preview from "../client/preview.js?raw";
 import { ConfirmDialog, ConfirmRow, SwapRow } from "../components/Actions";
 import { ArtifactForm, Artifacts } from "../components/Artifacts";
+import { More } from "../components/Controls";
 import { Layout, type Viewer } from "../components/Layout";
 import { Pill } from "../components/Pill";
 import { Prose } from "../components/Prose";
 import { WithSide } from "../components/Side";
-import { More } from "../components/Timeline";
 import { day, words } from "../components/words";
 import type { ArtifactHistory, ArtifactVersion } from "../github/artifacts";
 import type { Artifact } from "../github/issues";

@@ -1,4 +1,4 @@
-import { Act } from "../components/Editors";
+import { Act } from "../components/Form";
 import { Layout, type Viewer } from "../components/Layout";
 import { Empty, Panel } from "../components/Panel";
 import { Pill } from "../components/Pill";

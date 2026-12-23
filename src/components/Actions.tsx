@@ -1,4 +1,6 @@
 import type { Child } from "hono/jsx";
+import { LOCK_REASONS } from "../github/issue-writing";
+import { Hidden } from "./Form";
 import { Icon, type IconName } from "./Icon";
 
 interface ActionRowProps {
@@ -11,17 +13,6 @@ interface ActionRowProps {
   label: string;
   /** Whether it takes something away, and is drawn as a warning. */
   danger?: boolean;
-}
-
-function Hidden({ what, values }: { what: string; values: Record<string, string> }) {
-  return (
-    <>
-      <input type="hidden" name="what" value={what} />
-      {Object.entries(values).map(([name, value]) => (
-        <input type="hidden" name={name} value={value} />
-      ))}
-    </>
-  );
 }
 
 /** A row, in a menu or a list of actions, that makes one change when clicked. */
@@ -135,8 +126,6 @@ export function SwapRow({ icon, label, shows, hides }: SwapRowProps) {
 export function Actions({ children }: { children?: Child }) {
   return <div class="actions">{children}</div>;
 }
-
-const LOCK_REASONS = ["OFF_TOPIC", "TOO_HEATED", "RESOLVED", "SPAM"];
 
 /** Locks a conversation, for a reason or none, or unlocks it. */
 export function LockAction({ action, subject, locked }: { action: string; subject: string; locked: boolean }) {

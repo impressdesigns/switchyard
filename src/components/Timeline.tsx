@@ -1,13 +1,15 @@
-import type { Child } from "hono/jsx";
+import { HIDE_REASONS } from "../github/issue-writing";
 import type { Comment, Edit, Event, Part, Reaction, Review, TimelineItem } from "../github/timeline";
 import { ActionMenu, ActionRow, ConfirmDialog, ConfirmRow, SwapRow } from "./Actions";
 import { Avatar } from "./Avatar";
-import { Act } from "./Editors";
+import { More } from "./Controls";
+import { Act, ActForm } from "./Form";
 import { Icon } from "./Icon";
 import { Pill } from "./Pill";
 import { Prose } from "./Prose";
 import { State } from "./State";
 import { Who } from "./Who";
+import { Write } from "./Write";
 import { day, words } from "./words";
 
 const FACES: Record<string, string> = {
@@ -20,7 +22,6 @@ const FACES: Record<string, string> = {
   ROCKET: "🚀",
   EYES: "👀",
 };
-const HIDE_REASONS = ["OUTDATED", "RESOLVED", "DUPLICATE", "OFF_TOPIC", "LOW_QUALITY", "SPAM", "ABUSE"];
 
 /** An id from GitHub as a name a menu on the page can go by. */
 function named(start: string, id: string): string {
@@ -71,20 +72,6 @@ function EditTexts({ id, edits }: { id: string; edits: Edit[] }) {
         </dialog>
       ))}
     </>
-  );
-}
-
-/** The "..." at the end of a comment's bar, and the menu of rows it opens. */
-export function More({ id, title, children }: { id: string; title: string; children?: Child }) {
-  return (
-    <span class="more-end">
-      <button class="icon-button" type="button" title={title} popovertarget={id} style={`anchor-name: --${id}`}>
-        <Icon name="kebab-horizontal" label={title} />
-      </button>
-      <div id={id} popover="auto" class="menu-items menu-items-right" style={`position-anchor: --${id}`}>
-        {children}
-      </div>
-    </span>
   );
 }
 
@@ -148,70 +135,6 @@ export function Reactions({ action, subject, reactions, can }: ReactionsProps) {
           ))}
       </div>
     </div>
-  );
-}
-
-interface MarkdownBoxProps {
-  body?: string;
-  rows?: number;
-  required?: boolean;
-}
-
-/** A box for Markdown under Write and Preview tabs; src/client/preview.js fills the preview. */
-export function MarkdownBox({ body = "", rows = 6, required }: MarkdownBoxProps) {
-  return (
-    <div class="markdown-box">
-      <div class="tabs" role="tablist">
-        <button class="tab" type="button" role="tab" aria-selected="true" data-tab="write">
-          Write
-        </button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="preview">
-          Preview
-        </button>
-      </div>
-      <textarea class="field" name="body" rows={rows} aria-label="Markdown" required={required}>
-        {body}
-      </textarea>
-      <div class="prose preview" hidden />
-    </div>
-  );
-}
-
-interface WriteProps {
-  action: string;
-  what: string;
-  values: Record<string, string>;
-  body?: string;
-  label: string;
-  /** Whether it may be sent empty, as a description may. */
-  optional?: boolean;
-  /** When it stands in for something on the page: the ids Cancel brings back and puts away. */
-  cancel?: { shows: string; hides: string };
-  /** What goes between the box and its buttons. */
-  children?: Child;
-}
-
-/** A box for Markdown, with the button that sends it. */
-export function Write({ action, what, values, body, label, optional = false, cancel, children }: WriteProps) {
-  return (
-    <form class="write" method="post" action={action}>
-      <input type="hidden" name="what" value={what} />
-      {Object.entries(values).map(([name, value]) => (
-        <input type="hidden" name={name} value={value} />
-      ))}
-      <MarkdownBox body={body} required={!optional} />
-      {children}
-      <div class="write-foot">
-        {cancel ? (
-          <button class="button" type="button" data-shows={cancel.shows} data-hides={cancel.hides}>
-            Cancel
-          </button>
-        ) : null}
-        <button class="button button-go" type="submit">
-          {label}
-        </button>
-      </div>
-    </form>
   );
 }
 
@@ -420,15 +343,12 @@ function ReviewEntry({ review, action, login, dismiss }: ReviewEntryProps) {
       {review.author?.login === login ? <Pill text="You" quiet /> : null}
       {dismiss && standing ? (
         <More id={named("more", review.id)} title="Change this review">
-          <form class="act" method="post" action={action}>
-            <input type="hidden" name="what" value="review-dismiss" />
-            <input type="hidden" name="issue" value={dismiss} />
-            <input type="hidden" name="review" value={review.id} />
+          <ActForm action={action} what="review-dismiss" values={{ issue: dismiss, review: review.id }}>
             <input class="field" name="message" placeholder="Why" aria-label="Why it is dismissed" required />
             <button class="button" type="submit">
               Dismiss
             </button>
-          </form>
+          </ActForm>
         </More>
       ) : null}
     </>

@@ -5,7 +5,7 @@ import { artifacts as allArtifacts } from "../github/issues";
 import { issuePath, pullPath } from "../github/projects";
 import { ArtifactPage, ArtifactsPage, NewArtifactPage } from "../pages/Artifact";
 import { track } from "../telemetry";
-import { named } from "./issues";
+import { named } from "./changes";
 
 export const artifacts = new Hono<AppBindings>();
 

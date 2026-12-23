@@ -178,3 +178,14 @@
   padding: 1px 8px;
   font-size: 12px;
 }
+.button-go {
+  color: var(--go-text);
+  background: var(--go);
+  border-color: var(--go);
+}
+.button-go:hover {
+  background: var(--go-hover);
+}
+.more-end {
+  margin-left: auto;
+}

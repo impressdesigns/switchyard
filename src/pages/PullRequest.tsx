@@ -1,7 +1,7 @@
 import preview from "../client/preview.js?raw";
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
-import { Act, ChooseMany, ChooseOne, EditForm, FieldEditor } from "../components/Editors";
+import { Act, AssignSelf, ChooseMany, EditForm, PickOne, ProjectFields } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
 import { LinkedList, People } from "../components/Linked";
 import { Panel } from "../components/Panel";
@@ -160,7 +160,14 @@ const REVIEWS: Record<string, string> = {
   DISMISSED: "dismissed",
 };
 
-function Side({ pull, editing, action }: { pull: PullRequest; editing: PullEditing; action: string }) {
+interface SideProps {
+  pull: PullRequest;
+  editing: PullEditing;
+  action: string;
+  login: string;
+}
+
+function Side({ pull, editing, action, login }: SideProps) {
   const hidden = { issue: pull.id };
   return (
     <>
@@ -171,7 +178,10 @@ function Side({ pull, editing, action }: { pull: PullRequest; editing: PullEditi
             <EditForm action={action} what="reviewers" hidden={hidden}>
               <ChooseMany name="person" {...editing.reviewers.people} />
               {editing.reviewers.teams.options.length > 0 ? (
-                <ChooseMany name="team" {...editing.reviewers.teams} />
+                <>
+                  <div class="menu-heading">Teams</div>
+                  <ChooseMany name="team" {...editing.reviewers.teams} />
+                </>
               ) : null}
             </EditForm>
           ) : null
@@ -196,7 +206,11 @@ function Side({ pull, editing, action }: { pull: PullRequest; editing: PullEditi
           ) : null
         }
       >
-        {pull.assignees.length > 0 ? <People people={pull.assignees} /> : null}
+        {pull.assignees.length > 0 ? (
+          <People people={pull.assignees} />
+        ) : (
+          <AssignSelf action={action} hidden={hidden} choices={editing.assignees?.options} login={login} />
+        )}
       </SideItem>
       <SideItem
         title="Labels"
@@ -221,49 +235,20 @@ function Side({ pull, editing, action }: { pull: PullRequest; editing: PullEditi
         edit={
           editing.status ? (
             <EditForm action={action} what="status" hidden={hidden}>
-              <ChooseOne name="id" label="Status" clearable={false} {...editing.status} />
+              <PickOne name="id" clearable={false} {...editing.status} />
             </EditForm>
           ) : null
         }
       >
         {pull.status}
       </SideItem>
-      <SideItem title="Projects">
-        {pull.projects.length > 0
-          ? pull.projects.map((project) => (
-              <div>
-                {project.path ? <a href={project.path}>{project.title}</a> : project.title}
-                <Pills>
-                  {project.fields.map((field) => (
-                    <Pill {...field} />
-                  ))}
-                </Pills>
-              </div>
-            ))
-          : null}
-      </SideItem>
-      {editing.projects
-        .filter((project) => project.fields.length > 0)
-        .map((project) => (
-          <SideItem
-            title={`${project.title} fields`}
-            edit={
-              <EditForm action={action} what="project" hidden={{ project: project.projectId, item: project.itemId }}>
-                {project.fields.map((field) => (
-                  <FieldEditor field={field} />
-                ))}
-              </EditForm>
-            }
-          >
-            {project.fields.filter((field) => field.current.length > 0).length} of {project.fields.length} set
-          </SideItem>
-        ))}
+      <ProjectFields projects={pull.projects} editing={editing.projects} action={action} />
       <SideItem
         title="Milestone"
         edit={
           editing.milestone ? (
             <EditForm action={action} what="milestone" hidden={hidden}>
-              <ChooseOne name="id" label="Milestone" {...editing.milestone} />
+              <PickOne name="id" {...editing.milestone} />
             </EditForm>
           ) : null
         }
@@ -377,7 +362,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
           </a>
         </div>
       </header>
-      <WithSide side={<Side pull={pull} editing={editing} action={action} />}>
+      <WithSide side={<Side pull={pull} editing={editing} action={action} login={viewer.person.login} />}>
         <section class="panel">
           <div class="comment-head">
             {pull.author ? <Avatar src={pull.author.avatarUrl} size="small" /> : null}

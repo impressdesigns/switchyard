@@ -41,48 +41,102 @@
   align-items: center;
   gap: 6px;
 }
-.side-edit > summary {
-  position: absolute;
-  top: 12px;
-  right: 0;
-  list-style: none;
-  font-size: 12px;
-  color: var(--accent);
+.side-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  box-sizing: content-box;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-small);
   cursor: pointer;
 }
-.side-edit > summary::-webkit-details-marker {
+.side-open:hover {
+  color: var(--accent);
+  background: var(--hover);
+}
+.side-group {
+  margin: 0;
+  padding: 12px 0 0;
+  font-size: 13px;
+}
+.picker {
+  width: 300px;
+  white-space: normal;
+}
+.picker .field {
+  flex: none;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 320px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.menu-items .choices label {
+  align-items: flex-start;
+  white-space: normal;
+}
+.choices label[hidden] {
   display: none;
 }
-.side-edit[open] > summary {
+.choices input {
+  margin: 3px 0 0;
+  flex: none;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.choice-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+.choice-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color, var(--muted));
+}
+.choice-about,
+.choice-none {
   color: var(--muted);
+}
+.choice-about {
+  font-size: 12px;
 }
 .edit-form {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 10px;
-}
-.edit-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 240px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.edit-choices label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-.edit-form .field-label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--muted);
 }
 .edit-form .button {
   align-self: flex-start;
+}
+.picker .act {
+  display: flex;
+}
+.picker .act .field {
+  flex: 1;
+  min-width: 0;
+}
+.picker .act .button {
+  flex: none;
+  white-space: nowrap;
+}
+.assign-self {
+  color: var(--muted);
 }

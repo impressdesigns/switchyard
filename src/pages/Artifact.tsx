@@ -1,4 +1,4 @@
-import preview from "../client/preview.js?raw";
+import { scripts } from "../assets";
 import { ConfirmDialog, ConfirmRow, SwapRow } from "../components/Actions";
 import { ArtifactForm, Artifacts } from "../components/Artifacts";
 import { More } from "../components/Controls";
@@ -59,7 +59,12 @@ interface NewArtifactPageProps {
 /** The form that makes an artifact. */
 export function NewArtifactPage({ home, viewer, path }: NewArtifactPageProps) {
   return (
-    <Layout title={`New artifact · ${home.repository} #${home.number}`} viewer={viewer} path={path} scripts={[preview]}>
+    <Layout
+      title={`New artifact · ${home.repository} #${home.number}`}
+      viewer={viewer}
+      path={path}
+      scripts={[scripts.preview]}
+    >
       <header class="issue-head">
         <h1 class="issue-title">New artifact</h1>
         <div class="issue-about">
@@ -94,7 +99,7 @@ export function ArtifactPage({ artifact, shown, html, home, viewer, path }: Arti
       viewer={viewer}
       path={path}
       width="wide"
-      scripts={[preview]}
+      scripts={[scripts.preview]}
     >
       <header class="issue-head">
         <h1 class="issue-title">{shown.name}</h1>

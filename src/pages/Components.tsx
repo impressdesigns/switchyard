@@ -1,5 +1,4 @@
-import filter from "../client/filter.js?raw";
-import viewFields from "../client/view-fields.js?raw";
+import { scripts } from "../assets";
 import { Avatar } from "../components/Avatar";
 import { BoardColumn } from "../components/Board";
 import { Filter, GitHubMark, Menu } from "../components/Controls";
@@ -74,7 +73,7 @@ export function ComponentsPage({ viewer }: { viewer: Viewer }) {
       viewer={viewer}
       path="/components"
       width="wide"
-      scripts={[filter, viewFields]}
+      scripts={[scripts.filter, scripts.viewFields]}
       tools={
         <Menu id="example-menu" label="Menu">
           A menu's choices go here.

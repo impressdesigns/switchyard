@@ -85,11 +85,12 @@ Keep to them:
   classes start with its name.
 - Colors come only from `src/styles/tokens.css`. A stylesheet names no color
   of its own.
-- Browser script lives in `src/client/` as its own file and is passed to
-  `Layout` through `scripts`. No script in markup, and no `on...` attributes.
+- Browser script lives in `src/client/` as its own file, is listed in
+  `src/assets.ts`, and is passed to `Layout` through `scripts`. No script in
+  markup, and no `on...` attributes.
 - Every value from GitHub is rendered as JSX text or an attribute, which
-  escapes it. `dangerouslySetInnerHTML` is for this repository's own
-  stylesheet and scripts only.
+  escapes it. `dangerouslySetInnerHTML` is for GitHub's own sanitized HTML
+  only.
 - A request that changes something is a `POST` and is refused unless its
   `Origin` is this site.
 

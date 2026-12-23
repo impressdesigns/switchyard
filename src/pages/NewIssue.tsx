@@ -1,4 +1,4 @@
-import preview from "../client/preview.js?raw";
+import { scripts } from "../assets";
 import { ChooseMany, ChooseOne } from "../components/Editors";
 import { Layout, type Viewer } from "../components/Layout";
 import { Empty, Panel } from "../components/Panel";
@@ -49,7 +49,7 @@ export function NewIssuePage({ organization, repository, choices, template, pare
       viewer={viewer}
       path={path}
       data={{ repository: `${organization}/${repository}` }}
-      scripts={[preview]}
+      scripts={[scripts.preview]}
     >
       <Panel title={`New ${parent ? "sub-issue" : "issue"} in ${organization}/${repository}`}>
         {choices.templates.length > 0 ? (

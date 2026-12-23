@@ -1,7 +1,6 @@
 import type { Child } from "hono/jsx";
 import type { Scope } from "../app";
-import menus from "../client/menus.js?raw";
-import { stylesheet } from "../styles";
+import { type Asset, scripts as all, stylesheet } from "../assets";
 import { Avatar } from "./Avatar";
 import { Filter, Menu, MenuButton, MenuLink } from "./Controls";
 import { Icon, type IconName } from "./Icon";
@@ -28,7 +27,7 @@ interface DocumentProps {
   /** Data the page's scripts read off the body element. */
   data?: Record<string, string>;
   /** Browser scripts, from src/client, run after the page is drawn. */
-  scripts?: string[];
+  scripts?: Asset[];
   children?: Child;
 }
 
@@ -41,12 +40,12 @@ export function Document({ title, data = {}, scripts = [], children }: DocumentP
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
-        <style dangerouslySetInnerHTML={{ __html: stylesheet }} />
+        <link rel="stylesheet" href={stylesheet.path} />
       </head>
       <body {...attributes}>
         {children}
         {scripts.map((script) => (
-          <script dangerouslySetInnerHTML={{ __html: script }} />
+          <script src={script.path} />
         ))}
       </body>
     </html>
@@ -137,7 +136,7 @@ export function Layout({
   ...document
 }: LayoutProps) {
   return (
-    <Document title={title ? `${title} · Switchyard` : "Switchyard"} scripts={[menus, ...scripts]} {...document}>
+    <Document title={title ? `${title} · Switchyard` : "Switchyard"} scripts={[all.menus, ...scripts]} {...document}>
       <header class="header">
         <a class="header-brand" href="/">
           Switchyard

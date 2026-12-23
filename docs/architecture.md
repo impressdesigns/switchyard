@@ -59,8 +59,9 @@ Each layer has one job, and a request passes through them in this order.
 | `test/`                                                          | One test file per route file, with the stand-in for GitHub in `support.ts`.                                                             |
 
 Pages are rendered on the Worker with Hono's JSX; nothing is rendered in the
-browser. The stylesheet and a page's scripts are sent inside the page, so
-there are no asset requests.
+browser. The stylesheet and the scripts are served by the Worker under
+`/assets/`, at addresses that carry a mark of their text (`src/assets.ts`),
+so a browser fetches each once and keeps it until it changes.
 
 `/components` draws every shared component with made-up data.
 

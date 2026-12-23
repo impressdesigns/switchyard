@@ -1,4 +1,4 @@
-import preview from "../client/preview.js?raw";
+import { scripts } from "../assets";
 import { ActionConfirm, ActionMenu, ActionRow, Actions, LockAction, SubscribeAction } from "../components/Actions";
 import { Artifacts } from "../components/Artifacts";
 import { Menu } from "../components/Controls";
@@ -273,7 +273,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
       path={path}
       width="wide"
       data={{ repository: `${issue.organization}/${issue.repository}` }}
-      scripts={[preview]}
+      scripts={[scripts.preview]}
     >
       <header class="issue-head">
         <ItemTitle

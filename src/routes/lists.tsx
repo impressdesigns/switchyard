@@ -2,10 +2,11 @@
 
 import { Hono } from "hono";
 import { type AppBindings, type AppContext, github, render, sameOrigin, scopeOf, viewerOf } from "../app";
-import { crossSite, fields, NODE_ID, refused, repositoryOf } from "../forms";
+import { fields, NODE_ID, repositoryOf } from "../forms";
 import { createIssue, type Kind, list, newIssueChoices, repositories, tidy } from "../github/lists";
 import { ListPage } from "../pages/List";
 import { ChooseRepositoryPage, NewIssuePage } from "../pages/NewIssue";
+import { crossSite, refused, unusable } from "../problems";
 import { track } from "../telemetry";
 
 export const lists = new Hono<AppBindings>();
@@ -59,7 +60,7 @@ lists.post("/:org/:repo/issues/new", async (c) => {
   const { text, id, ids } = await fields(c);
   const title = text("title")?.trim();
   const repository = id("repository");
-  if (!repository || !title) return c.text("An issue needs a repository and a title.", 400);
+  if (!repository || !title) return unusable(c, "An issue needs a repository and a title.");
   let made: string | undefined;
   try {
     made = await createIssue(github(c), {

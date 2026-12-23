@@ -12,7 +12,7 @@ import {
   scopeOf,
   viewerOf,
 } from "../app";
-import { crossSite, fields, NODE_ID, refused } from "../forms";
+import { fields, NODE_ID } from "../forms";
 import { setFields, setProjectFields } from "../github/issue-editing";
 import { addItem, changeItems, createView, deleteView, ITEM_KINDS, updateView } from "../github/project-editing";
 import {
@@ -30,6 +30,7 @@ import {
 import { projectsAcross } from "../github/projects";
 import { ProjectPage } from "../pages/Project";
 import { ProjectsPage } from "../pages/Projects";
+import { crossSite, refused, unusable } from "../problems";
 import { track } from "../telemetry";
 
 export const projects = new Hono<AppBindings>();
@@ -139,11 +140,11 @@ projects.post("/:org/projects/:number{[0-9]+}/items", async (c) => {
   const project = id("project");
   const what = one("what", ["add", ...ITEM_KINDS]);
   const named = text("named")?.trim();
-  if (!org || !project) return c.text("The request names no project.", 400);
+  if (!org || !project) return unusable(c, "The request names no project.");
   try {
     if (what === "add" && named) await addItem(github(c), project, org, named);
     else if (what && what !== "add") await changeItems(github(c), project, ids("item"), what);
-    else return c.text("The request names nothing to change.", 400);
+    else return unusable(c, "The request names nothing to change.");
   } catch (error) {
     return refused(c, error);
   }
@@ -166,7 +167,7 @@ projects.post("/:org/projects/:number{[0-9]+}/views", async (c) => {
   const { name } = settings;
   const home = `/${org}/projects/${c.req.param("number")}`;
   let to = home;
-  if (!org || !project) return c.text("The request names no project.", 400);
+  if (!org || !project) return unusable(c, "The request names no project.");
   try {
     if (what === "save" && view && name) {
       await updateView(github(c), view, settings);
@@ -175,7 +176,7 @@ projects.post("/:org/projects/:number{[0-9]+}/views", async (c) => {
       const number = await createView(github(c), project, { ...settings, name, layout });
       if (number) to = `${home}/views/${number}`;
     } else if (what === "delete" && view) await deleteView(github(c), view);
-    else return c.text("The request names nothing to change.", 400);
+    else return unusable(c, "The request names nothing to change.");
   } catch (error) {
     return refused(c, error);
   }

@@ -1,7 +1,7 @@
 /** The changes a form on an issue's or a pull request's page can ask for, and the one route that makes them. */
 
 import { type AppContext, github, sameOrigin } from "../app";
-import { COMMIT, crossSite, fields, NODE_ID, refused, repositoryOf } from "../forms";
+import { COMMIT, fields, NODE_ID, repositoryOf } from "../forms";
 import type { GitHub } from "../github/app";
 import {
   type FieldChange,
@@ -59,6 +59,7 @@ import {
   UPDATE_ISSUE,
 } from "../github/issue-writing";
 import { issuePath, pullPath } from "../github/projects";
+import { crossSite, refused, unusable } from "../problems";
 import { track } from "../telemetry";
 
 const KINDS = new Set(["single", "multi", "text", "number", "date", "iteration"]);
@@ -222,8 +223,9 @@ async function attached(asked: Omit<Asked, "target">): Promise<Done | undefined>
       const type = one("type", pull ? PULL_ARTIFACT_TYPES : ARTIFACT_TYPES);
       if (!type || !name) return undefined;
       if (pull && !PULL_ARTIFACT_NAME.test(name)) throw new Unusable("GitHub does not allow that name.");
-      await createArtifact(client, kept, { type, name, body: body ?? "" });
-      return {};
+      const made = await createArtifact(client, kept, { type, name, body: body ?? "" });
+      // The new artifact's own page, when GitHub says which it is.
+      return made ? { to: `${(pull ? pullPath : issuePath)(at.org, at.repo, at.number)}/artifacts/${made}` } : {};
     }
     case "artifact-edit":
       if (!number || !name) return undefined;
@@ -355,13 +357,13 @@ export async function change(c: AppContext, own?: Changes): Promise<Response> {
   try {
     done = await attached(asked);
     if (!done) {
-      if (!target) return c.text("The request names no issue.", 400);
+      if (!target) return unusable(c, "The request names no issue.");
       done = (await own?.({ ...asked, target })) ?? (await ofIssue({ ...asked, target }));
     }
   } catch (error) {
-    return error instanceof Unusable ? c.text(error.message, 400) : refused(c, error);
+    return error instanceof Unusable ? unusable(c, error.message) : refused(c, error);
   }
-  if (!done) return c.text("The request names nothing to change.", 400);
+  if (!done) return unusable(c, "The request names nothing to change.");
   track(c, pull ? "pull request edited" : "issue edited", { what });
   return c.redirect(done.to ?? `${(pull ? pullPath : issuePath)(at.org, at.repo, at.number)}${done.anchor ?? ""}`, 303);
 }

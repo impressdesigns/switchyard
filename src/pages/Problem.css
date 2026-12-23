@@ -1,0 +1,18 @@
+.problem {
+  padding-top: 48px;
+}
+.problem-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.problem-detail {
+  margin: 0 0 16px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.problem-ways {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}

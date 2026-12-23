@@ -14,6 +14,7 @@ import {
 import { projectsAcross } from "../github/projects";
 import { work } from "../github/work";
 import { DashboardPage } from "../pages/Dashboard";
+import { crossSite } from "../problems";
 import { track } from "../telemetry";
 
 export const dashboard = new Hono<AppBindings>();
@@ -28,7 +29,7 @@ dashboard.get("/", async (c) => {
 
 // The header's organization filter posts here. The choice is the browser's own.
 dashboard.post("/organizations", async (c) => {
-  if (!sameOrigin(c)) return c.text("Cross-site request refused.", 403);
+  if (!sameOrigin(c)) return crossSite(c);
   const form = await c.req.formData();
   chooseOrganizations(
     c,

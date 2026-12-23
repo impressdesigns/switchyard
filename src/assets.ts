@@ -3,6 +3,7 @@
 import boardDrag from "./client/board-drag.js?raw";
 import filter from "./client/filter.js?raw";
 import itemEdit from "./client/item-edit.js?raw";
+import mentions from "./client/mentions.js?raw";
 import menus from "./client/menus.js?raw";
 import preview from "./client/preview.js?raw";
 import viewFields from "./client/view-fields.js?raw";
@@ -48,6 +49,7 @@ export const scripts = {
   boardDrag: asset("board-drag", "js", boardDrag),
   filter: asset("filter", "js", filter),
   itemEdit: asset("item-edit", "js", itemEdit),
+  mentions: asset("mentions", "js", mentions),
   menus: asset("menus", "js", menus),
   preview: asset("preview", "js", preview),
   viewFields: asset("view-fields", "js", viewFields),

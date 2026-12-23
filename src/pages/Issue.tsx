@@ -14,7 +14,7 @@ import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
 import { Opening, Timeline } from "../components/Timeline";
 import { Who } from "../components/Who";
-import { Write } from "../components/Write";
+import { Mentionable, Write } from "../components/Write";
 import { day, words } from "../components/words";
 import type { Editing } from "../github/issue-editing";
 import type { Issue, Linked } from "../github/issues";
@@ -164,9 +164,11 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
         ) : null}
       </SideItem>
       <SideItem title="Repository">
-        <a href={`/${issue.organization}/${issue.repository}/labels`}>Labels</a>
-        {" · "}
-        <a href={`/${issue.organization}/${issue.repository}/milestones`}>Milestones</a>
+        <span>
+          <a href={`/${issue.organization}/${issue.repository}/labels`}>Labels</a>
+          {" · "}
+          <a href={`/${issue.organization}/${issue.repository}/milestones`}>Milestones</a>
+        </span>
       </SideItem>
       <SideParticipants people={issue.participants} />
       <Actions>
@@ -273,7 +275,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
       path={path}
       width="wide"
       data={{ repository: `${issue.organization}/${issue.repository}` }}
-      scripts={[scripts.preview]}
+      scripts={[scripts.preview, scripts.mentions]}
     >
       <header class="issue-head">
         <ItemTitle
@@ -346,6 +348,12 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
         <section class="panel">
           <Write action={action} what="comment" values={hidden} label="Comment" />
         </section>
+        <Mentionable
+          people={[
+            ...issue.participants,
+            ...(editing.assignees?.options ?? []).map((each) => ({ login: each.name, name: each.description })),
+          ]}
+        />
       </WithSide>
     </Layout>
   );

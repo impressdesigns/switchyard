@@ -44,3 +44,14 @@
   min-height: 120px;
   padding: 0 4px;
 }
+.mentions {
+  position: fixed;
+  margin: 4px 0 0;
+  inset: auto;
+}
+.mentions .menu-item[aria-selected="true"] {
+  background: var(--hover);
+}
+.mentions .menu-item strong {
+  margin-right: 6px;
+}

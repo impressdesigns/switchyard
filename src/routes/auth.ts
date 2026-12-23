@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { type AppBindings, localPath, sameOrigin } from "../app";
 import { GitHub } from "../github/app";
 import { authorizeUrl, exchangeCode } from "../github/oauth";
+import { crossSite, problem } from "../problems";
 import { clearSession, takeState, writeSession, writeState } from "../session";
 import { track } from "../telemetry";
 
@@ -21,7 +22,7 @@ auth.get("/auth/github/callback", async (c) => {
   const [expected, returnTo] = (takeState(c) ?? "").split(" ");
   const code = c.req.query("code");
   if (!code || !expected || c.req.query("state") !== expected)
-    return c.text("That sign-in link has expired. Go back and try again.", 400);
+    return problem(c, 400, "That sign-in link has expired", "Go back and try again.");
 
   const tokens = await exchangeCode(client, code, new URL("/auth/github/callback", c.req.url).toString());
   const user = await GitHub.asUser(tokens.accessToken).rest<{ login: string; avatar_url: string }>("GET", "/user");
@@ -31,7 +32,7 @@ auth.get("/auth/github/callback", async (c) => {
 });
 
 auth.post("/auth/logout", (c) => {
-  if (!sameOrigin(c)) return c.text("Cross-site request refused.", 403);
+  if (!sameOrigin(c)) return crossSite(c);
   clearSession(c);
   return c.redirect("/", 303);
 });

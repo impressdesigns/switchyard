@@ -46,13 +46,3 @@ export async function fields(c: AppContext): Promise<Fields> {
     ids: (name) => form.getAll(name).filter((each): each is string => typeof each === "string" && NODE_ID.test(each)),
   };
 }
-
-/** What a form's route answers when GitHub turns the change down. */
-export function refused(c: AppContext, error: unknown): Response {
-  return c.text(`GitHub did not make the change: ${error instanceof Error ? error.message : "unknown error"}`, 502);
-}
-
-/** What any route answers to a change that did not come from this site's own pages. */
-export function crossSite(c: AppContext): Response {
-  return c.text("Cross-site request refused.", 403);
-}

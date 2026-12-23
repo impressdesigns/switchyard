@@ -2,7 +2,7 @@
 
 import { Hono } from "hono";
 import { type AppBindings, type AppContext, github, render, sameOrigin, viewerOf } from "../app";
-import { crossSite, fields, refused, repositoryOf } from "../forms";
+import { fields, repositoryOf } from "../forms";
 import { GitHubError } from "../github/app";
 import {
   canManage,
@@ -16,6 +16,7 @@ import {
   updateMilestone,
 } from "../github/labels";
 import { LabelsPage, MilestonesPage } from "../pages/Labels";
+import { crossSite, refused, unusable } from "../problems";
 import { track } from "../telemetry";
 
 export const labelRoutes = new Hono<AppBindings>();
@@ -61,7 +62,7 @@ async function change(
   const { text: given } = await fields(c);
   const text = (name: string) => given(name)?.trim() ?? "";
   try {
-    if (!(await write(at, text))) return c.text("The request names nothing to change.", 400);
+    if (!(await write(at, text))) return unusable(c, "The request names nothing to change.");
   } catch (error) {
     return refused(c, error);
   }

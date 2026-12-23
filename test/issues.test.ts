@@ -45,13 +45,24 @@ test("an issue's page shows what GitHub holds for it", async () => {
   expect(page).not.toContain("PF_0");
 });
 
-test("an artifact's own HTML is kept inside a frame that runs nothing", async () => {
+test("an artifact's own HTML runs only in a frame with an origin of its own", async () => {
   globalThis.fetch = fakeGitHub([]) as typeof fetch;
   const page = await (await visit("/example/app/issues/5/artifacts/2")).text();
 
-  expect(page).toContain('sandbox=""');
-  expect(page).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
-  expect(page).not.toContain("<script>alert(1)</script>");
+  expect(page).toContain('sandbox="allow-scripts"');
+  expect(page).toContain('src="/example/app/issues/5/artifacts/2/embedded?version=');
+  expect(page).not.toContain("<script>alert(1)");
+
+  const embedded = await visit("/example/app/issues/5/artifacts/2/embedded");
+  const policy = embedded.headers.get("Content-Security-Policy") ?? "";
+  expect(await embedded.text()).toBe("<script>alert(1)</script><p>Hi</p>");
+  // The header holds even when the address is opened outside the frame.
+  expect(policy).toMatch(/(^|; )sandbox allow-scripts(;|$)/);
+  expect(policy).toContain("connect-src data: blob:");
+  expect(policy).toContain("frame-ancestors 'self'");
+
+  // Anything that is not an embedded page has no such address.
+  expect((await visit("/example/app/issues/5/artifacts/1/embedded")).status).toBe(404);
 });
 
 test("an artifact opens on a page of its own, rendered, at any version GitHub keeps", async () => {

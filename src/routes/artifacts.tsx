@@ -39,16 +39,22 @@ artifacts.get("/:org/:repo/:kind{issues|pull}/:number{[0-9]+}/artifacts/new", as
   return render(c, <NewArtifactPage home={found.home} viewer={await viewerOf(c)} path={c.req.path} />);
 });
 
-artifacts.get("/:org/:repo/:kind{issues|pull}/:number{[0-9]+}/artifacts/:artifact{[0-9]+}", async (c) => {
+/** One artifact's history and the version the address asks for: the newest when it names none. */
+async function versionOf(c: AppContext) {
   const found = homeOf(c);
-  if (!found) return c.notFound();
-  const { home, kept } = found;
+  if (!found) return undefined;
   const client = github(c);
-  const history = await artifact(client, kept, Number(c.req.param("artifact")));
-  if (!history) return c.notFound();
+  const history = await artifact(client, found.kept, Number(c.req.param("artifact")));
+  if (!history) return undefined;
   const wanted = c.req.query("version");
   const shown = wanted ? history.versions.find((each) => String(each.version) === wanted) : history.versions[0];
-  if (!shown) return c.notFound();
+  return shown ? { ...found, client, history, shown } : undefined;
+}
+
+artifacts.get("/:org/:repo/:kind{issues|pull}/:number{[0-9]+}/artifacts/:artifact{[0-9]+}", async (c) => {
+  const found = await versionOf(c);
+  if (!found) return c.notFound();
+  const { home, kept, client, history, shown } = found;
   // An embedded page and a link are shown as they are. The rest is Markdown.
   const html = ["embedded_html", "link"].includes(history.type) ? undefined : await rendered(client, kept, shown);
   track(c, "artifact viewed", { type: history.type, versions: history.versions.length });
@@ -63,4 +69,14 @@ artifacts.get("/:org/:repo/:kind{issues|pull}/:number{[0-9]+}/artifacts/:artifac
       path={c.req.path}
     />,
   );
+});
+
+/**
+ * An embedded artifact's own page, for the frame on its page. The security headers this address
+ * gets (see `middleware/security.ts`) are what make it safe to send as written.
+ */
+artifacts.get("/:org/:repo/:kind{issues|pull}/:number{[0-9]+}/artifacts/:artifact{[0-9]+}/embedded", async (c) => {
+  const found = await versionOf(c);
+  if (found?.history.type !== "embedded_html") return c.notFound();
+  return c.html(found.shown.body, 200, { "Cache-Control": "private, no-store" });
 });

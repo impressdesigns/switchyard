@@ -171,8 +171,13 @@ export function ArtifactPage({ artifact, shown, html, home, viewer, path }: Arti
       >
         <section class="panel" id="artifact-shown">
           {artifact.type === "embedded_html" ? (
-            // An empty sandbox runs no script and reaches nothing of this site.
-            <iframe class="artifact-frame" sandbox="" srcdoc={shown.body} title={shown.name} />
+            // Its scripts run, in an origin of its own that holds no session and reaches nothing of this site.
+            <iframe
+              class="artifact-frame"
+              sandbox="allow-scripts"
+              src={`${path}/embedded?version=${shown.version}`}
+              title={shown.name}
+            />
           ) : link ? (
             <p class="artifact-body">
               <a href={link} target="_blank" rel="noopener noreferrer">

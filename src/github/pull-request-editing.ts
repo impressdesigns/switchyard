@@ -4,7 +4,7 @@ import type { GitHub } from "./app";
 import { present } from "./connections";
 import { graphql } from "./generated";
 import type { PullEditingQuery } from "./generated/graphql";
-import { type Choice, type EditableProject, type Selection, toEditableProjects } from "./issue-editing";
+import { type Choice, type EditableProject, type Selection, statusChoice, toEditableProjects } from "./issue-editing";
 
 export const MERGE_METHODS = ["MERGE", "SQUASH", "REBASE"] as const;
 export const REVIEW_EVENTS = ["COMMENT", "APPROVE", "REQUEST_CHANGES"] as const;
@@ -42,7 +42,7 @@ export const PULL_EDITING = graphql(`
       assignableUsers(first: 100) { nodes { id login avatarUrl } }
       labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color description } }
       milestones(first: 50, states: [OPEN]) { nodes { id title } }
-      planningStatuses(first: 30) { nodes { id name } }
+      planningStatuses(first: 30) { nodes { id name category { key } } }
       pullRequest(number: $number) {
         state isDraft headRefOid
         headRef { id }
@@ -93,7 +93,7 @@ export async function pullEditing(github: GitHub, owner: string, name: string, n
     name: user.login,
     avatarUrl: user.avatarUrl,
   }));
-  const statuses = present(repository.planningStatuses);
+  const statuses = present(repository.planningStatuses).map(statusChoice);
   const asked = present(pull.reviewRequests).flatMap((request): { id: string; name?: string }[] => {
     const reviewer = request.requestedReviewer;
     if (!reviewer || !("id" in reviewer)) return [];

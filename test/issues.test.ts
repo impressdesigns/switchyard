@@ -30,6 +30,7 @@ test("an issue's page shows what GitHub holds for it", async () => {
     "mentioned this in",
     'href="/example/app/issues/12"',
     "First *thoughts*",
+    "Frist &lt;thoughts&gt;",
     "Reopen",
     "Rollout plan",
     'href="/example/app/issues/5/artifacts/1"',

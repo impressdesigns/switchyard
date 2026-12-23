@@ -4,8 +4,18 @@ import type { GitHub } from "./app";
 import { present } from "./connections";
 import { graphql } from "./generated";
 import type { MoreTimelineQuery } from "./generated/graphql";
+import { statusColor } from "./issue-editing";
 import { issuePath, type Person, type Pill, pullPath, type Reference, SHOWN_ELSEWHERE, toPills } from "./projects";
-import { MORE_TIMELINE, type Page, type Reaction, type TimelineItem, toReactions, toTimeline } from "./timeline";
+import {
+  type Edit,
+  MORE_TIMELINE,
+  type Page,
+  type Reaction,
+  type TimelineItem,
+  toEdits,
+  toReactions,
+  toTimeline,
+} from "./timeline";
 
 /** Another issue or pull request, with the page for it here. */
 export interface Linked extends Reference {
@@ -42,6 +52,9 @@ export interface Issue {
   stateReason?: string;
   /** The planning status, where the repository has them and GitHub returns one. */
   status?: string;
+  statusColor?: string;
+  /** Each time the description was changed, newest first. */
+  edits: Edit[];
   author?: Person;
   createdAt: string;
   updatedAt: string;
@@ -100,10 +113,11 @@ export const ISSUE = graphql(`
       defaultBranchRef { target { oid } }
       issue(number: $number) {
         id title number url state stateReason createdAt updatedAt closedAt body bodyHTML
+        userContentEdits(first: 10) { nodes { editedAt editor { login } diff } }
         viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe viewerCanDelete
         locked isPinned viewerSubscription
         author { login avatarUrl }
-        status { name }
+        status { name category { key } }
         issueType { name color }
         assignees(first: 20) { nodes { login avatarUrl } }
         labels(first: 50) { nodes { name color } }
@@ -239,6 +253,8 @@ export async function issue(github: GitHub, owner: string, name: string, number:
     state: found.state,
     stateReason: found.stateReason ?? undefined,
     status: found.status?.name,
+    statusColor: found.status ? statusColor(found.status.category.key) : undefined,
+    edits: toEdits(found.userContentEdits),
     author: found.author ?? undefined,
     createdAt: found.createdAt,
     updatedAt: found.updatedAt,

@@ -234,7 +234,7 @@ export function fakeGitHub(
             assignableUsers: { nodes: people },
             labels: { nodes: [{ id: "L_1", name: "chore", color: "ededed" }] },
             milestones: { nodes: [{ id: "M_1", title: "Launch" }] },
-            planningStatuses: { nodes: [{ id: "S_1", name: "In review" }] },
+            planningStatuses: { nodes: [{ id: "S_1", name: "In review", category: { key: "started" } }] },
             pullRequest: {
               state: "OPEN",
               isDraft: false,
@@ -270,8 +270,8 @@ export function fakeGitHub(
             issueTypes: { nodes: [{ id: "T_1", name: "Epic", color: "BLUE" }] },
             planningStatuses: {
               nodes: [
-                { id: "S_1", name: "In review" },
-                { id: "S_2", name: "Done" },
+                { id: "S_1", name: "In review", category: { key: "started" } },
+                { id: "S_2", name: "Done", category: { key: "completed" } },
               ],
             },
             issueFields: {
@@ -365,7 +365,7 @@ export function fakeGitHub(
               locked: false,
               viewerSubscription: "UNSUBSCRIBED",
               author: octocat,
-              planningStatus: { name: "In review" },
+              planningStatus: { name: "In review", category: { key: "started" } },
               baseRefName: "main",
               headRefName: "tidy",
               isCrossRepository: true,
@@ -522,7 +522,7 @@ export function fakeGitHub(
               isPinned: false,
               viewerSubscription: "SUBSCRIBED",
               author: { login: "octocat", avatarUrl: "https://avatars.example/octocat" },
-              status: { name: "In review" },
+              status: { name: "In review", category: { key: "started" } },
               issueType: { name: "Epic", color: "BLUE" },
               assignees: { nodes: [{ login: "hubot", avatarUrl: "https://avatars.example/hubot" }] },
               labels: { nodes: [{ name: "bug", color: "d73a4a" }] },
@@ -570,6 +570,12 @@ export function fakeGitHub(
                     id: "IC_1",
                     createdAt: "2026-01-02T04:00:00Z",
                     body: "First *thoughts*",
+                    userContentEdits: {
+                      nodes: [
+                        { editedAt: "2026-01-03T00:00:00Z", editor: { login: "hubot" }, diff: "First *thoughts*" },
+                        { editedAt: "2026-01-02T00:00:00Z", editor: { login: "hubot" }, diff: "Frist <thoughts>" },
+                      ],
+                    },
                     bodyHTML: "<p>First thoughts</p>",
                     isMinimized: false,
                     author: { login: "hubot", avatarUrl: "https://avatars.example/hubot" },
@@ -654,7 +660,7 @@ export function fakeGitHub(
             number: 5,
             state: "OPEN",
             issueType: { name: "Epic", color: "BLUE" },
-            status: { name: "In review" },
+            status: { name: "In review", category: { key: "started" } },
             ...common,
           };
       return Response.json({

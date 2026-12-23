@@ -3,7 +3,7 @@ import { ActionRow, Actions, LockAction, SubscribeAction } from "../components/A
 import { Artifacts } from "../components/Artifacts";
 import { Avatar } from "../components/Avatar";
 import { Menu } from "../components/Controls";
-import { Act, AssignSelf, ChooseMany, EditForm, PickOne, ProjectFields } from "../components/Editors";
+import { AssignSelf, ChooseMany, EditForm, PickOne, ProjectFields } from "../components/Editors";
 import { Icon } from "../components/Icon";
 import { Layout, type Viewer } from "../components/Layout";
 import { LinkedList, People } from "../components/Linked";
@@ -82,18 +82,62 @@ const VERDICT_MEANS: Record<string, string> = {
   REQUEST_CHANGES: "Something must change before it merges",
 };
 
-/** Where an open pull request stands on merging: reviews, conflicts and checks. */
+const AND_MERGE: Record<string, string> = {
+  MERGE: "Create a merge commit",
+  SQUASH: "Squash and merge",
+  REBASE: "Rebase and merge",
+};
+
+/** The one thing to know about merging, as the box's heading: what stands in the way, or that nothing does. */
+function standing(pull: PullRequest, failed: number): { state: string; title: string; about?: string } {
+  if (pull.isDraft) return { state: "neutral", title: "Draft", about: "Mark it ready for review to merge it." };
+  if (pull.mergeable === "CONFLICTING") {
+    return { state: "failure", title: "Conflicts with the base branch", about: "Resolve them before merging." };
+  }
+  if (pull.reviewDecision === "CHANGES_REQUESTED") {
+    return { state: "failure", title: "Changes requested", about: "Address the requested changes before merging." };
+  }
+  if (failed > 0) return { state: "failure", title: "Some checks failed" };
+  if (pull.reviewDecision === "REVIEW_REQUIRED") return { state: "pending", title: "Review required" };
+  if (pull.mergeState === "CLEAN" || pull.mergeState === "HAS_HOOKS") {
+    return { state: "success", title: "Ready to merge" };
+  }
+  return { state: "pending", title: MERGE_STATES[pull.mergeState] ?? words(pull.mergeState) };
+}
+
+/** Where an open pull request stands on merging: what blocks it, its checks, and the ways to merge. */
 function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEditing; action: string }) {
   const hidden = { issue: pull.id, head: editing.head ?? "" };
   const failing = pull.checks.filter((check) => outcome(check.state) === "failure");
   // The workflow runs behind the failed checks. A check from outside Actions has none.
   const failedRuns = [...new Set(failing.flatMap((check) => (check.run ? [check.run] : [])))];
+  const stands = standing(pull, failing.length);
+  const methods = editing.merge?.methods ?? [];
+  const usual = methods[0];
   return (
-    <Panel title="Merging">
+    <section class="panel merging">
+      <div class="merging-head">
+        <span class="merging-mark">
+          <State state={stands.state} />
+        </span>
+        <div class="merging-stands">
+          <strong>{stands.title}</strong>
+          {stands.about ? <span>{stands.about}</span> : null}
+        </div>
+        {pull.autoMerge ? <Pill text={`Auto-merge: ${words(pull.autoMerge)}`} quiet /> : null}
+      </div>
       <ul class="checks">
         {pull.reviewDecision ? (
           <li class="check">
-            <State state={pull.reviewDecision === "APPROVED" ? "success" : "pending"} />
+            <State
+              state={
+                pull.reviewDecision === "APPROVED"
+                  ? "success"
+                  : pull.reviewDecision === "CHANGES_REQUESTED"
+                    ? "failure"
+                    : "pending"
+              }
+            />
             {DECISIONS[pull.reviewDecision] ?? words(pull.reviewDecision)}
           </li>
         ) : null}
@@ -102,7 +146,22 @@ function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEd
             state={pull.mergeable === "CONFLICTING" ? "failure" : pull.mergeState === "CLEAN" ? "success" : "pending"}
           />
           {MERGE_STATES[pull.mergeState] ?? words(pull.mergeState)}
-          {pull.autoMerge ? <Pill text={`Auto-merge: ${words(pull.autoMerge)}`} quiet /> : null}
+          {editing.updateBranch ? (
+            <span class="check-state">
+              <Menu id="update-branch" label="Update branch" small>
+                <form class="menu-form" method="post" action={action}>
+                  <input type="hidden" name="what" value="update-branch" />
+                  <input type="hidden" name="issue" value={pull.id} />
+                  <input type="hidden" name="head" value={editing.head ?? ""} />
+                  {UPDATE_METHODS.map((method) => (
+                    <button class="menu-item" type="submit" name="method" value={method}>
+                      {method === "REBASE" ? "Rebase onto the base branch" : "Merge the base branch in"}
+                    </button>
+                  ))}
+                </form>
+              </Menu>
+            </span>
+          ) : null}
         </li>
       </ul>
       {pull.checks.length > 0 ? (
@@ -120,58 +179,69 @@ function Merging({ pull, editing, action }: { pull: PullRequest; editing: PullEd
               <CheckEntry check={check} />
             ))}
           </ul>
+          {editing.push && failedRuns.length > 0 ? (
+            <div class="checks-rerun">
+              <form method="post" action={action}>
+                <input type="hidden" name="what" value="rerun" />
+                <input type="hidden" name="issue" value={pull.id} />
+                <input type="hidden" name="runs" value={failedRuns.join(",")} />
+                <button class="link" type="submit">
+                  Re-run failed checks
+                </button>
+              </form>
+            </div>
+          ) : null}
         </details>
       ) : null}
-      {editing.merge || editing.updateBranch || (editing.push && failedRuns.length > 0) ? (
-        <div class="write-row merge-row">
-          {editing.merge ? (
-            <form class="act" method="post" action={action}>
-              <input type="hidden" name="issue" value={pull.id} />
-              <input type="hidden" name="head" value={editing.head ?? ""} />
-              <select class="field" name="method" aria-label="How to merge">
-                {editing.merge.methods.map((method) => (
-                  <option value={method}>{HOW[method] ?? words(method)}</option>
-                ))}
-              </select>
-              <button class="button" type="submit" name="what" value="merge">
-                Merge
-              </button>
-              {editing.merge.auto && !pull.autoMerge ? (
-                <button class="button" type="submit" name="what" value="auto-merge">
-                  Merge when ready
+      {editing.merge && usual ? (
+        <div class="merge-row">
+          <form class="split" method="post" action={action}>
+            <input type="hidden" name="issue" value={pull.id} />
+            <input type="hidden" name="head" value={editing.head ?? ""} />
+            <input type="hidden" name="what" value="merge" />
+            <button class="button button-go" type="submit" name="method" value={usual}>
+              {AND_MERGE[usual] ?? words(usual)}
+            </button>
+            <button
+              class="button button-go split-more"
+              type="button"
+              title="Other ways to merge"
+              popovertarget="merge-ways"
+              style="anchor-name: --merge-ways"
+            >
+              <Icon name="triangle-down" label="Other ways to merge" />
+            </button>
+          </form>
+          <div id="merge-ways" popover="auto" class="menu-items menu-items-left" style="position-anchor: --merge-ways">
+            {methods.map((method) => (
+              <form class="menu-form" method="post" action={action}>
+                <input type="hidden" name="issue" value={pull.id} />
+                <input type="hidden" name="head" value={editing.head ?? ""} />
+                <input type="hidden" name="method" value={method} />
+                <button class="menu-item" type="submit" name="what" value="merge">
+                  {AND_MERGE[method] ?? words(method)}
                 </button>
-              ) : null}
-            </form>
-          ) : null}
-          {pull.autoMerge && editing.merge?.stopAuto ? (
-            <Act action={action} what="auto-merge-stop" values={hidden} label="Turn off auto-merge" />
-          ) : null}
-          {editing.push && failedRuns.length > 0 ? (
-            <Act
-              action={action}
-              what="rerun"
-              values={{ issue: pull.id, runs: failedRuns.join(",") }}
-              label="Re-run failed checks"
-            />
-          ) : null}
-          {editing.updateBranch ? (
-            <form class="act" method="post" action={action}>
-              <input type="hidden" name="what" value="update-branch" />
-              <input type="hidden" name="issue" value={pull.id} />
-              <input type="hidden" name="head" value={editing.head ?? ""} />
-              <select class="field" name="method" aria-label="How to update the branch">
-                {UPDATE_METHODS.map((method) => (
-                  <option value={method}>{words(method)}</option>
-                ))}
-              </select>
-              <button class="button" type="submit">
-                Update branch
+                {editing.merge?.auto && !pull.autoMerge ? (
+                  <button class="menu-item menu-item-quiet" type="submit" name="what" value="auto-merge">
+                    {HOW[method] ?? words(method)} when ready
+                  </button>
+                ) : null}
+              </form>
+            ))}
+          </div>
+          {pull.autoMerge && editing.merge.stopAuto ? (
+            <form method="post" action={action}>
+              <input type="hidden" name="what" value="auto-merge-stop" />
+              <input type="hidden" name="issue" value={hidden.issue} />
+              <input type="hidden" name="head" value={hidden.head} />
+              <button class="link" type="submit">
+                Turn off auto-merge
               </button>
             </form>
           ) : null}
         </div>
       ) : null}
-    </Panel>
+    </section>
   );
 }
 
@@ -263,7 +333,7 @@ function Side({ pull, editing, action, login }: SideProps) {
           ) : null
         }
       >
-        {pull.status}
+        {pull.status ? <Pill text={pull.status} color={pull.statusColor} /> : null}
       </SideItem>
       <ProjectFields projects={pull.projects} editing={editing.projects} action={action} />
       <SideItem
@@ -416,7 +486,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
         ) : null}
         <div class="issue-about">
           <StateMenu pull={pull} action={action} label={state} />
-          {pull.status ? <Pill text={pull.status} field="Status" /> : null}
+          {pull.status ? <Pill text={pull.status} color={pull.statusColor} field="Status" /> : null}
           {pull.locked ? <Pill text="Locked" quiet /> : null}
           <span>
             {pull.organization}/{pull.repository} · {pull.author?.login ?? "ghost"} wants to merge {pull.commitCount}{" "}

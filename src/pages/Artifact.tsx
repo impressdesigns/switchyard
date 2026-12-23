@@ -1,9 +1,9 @@
 import { ConfirmDialog, ConfirmRow, SwapRow } from "../components/Actions";
 import { ArtifactForm, Artifacts } from "../components/Artifacts";
-import { Menu, MenuLink } from "../components/Controls";
 import { Layout, type Viewer } from "../components/Layout";
 import { Pill } from "../components/Pill";
 import { Prose } from "../components/Prose";
+import { WithSide } from "../components/Side";
 import { More } from "../components/Timeline";
 import { day, words } from "../components/words";
 import type { ArtifactHistory, ArtifactVersion } from "../github/artifacts";
@@ -72,20 +72,6 @@ export function ArtifactPage({ artifact, shown, html, home, viewer, path }: Arti
         <h1 class="issue-title">{shown.name}</h1>
         <div class="issue-about">
           <Pill text={words(artifact.type)} quiet />
-          <Menu id="versions" label={`Version ${shown.version}`} align="left">
-            {artifact.versions.map((each) => (
-              <MenuLink href={each.version === newest?.version ? path : `${path}?version=${each.version}`}>
-                <span class="choice">
-                  <span class="choice-name">Version {each.version}</span>
-                  <span class="choice-about">
-                    {[each.createdAt ? day(each.createdAt) : "", each.actor, each.commit?.slice(0, 7)]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </span>
-              </MenuLink>
-            ))}
-          </Menu>
           <span>
             <HomeLink home={home} />
             {shown.actor ? ` · ${shown.actor}` : ""}
@@ -126,30 +112,56 @@ export function ArtifactPage({ artifact, shown, html, home, viewer, path }: Arti
           label="Delete"
         />
       ) : null}
-      <section class="panel" id="artifact-shown">
-        {artifact.type === "embedded_html" ? (
-          // An empty sandbox runs no script and reaches nothing of this site.
-          <iframe class="artifact-frame" sandbox="" srcdoc={shown.body} title={shown.name} />
-        ) : link ? (
-          <p class="artifact-body">
-            <a href={link} target="_blank" rel="noopener noreferrer">
-              {link}
-            </a>
-          </p>
-        ) : (
-          <Prose html={html ?? ""} />
-        )}
-      </section>
-      {current ? (
-        <section class="panel" id="artifact-edit" hidden>
-          <ArtifactForm
-            action={action}
-            artifact={{ ...shown, number: artifact.number, type: artifact.type }}
-            pull={home.pull}
-            cancel={{ shows: "artifact-shown", hides: "artifact-edit" }}
-          />
+      <WithSide
+        side={
+          <section class="side-item">
+            <h3 class="side-title">Versions</h3>
+            <ol class="versions">
+              {artifact.versions.map((each) => (
+                <li>
+                  <a
+                    class="version"
+                    href={each.version === newest?.version ? path : `${path}?version=${each.version}`}
+                    aria-current={each.version === shown.version ? "page" : undefined}
+                  >
+                    <span class="version-name">Version {each.version}</span>
+                    <span class="version-about">
+                      {[each.createdAt ? day(each.createdAt) : "", each.actor, each.commit?.slice(0, 7)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        }
+      >
+        <section class="panel" id="artifact-shown">
+          {artifact.type === "embedded_html" ? (
+            // An empty sandbox runs no script and reaches nothing of this site.
+            <iframe class="artifact-frame" sandbox="" srcdoc={shown.body} title={shown.name} />
+          ) : link ? (
+            <p class="artifact-body">
+              <a href={link} target="_blank" rel="noopener noreferrer">
+                {link}
+              </a>
+            </p>
+          ) : (
+            <Prose html={html ?? ""} />
+          )}
         </section>
-      ) : null}
+        {current ? (
+          <section class="panel" id="artifact-edit" hidden>
+            <ArtifactForm
+              action={action}
+              artifact={{ ...shown, number: artifact.number, type: artifact.type }}
+              pull={home.pull}
+              cancel={{ shows: "artifact-shown", hides: "artifact-edit" }}
+            />
+          </section>
+        ) : null}
+      </WithSide>
     </Layout>
   );
 }

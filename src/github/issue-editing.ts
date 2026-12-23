@@ -13,6 +13,26 @@ export interface Choice {
   description?: string | null;
 }
 
+// GitHub gives a planning status no color of its own, so it takes one from the category it belongs to.
+const STATUS_COLORS: Record<string, string> = {
+  backlog: "GRAY",
+  planned: "BLUE",
+  started: "YELLOW",
+  completed: "PURPLE",
+  not_planned: "GRAY",
+  duplicate: "GRAY",
+};
+
+/** The color a planning status is drawn in, from its category's key. */
+export function statusColor(category: string | undefined): string {
+  return STATUS_COLORS[category ?? ""] ?? "GRAY";
+}
+
+/** A planning status as a choice of a picker. */
+export function statusChoice(status: { id: string; name: string; category: { key: string } }): Choice {
+  return { id: status.id, name: status.name, color: statusColor(status.category.key) };
+}
+
 export type FieldKind = "single" | "multi" | "text" | "number" | "date";
 
 /** One field with a value to set: an organization's issue field, or a project's own. */
@@ -84,7 +104,7 @@ export const EDITING = graphql(`
       labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color description } }
       milestones(first: 50, states: [OPEN]) { nodes { id title } }
       issueTypes(first: 50) { nodes { id name color description } }
-      planningStatuses(first: 30) { nodes { id name } }
+      planningStatuses(first: 30) { nodes { id name category { key } } }
       issueFields(first: 50) {
         nodes {
           __typename
@@ -239,7 +259,7 @@ export async function editing(github: GitHub, owner: string, name: string, numbe
     options,
     current: current.flatMap((each) => (each ? [each.id] : [])),
   });
-  const statuses = present(repository.planningStatuses);
+  const statuses = present(repository.planningStatuses).map(statusChoice);
   return {
     assignees: issue.viewerCanAssign
       ? selection(

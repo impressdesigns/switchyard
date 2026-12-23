@@ -13,6 +13,7 @@ import { lists } from "./routes/lists";
 import { profiles } from "./routes/profiles";
 import { projects } from "./routes/projects";
 import { pullRequests } from "./routes/pull-requests";
+import { repositories } from "./routes/repositories";
 import { status } from "./routes/status";
 
 const app = new Hono<AppBindings>();
@@ -32,6 +33,7 @@ app.route("/", artifacts);
 app.route("/", issues);
 app.route("/", pullRequests);
 app.route("/", status);
+app.route("/", repositories);
 app.route("/", profiles);
 
 app.onError((error, c) => {

@@ -404,7 +404,10 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
           {pull.status ? <Pill text={pull.status} color={pull.statusColor} field="Status" /> : null}
           {pull.locked ? <Pill text="Locked" quiet /> : null}
           <span>
-            {pull.organization}/{pull.repository} · <Who who={pull.author} /> wants to merge {pull.commitCount}{" "}
+            <a href={`/${pull.organization}/${pull.repository}`}>
+              {pull.organization}/{pull.repository}
+            </a>{" "}
+            · <Who who={pull.author} /> wants to merge {pull.commitCount}{" "}
             {pull.commitCount === 1 ? "commit" : "commits"} into <code>{pull.base}</code> from <code>{pull.head}</code>{" "}
             · opened <time datetime={pull.createdAt}>{day(pull.createdAt)}</time>
             {pull.mergedAt ? (

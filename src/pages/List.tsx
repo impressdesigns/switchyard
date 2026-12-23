@@ -26,12 +26,12 @@ const READY_MADE: Record<Kind, { name: string; filter: string }[]> = {
 };
 
 /** Where a list is, with a filter and a place in it. */
-export function listPath(kind: Kind, filter?: string, after?: string): string {
+export function listPath(kind: Kind, filter?: string, after?: string, within?: string): string {
   const query = new URLSearchParams();
   if (filter !== undefined) query.set("q", filter);
   if (after) query.set("after", after);
   const asked = query.toString();
-  return `${kind === "issue" ? "/issues" : "/pulls"}${asked ? `?${asked}` : ""}`;
+  return `${within ? `/${within}` : ""}${kind === "issue" ? "/issues" : "/pulls"}${asked ? `?${asked}` : ""}`;
 }
 
 function ListedRow({ item, several }: { item: Listed; several: boolean }) {
@@ -78,28 +78,47 @@ interface ListPageProps {
   kind: Kind;
   listing: Listing;
   filter: string;
+  /** The one repository the list is of, as owner/name. Without it the list is of the chosen organizations. */
+  within?: string;
   viewer: Viewer;
 }
 
-/** The issues, or the pull requests, of the chosen organizations. */
-export function ListPage({ kind, listing, filter, viewer }: ListPageProps) {
+/** The issues, or the pull requests, of the chosen organizations or of one repository. */
+export function ListPage({ kind, listing, filter, within, viewer }: ListPageProps) {
   const name = kind === "issue" ? "Issues" : "Pull requests";
   return (
-    <Layout title={name} section={name} viewer={viewer} path={listPath(kind, filter)} width="wide">
-      <form class="list-filter" method="get" action={listPath(kind)}>
+    <Layout
+      title={within ? `${name} · ${within}` : name}
+      section={within ? undefined : name}
+      viewer={viewer}
+      path={listPath(kind, filter, undefined, within)}
+      width="wide"
+    >
+      {within ? (
+        <header class="issue-head">
+          <h1 class="issue-title">{name}</h1>
+          <div class="issue-about">
+            <a href={`/${within}`}>{within}</a>
+          </div>
+        </header>
+      ) : null}
+      <form class="list-filter" method="get" action={listPath(kind, undefined, undefined, within)}>
         <input class="field" name="q" value={filter} aria-label="Filter" spellcheck={false} />
         <button class="button" type="submit">
           Filter
         </button>
         {kind === "issue" ? (
-          <a class="button" href="/issues/new">
+          <a class="button" href={within ? `/${within}/issues/new` : "/issues/new"}>
             New issue
           </a>
         ) : null}
       </form>
       <nav class="list-ready">
         {READY_MADE[kind].map((ready) => (
-          <a href={listPath(kind, ready.filter)} aria-current={ready.filter === filter ? "page" : undefined}>
+          <a
+            href={listPath(kind, ready.filter, undefined, within)}
+            aria-current={ready.filter === filter ? "page" : undefined}
+          >
             {ready.name}
           </a>
         ))}
@@ -110,13 +129,13 @@ export function ListPage({ kind, listing, filter, viewer }: ListPageProps) {
         ) : (
           <Rows>
             {listing.items.map((item) => (
-              <ListedRow item={item} several={viewer.scope.selected.length > 1} />
+              <ListedRow item={item} several={!within && viewer.scope.selected.length > 1} />
             ))}
           </Rows>
         )}
       </Panel>
       {listing.next ? (
-        <a class="button list-next" href={listPath(kind, filter, listing.next)}>
+        <a class="button list-next" href={listPath(kind, filter, listing.next, within)}>
           Next
         </a>
       ) : null}

@@ -24,6 +24,8 @@ export interface Person {
   avatarUrl: string;
   /** The name on their profile, where they gave one. */
   name?: string | null;
+  /** What GitHub calls them: a User, an Organization, a Bot and so on. */
+  __typename?: string;
 }
 
 /** A named value shown as a pill: an issue type, a label, or a field's value. */

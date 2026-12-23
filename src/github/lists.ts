@@ -82,7 +82,7 @@ export function tidy(filter: string | undefined): string {
   const terms = (filter ?? DEFAULT_FILTER)
     .slice(0, LONGEST_FILTER)
     .split(/\s+/)
-    .filter((term) => term !== "" && !/^-?(org|user|type):/i.test(term) && !/^-?is:(pr|issue)$/i.test(term));
+    .filter((term) => term !== "" && !/^-?(org|user|repo|type):/i.test(term) && !/^-?is:(pr|issue)$/i.test(term));
   return terms.join(" ");
 }
 
@@ -142,16 +142,21 @@ export async function list(
   kind: Kind,
   filter: string,
   after?: string,
+  /** One repository to stay within, as owner/name, in place of the organizations. */
+  within?: string,
 ): Promise<Listing> {
   const sort = /(^|\s)sort:/.test(filter) ? "" : " sort:updated-desc";
   const rest = `${kind === "issue" ? "is:issue" : "is:pr"} archived:false ${filter}${sort}`;
-  const searches = groups(orgs, rest);
+  const searches = within ? [[]] : groups(orgs, rest);
   const one = searches.length === 1;
   const answers = await Promise.all(
     searches.map((group) =>
       github.graphql(
         LIST,
-        { search: `${group.map((org) => `org:${org}`).join(" ")} ${rest}`, after: one ? (after ?? null) : null },
+        {
+          search: `${within ? `repo:${within}` : group.map((org) => `org:${org}`).join(" ")} ${rest}`,
+          after: one ? (after ?? null) : null,
+        },
         true,
       ),
     ),

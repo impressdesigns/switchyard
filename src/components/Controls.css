@@ -114,3 +114,14 @@
   flex-direction: column;
   gap: 6px;
 }
+.link {
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}

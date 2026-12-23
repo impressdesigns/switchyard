@@ -40,7 +40,7 @@ export const PULL_EDITING = graphql(`
       viewerPermission viewerDefaultMergeMethod
       mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed autoMergeAllowed
       assignableUsers(first: 100) { nodes { id login avatarUrl } }
-      labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color } }
+      labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color description } }
       milestones(first: 50, states: [OPEN]) { nodes { id title } }
       planningStatuses(first: 30) { nodes { id name } }
       pullRequest(number: $number) {

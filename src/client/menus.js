@@ -1,14 +1,40 @@
 // @ts-check
-// What the header's menus need past what the browser's popover does on its own.
+// What the menus and pickers need past what the browser's popover does on its own.
 
-// A form in a menu marked this way is sent when the menu closes, if a choice in it changed.
+/** Whether anything in the form differs from how the page drew it. */
+function changed(/** @type {HTMLFormElement} */ form) {
+  return [...form.elements].some((control) => {
+    if (!(control instanceof HTMLInputElement) || !control.name) return false;
+    if (control.type === "checkbox" || control.type === "radio") return control.checked !== control.defaultChecked;
+    return control.type !== "hidden" && control.value !== control.defaultValue;
+  });
+}
+
+// A form marked this way has no button. It is sent when its menu closes with a
+// choice changed, and at once when one of a set is picked.
 for (const form of document.querySelectorAll("form[data-submit-on-close]")) {
   const menu = form.closest("[popover]");
   if (!(form instanceof HTMLFormElement) || !menu) continue;
+  let sent = false;
+  form.addEventListener("submit", () => {
+    sent = true;
+  });
+  form.addEventListener("change", (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.type === "radio") form.requestSubmit();
+  });
   menu.addEventListener("toggle", (event) => {
-    if (!(event instanceof ToggleEvent) || event.newState !== "closed") return;
-    const boxes = [...form.querySelectorAll("input[type=checkbox]")].filter((box) => box instanceof HTMLInputElement);
-    if (boxes.some((box) => box.checked !== box.defaultChecked)) form.requestSubmit();
+    if (event instanceof ToggleEvent && event.newState === "closed" && !sent && changed(form)) form.requestSubmit();
+  });
+}
+
+// A box marked this way narrows the choices of its menu to those whose name holds what was typed.
+for (const box of document.querySelectorAll("input[data-narrows]")) {
+  if (!(box instanceof HTMLInputElement)) continue;
+  box.addEventListener("input", () => {
+    const wanted = box.value.trim().toLowerCase();
+    for (const row of box.closest("[popover]")?.querySelectorAll("[data-name]") ?? []) {
+      if (row instanceof HTMLElement) row.hidden = !(row.dataset.name ?? "").includes(wanted);
+    }
   });
 }
 

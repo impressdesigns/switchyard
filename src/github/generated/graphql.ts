@@ -710,7 +710,7 @@ export type EditingQueryVariables = Exact<{
 }>;
 
 
-export type EditingQuery = { repository: { assignableUsers: { nodes: Array<{ id: string, login: string, avatarUrl: string } | null> | null }, labels: { nodes: Array<{ id: string, name: string, color: string } | null> | null } | null, milestones: { nodes: Array<{ id: string, title: string } | null> | null } | null, issueTypes: { nodes: Array<{ id: string, name: string, color: IssueTypeColor } | null> | null } | null, planningStatuses: { nodes: Array<{ id: string, name: string } | null> | null } | null, issueFields: { nodes: Array<
+export type EditingQuery = { repository: { assignableUsers: { nodes: Array<{ id: string, login: string, avatarUrl: string } | null> | null }, labels: { nodes: Array<{ id: string, name: string, color: string, description: string | null } | null> | null } | null, milestones: { nodes: Array<{ id: string, title: string } | null> | null } | null, issueTypes: { nodes: Array<{ id: string, name: string, color: IssueTypeColor, description: string | null } | null> | null } | null, planningStatuses: { nodes: Array<{ id: string, name: string } | null> | null } | null, issueFields: { nodes: Array<
         | { __typename: 'IssueFieldDate', name: string, id: string }
         | { __typename: 'IssueFieldMultiSelect', name: string, id: string, options: Array<{ id: string, name: string, color: IssueFieldSingleSelectOptionColor }> }
         | { __typename: 'IssueFieldNumber', name: string, id: string }
@@ -1337,7 +1337,7 @@ export type PullEditingQueryVariables = Exact<{
 }>;
 
 
-export type PullEditingQuery = { organization: { teams: { nodes: Array<{ id: string, name: string } | null> | null } } | null, repository: { viewerPermission: RepositoryPermission | null, viewerDefaultMergeMethod: PullRequestMergeMethod, mergeCommitAllowed: boolean, squashMergeAllowed: boolean, rebaseMergeAllowed: boolean, autoMergeAllowed: boolean, assignableUsers: { nodes: Array<{ id: string, login: string, avatarUrl: string } | null> | null }, labels: { nodes: Array<{ id: string, name: string, color: string } | null> | null } | null, milestones: { nodes: Array<{ id: string, title: string } | null> | null } | null, planningStatuses: { nodes: Array<{ id: string, name: string } | null> | null } | null, pullRequest: { state: PullRequestState, isDraft: boolean, headRefOid: string, viewerCanAssign: boolean, viewerCanLabel: boolean, viewerCanUpdate: boolean, viewerCanSetPlanningStatus: boolean, viewerCanUpdateBranch: boolean, viewerCanEnableAutoMerge: boolean, viewerCanDisableAutoMerge: boolean, viewerCanDeleteHeadRef: boolean, headRef: { id: string } | null, author: { login: string } | null, assignees: { nodes: Array<{ id: string } | null> | null }, labels: { nodes: Array<{ id: string } | null> | null } | null, milestone: { id: string } | null, planningStatus: { id: string } | null, reviewRequests: { nodes: Array<{ requestedReviewer:
+export type PullEditingQuery = { organization: { teams: { nodes: Array<{ id: string, name: string } | null> | null } } | null, repository: { viewerPermission: RepositoryPermission | null, viewerDefaultMergeMethod: PullRequestMergeMethod, mergeCommitAllowed: boolean, squashMergeAllowed: boolean, rebaseMergeAllowed: boolean, autoMergeAllowed: boolean, assignableUsers: { nodes: Array<{ id: string, login: string, avatarUrl: string } | null> | null }, labels: { nodes: Array<{ id: string, name: string, color: string, description: string | null } | null> | null } | null, milestones: { nodes: Array<{ id: string, title: string } | null> | null } | null, planningStatuses: { nodes: Array<{ id: string, name: string } | null> | null } | null, pullRequest: { state: PullRequestState, isDraft: boolean, headRefOid: string, viewerCanAssign: boolean, viewerCanLabel: boolean, viewerCanUpdate: boolean, viewerCanSetPlanningStatus: boolean, viewerCanUpdateBranch: boolean, viewerCanEnableAutoMerge: boolean, viewerCanDisableAutoMerge: boolean, viewerCanDeleteHeadRef: boolean, headRef: { id: string } | null, author: { login: string } | null, assignees: { nodes: Array<{ id: string } | null> | null }, labels: { nodes: Array<{ id: string } | null> | null } | null, milestone: { id: string } | null, planningStatus: { id: string } | null, reviewRequests: { nodes: Array<{ requestedReviewer:
             | { id: string, name: string }
             | { id: string }
             | Record<PropertyKey, never>
@@ -4466,6 +4466,7 @@ export const EditingDocument = new TypedDocumentString(`
         id
         name
         color
+        description
       }
     }
     milestones(first: 50, states: [OPEN]) {
@@ -4479,6 +4480,7 @@ export const EditingDocument = new TypedDocumentString(`
         id
         name
         color
+        description
       }
     }
     planningStatuses(first: 30) {
@@ -6327,6 +6329,7 @@ export const PullEditingDocument = new TypedDocumentString(`
         id
         name
         color
+        description
       }
     }
     milestones(first: 50, states: [OPEN]) {

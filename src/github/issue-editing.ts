@@ -10,6 +10,7 @@ export interface Choice {
   name: string;
   color?: string;
   avatarUrl?: string;
+  description?: string | null;
 }
 
 export type FieldKind = "single" | "multi" | "text" | "number" | "date";
@@ -80,9 +81,9 @@ export const EDITING = graphql(`
   query Editing($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       assignableUsers(first: 100) { nodes { id login avatarUrl } }
-      labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color } }
+      labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color description } }
       milestones(first: 50, states: [OPEN]) { nodes { id title } }
-      issueTypes(first: 50) { nodes { id name color } }
+      issueTypes(first: 50) { nodes { id name color description } }
       planningStatuses(first: 30) { nodes { id name } }
       issueFields(first: 50) {
         nodes {

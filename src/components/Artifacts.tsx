@@ -4,6 +4,7 @@ import { Icon } from "./Icon";
 import { Panel } from "./Panel";
 import { Pill } from "./Pill";
 import { Row, Rows } from "./Rows";
+import { MarkdownBox } from "./Timeline";
 import { day, words } from "./words";
 
 interface ArtifactFormProps {
@@ -13,22 +14,16 @@ interface ArtifactFormProps {
   pull?: boolean;
   /** When it stands in for something on the page: the ids Cancel brings back and puts away. */
   cancel?: { shows: string; hides: string };
+  /** Where Cancel goes, when the form has a page to itself. */
+  back?: string;
 }
 
 /** Makes an artifact, or changes one. */
-export function ArtifactForm({ action, artifact, pull, cancel }: ArtifactFormProps) {
+export function ArtifactForm({ action, artifact, pull, cancel, back }: ArtifactFormProps) {
   return (
     <form class="write" method="post" action={action}>
       <input type="hidden" name="what" value={artifact ? "artifact-edit" : "artifact-add"} />
-      {artifact ? (
-        <input type="hidden" name="artifact" value={String(artifact.number)} />
-      ) : (
-        <select class="field" name="type" aria-label="Type">
-          {(pull ? PULL_ARTIFACT_TYPES : ARTIFACT_TYPES).map((type) => (
-            <option value={type}>{words(type)}</option>
-          ))}
-        </select>
-      )}
+      {artifact ? <input type="hidden" name="artifact" value={String(artifact.number)} /> : null}
       <input
         class="field"
         name="name"
@@ -36,20 +31,35 @@ export function ArtifactForm({ action, artifact, pull, cancel }: ArtifactFormPro
         placeholder="Name"
         aria-label="Name"
         required
+        autofocus={!artifact}
         // A pull request's artifact keeps the name it was made under.
         readonly={pull && artifact !== undefined}
       />
-      <textarea class="field" name="body" rows={artifact ? 20 : 6} aria-label="Body">
-        {artifact?.body ?? ""}
-      </textarea>
+      {artifact ? null : (
+        <fieldset class="artifact-types">
+          <legend>Type</legend>
+          {(pull ? PULL_ARTIFACT_TYPES : ARTIFACT_TYPES).map((type, index) => (
+            <label class="artifact-type">
+              <input type="radio" name="type" value={type} checked={index === 0} />
+              {words(type)}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <MarkdownBox body={artifact?.body ?? ""} rows={20} />
       <div class="write-foot">
         {cancel ? (
           <button class="button" type="button" data-shows={cancel.shows} data-hides={cancel.hides}>
             Cancel
           </button>
         ) : null}
+        {back ? (
+          <a class="button" href={back}>
+            Cancel
+          </a>
+        ) : null}
         <button class="button button-go" type="submit">
-          Save
+          {artifact ? "Save" : "Create artifact"}
         </button>
       </div>
     </form>
@@ -60,16 +70,19 @@ interface ArtifactsProps {
   artifacts: Artifact[];
   /** The issue's or pull request's own address, which each artifact's page hangs off. */
   path: string;
-  /** Where its edits post, when the person may add an artifact. */
-  action?: string;
-  pull?: boolean;
+  /** Whether the person may add an artifact. */
+  action?: boolean;
 }
 
 /** The artifacts of an issue or pull request, one to a row. Each opens on a page of its own. */
-export function Artifacts({ artifacts, path, action, pull }: ArtifactsProps) {
+export function Artifacts({ artifacts, path, action }: ArtifactsProps) {
   if (artifacts.length === 0 && !action) return null;
   return (
-    <Panel title="Artifacts" count={artifacts.length}>
+    <Panel
+      title="Artifacts"
+      count={artifacts.length}
+      action={action ? { label: "New", href: `${path}/artifacts/new` } : undefined}
+    >
       <Rows>
         {artifacts.map((artifact) => (
           <Row
@@ -89,12 +102,6 @@ export function Artifacts({ artifacts, path, action, pull }: ArtifactsProps) {
           />
         ))}
       </Rows>
-      {action ? (
-        <details class="artifact-add">
-          <summary>Add an artifact</summary>
-          <ArtifactForm action={action} pull={pull} />
-        </details>
-      ) : null}
     </Panel>
   );
 }

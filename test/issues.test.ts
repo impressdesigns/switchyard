@@ -344,3 +344,12 @@ test("an issue can be moved, deleted and given a branch, and the page goes where
     ).variables,
   ).toEqual({ id: "I_5", reason: "SPAM" });
 });
+
+test("an artifact is made on a page of its own, reached from the artifacts heading", async () => {
+  globalThis.fetch = fakeGitHub([]) as typeof fetch;
+
+  expect(await (await visit("/example/app/issues/5")).text()).toContain('href="/example/app/issues/5/artifacts/new"');
+  const html = await (await visit("/example/app/issues/5/artifacts/new")).text();
+  expect(html).toContain('name="what" value="artifact-add"');
+  expect(html).toContain('action="/example/app/issues/5/edit"');
+});

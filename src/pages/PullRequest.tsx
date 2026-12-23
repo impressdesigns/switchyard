@@ -558,7 +558,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
             ))}
           </ul>
         </Panel>
-        <Artifacts artifacts={pull.artifacts} path={path} action={pull.can.update ? action : undefined} pull />
+        <Artifacts artifacts={pull.artifacts} path={path} action={pull.can.update} />
         <Timeline
           items={pull.timeline}
           action={action}

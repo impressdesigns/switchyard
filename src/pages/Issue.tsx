@@ -445,7 +445,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
             ) : null}
           </Panel>
         ) : null}
-        <Artifacts artifacts={issue.artifacts} path={path} action={issue.can.update ? action : undefined} />
+        <Artifacts artifacts={issue.artifacts} path={path} action={issue.can.update} />
         <Timeline items={issue.timeline} action={action} login={viewer.person.login} />
         <section class="panel">
           <Write action={action} what="comment" values={hidden} label="Comment" />

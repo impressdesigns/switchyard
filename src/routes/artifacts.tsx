@@ -3,7 +3,7 @@ import { type AppBindings, type AppContext, github, render, viewerOf } from "../
 import { artifact, rendered } from "../github/artifacts";
 import { artifacts as allArtifacts } from "../github/issues";
 import { issuePath, pullPath } from "../github/projects";
-import { ArtifactPage, ArtifactsPage } from "../pages/Artifact";
+import { ArtifactPage, ArtifactsPage, NewArtifactPage } from "../pages/Artifact";
 import { track } from "../telemetry";
 import { named } from "./issues";
 
@@ -32,6 +32,12 @@ artifacts.get("/:org/:repo/:kind{issues|pull}/:number{[0-9]+}/artifacts", async 
   const { home, kept } = found;
   const list = await allArtifacts(github(c), kept.owner, kept.name, kept.issue, kept.pull);
   return render(c, <ArtifactsPage artifacts={list} home={home} viewer={await viewerOf(c)} path={c.req.path} />);
+});
+
+artifacts.get("/:org/:repo/:kind{issues|pull}/:number{[0-9]+}/artifacts/new", async (c) => {
+  const found = homeOf(c);
+  if (!found) return c.notFound();
+  return render(c, <NewArtifactPage home={found.home} viewer={await viewerOf(c)} path={c.req.path} />);
 });
 
 artifacts.get("/:org/:repo/:kind{issues|pull}/:number{[0-9]+}/artifacts/:artifact{[0-9]+}", async (c) => {

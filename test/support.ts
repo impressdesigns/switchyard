@@ -47,7 +47,21 @@ export function page(nodes: unknown[], next: string | null) {
                 options: [
                   { id: "a", name: "Todo", color: "GREEN" },
                   { id: "b", name: "Done", color: "PURPLE" },
+                  { id: "c", name: "In progress", color: "YELLOW" },
                 ],
+              },
+              {
+                id: "PVTF_9",
+                name: "Priority",
+                dataType: "SINGLE_SELECT",
+                options: [],
+                issueField: {
+                  id: "IF_1",
+                  options: [
+                    { id: "IFO_1", name: "High", color: "RED" },
+                    { id: "IFO_2", name: "Low", color: "GRAY" },
+                  ],
+                },
               },
               { id: "PVTF_2", name: "Estimate", dataType: "NUMBER" },
               {

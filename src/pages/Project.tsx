@@ -33,6 +33,33 @@ const ON_EVERY_CARD = [
 ];
 const HIDDEN_AT_FIRST = new Set(["Created", "Updated", "Closed"]);
 
+/** The ways into a project: its overview, then each saved view. */
+export function ProjectViews({
+  project,
+  home,
+  current,
+  overview = false,
+}: {
+  project: Project;
+  home: string;
+  /** The number of the view on show. */
+  current?: number;
+  overview?: boolean;
+}) {
+  return (
+    <nav class="project-views">
+      <a href={`${home}/overview`} aria-current={overview ? "page" : undefined}>
+        Overview
+      </a>
+      {project.views.map((each) => (
+        <a href={`${home}/views/${each.number}`} aria-current={each.number === current ? "page" : undefined}>
+          {each.name}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 interface ProjectPageProps {
   organization: string;
   project: Project;
@@ -226,13 +253,7 @@ export function ProjectPage({
     >
       <div class="project">
         <div class="project-bar">
-          <nav class="project-views">
-            {project.views.map((each) => (
-              <a href={`${home}/views/${each.number}`} aria-current={each.number === view?.number ? "page" : undefined}>
-                {each.name}
-              </a>
-            ))}
-          </nav>
+          <ProjectViews project={project} home={home} current={view?.number} />
           <form id="view" class="project-filter" method="get" action={path}>
             <input
               class="field"

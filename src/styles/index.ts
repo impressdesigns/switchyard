@@ -28,6 +28,7 @@ import list from "../pages/List.css?inline";
 import problem from "../pages/Problem.css?inline";
 import profile from "../pages/Profile.css?inline";
 import project from "../pages/Project.css?inline";
+import projectOverview from "../pages/ProjectOverview.css?inline";
 import pullRequest from "../pages/PullRequest.css?inline";
 import signIn from "../pages/SignIn.css?inline";
 import base from "./base.css?inline";
@@ -57,6 +58,7 @@ export const stylesheet = [
   issue,
   list,
   project,
+  projectOverview,
   pullRequest,
   signIn,
   who,

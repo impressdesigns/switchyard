@@ -1035,7 +1035,7 @@ export type IssueQueryVariables = Exact<{
 }>;
 
 
-export type IssueQuery = { repository: { viewerPermission: RepositoryPermission | null, planningStatuses: { nodes: Array<{ name: string } | null> | null } | null, defaultBranchRef: { target: { oid: string } | null } | null, issue: { id: string, title: string, number: number, url: string, state: IssueState, stateReason: IssueStateReason | null, createdAt: string, updatedAt: string, closedAt: string | null, body: string, bodyHTML: string, viewerCanUpdate: boolean, viewerCanClose: boolean, viewerCanReopen: boolean, viewerCanReact: boolean, viewerCanSubscribe: boolean, viewerCanDelete: boolean, locked: boolean, isPinned: boolean | null, viewerSubscription: SubscriptionState | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+export type IssueQuery = { repository: { viewerPermission: RepositoryPermission | null, planningStatuses: { nodes: Array<{ name: string } | null> | null } | null, defaultBranchRef: { target: { oid: string } | null } | null, issue: { id: string, title: string, number: number, url: string, state: IssueState, stateReason: IssueStateReason | null, createdAt: string, updatedAt: string, closedAt: string | null, body: string, bodyHTML: string, viewerCanUpdate: boolean, viewerCanClose: boolean, viewerCanReopen: boolean, viewerCanReact: boolean, viewerCanSubscribe: boolean, viewerCanDelete: boolean, locked: boolean, isPinned: boolean | null, viewerSubscription: SubscriptionState | null, author:
         | { login: string, avatarUrl: string }
         | { name: string | null, login: string, avatarUrl: string }
        | null, status: { name: string, category: { key: string } } | null, issueType: { name: string, color: IssueTypeColor } | null, assignees: { nodes: Array<{ login: string, avatarUrl: string, name: string | null } | null> | null }, labels: { nodes: Array<{ name: string, color: string } | null> | null } | null, milestone: { title: string } | null, projectItems: { nodes: Array<{ project: { title: string, number: number, owner:
@@ -1122,10 +1122,10 @@ export type IssueQuery = { repository: { viewerPermission: RepositoryPermission 
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
-          | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+          | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
-             | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
+             | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
           | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
@@ -1250,13 +1250,57 @@ export type IssueQuery = { repository: { viewerPermission: RepositoryPermission 
              | null }
           | { __typename: 'UnsubscribedEvent' }
           | { __typename: 'UserBlockedEvent' }
-         | null> | null }, issueFieldValues: { nodes: Array<
+         | null> | null }, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, issueFieldValues: { nodes: Array<
           | { date: string, field: { name: string } | null }
           | { options: Array<{ id: string, name: string, color: IssueFieldSingleSelectOptionColor }>, field: { name: string } | null }
           | { number: number, field: { name: string } | null }
           | { name: string, color: IssueFieldSingleSelectOptionColor, optionId: string | null, field: { name: string } | null }
           | { text: string, field: { name: string } | null }
          | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null } | null } | null };
+
+type Edits_CommitComment_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+type Edits_Discussion_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+type Edits_DiscussionComment_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+type Edits_GistComment_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+type Edits_Issue_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+type Edits_IssueComment_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+type Edits_PullRequest_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+type Edits_PullRequestReview_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+type Edits_PullRequestReviewComment_Fragment = { userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null };
+
+export type EditsFragment =
+  | Edits_CommitComment_Fragment
+  | Edits_Discussion_Fragment
+  | Edits_DiscussionComment_Fragment
+  | Edits_GistComment_Fragment
+  | Edits_Issue_Fragment
+  | Edits_IssueComment_Fragment
+  | Edits_PullRequest_Fragment
+  | Edits_PullRequestReview_Fragment
+  | Edits_PullRequestReviewComment_Fragment
+;
+
+export type PersonFragment = { login: string, avatarUrl: string, name: string | null };
+
+export type PlaceFragment = { project: { title: string, number: number, owner:
+      | { login: string }
+      | Record<PropertyKey, never>
+     }, fieldValues: { nodes: Array<
+      | { date: string | null, field: { name: string } }
+      | { title: string, iterationId: string, startDate: string, duration: number, field: { name: string } }
+      | { number: number | null, field: { name: string } }
+      | { name: string | null, color: ProjectV2SingleSelectFieldOptionColor, optionId: string | null, field: { name: string } }
+      | { text: string | null, field: { name: string } }
+      | Record<PropertyKey, never>
+     | null> | null } };
 
 export type ListQueryVariables = Exact<{
   search: string;
@@ -1619,7 +1663,7 @@ export type PullRequestQueryVariables = Exact<{
 }>;
 
 
-export type PullRequestQuery = { repository: { pullRequest: { id: string, title: string, number: number, url: string, state: PullRequestState, isDraft: boolean, createdAt: string, mergedAt: string | null, body: string, bodyHTML: string, viewerCanUpdate: boolean, viewerCanClose: boolean, viewerCanReopen: boolean, viewerCanReact: boolean, viewerCanSubscribe: boolean, locked: boolean, viewerSubscription: SubscriptionState | null, viewerDidAuthor: boolean, baseRefName: string, headRefName: string, isCrossRepository: boolean, additions: number, deletions: number, changedFiles: number, mergeable: MergeableState, mergeStateStatus: MergeStateStatus, reviewDecision: PullRequestReviewDecision | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+export type PullRequestQuery = { repository: { pullRequest: { id: string, title: string, number: number, url: string, state: PullRequestState, isDraft: boolean, createdAt: string, mergedAt: string | null, body: string, bodyHTML: string, viewerCanUpdate: boolean, viewerCanClose: boolean, viewerCanReopen: boolean, viewerCanReact: boolean, viewerCanSubscribe: boolean, locked: boolean, viewerSubscription: SubscriptionState | null, viewerDidAuthor: boolean, baseRefName: string, headRefName: string, isCrossRepository: boolean, additions: number, deletions: number, changedFiles: number, mergeable: MergeableState, mergeStateStatus: MergeStateStatus, reviewDecision: PullRequestReviewDecision | null, author:
         | { login: string, avatarUrl: string }
         | { name: string | null, login: string, avatarUrl: string }
        | null, mergedBy: { login: string } | null, planningStatus: { name: string, category: { key: string } } | null, headRepositoryOwner: { login: string } | null, commits: { totalCount: number }, files: { nodes: Array<{ path: string, additions: number, deletions: number, changeType: PatchStatus } | null> | null } | null, autoMergeRequest: { mergeMethod: PullRequestMergeMethod } | null, statusCheckRollup: { state: StatusState, contexts: { nodes: Array<
@@ -1775,10 +1819,10 @@ export type PullRequestQuery = { repository: { pullRequest: { id: string, title:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
              | null }
-          | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+          | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
-             | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
+             | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
           | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
@@ -1942,7 +1986,7 @@ export type PullRequestQuery = { repository: { pullRequest: { id: string, title:
              | null }
           | { __typename: 'UnsubscribedEvent' }
           | { __typename: 'UserBlockedEvent' }
-         | null> | null }, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null } | null } | null };
+         | null> | null }, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null } | null } | null };
 
 type Actor_Bot_Fragment = { login: string, avatarUrl: string };
 
@@ -2125,10 +2169,10 @@ type TimelineNode_DisconnectedEvent_Fragment = { __typename: 'DisconnectedEvent'
     | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
    };
 
-type TimelineNode_IssueComment_Fragment = { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+type TimelineNode_IssueComment_Fragment = { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
     | { login: string, avatarUrl: string }
     | { name: string | null, login: string, avatarUrl: string }
-   | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null };
+   | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null };
 
 type TimelineNode_IssueCommentPinnedEvent_Fragment = { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
     | { login: string, avatarUrl: string }
@@ -2416,10 +2460,10 @@ export type IssueTimelineFragment = { pageInfo: { hasNextPage: boolean, endCurso
         | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
         | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
        }
-    | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+    | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
         | { login: string, avatarUrl: string }
         | { name: string | null, login: string, avatarUrl: string }
-       | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
+       | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
     | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
         | { login: string, avatarUrl: string }
         | { name: string | null, login: string, avatarUrl: string }
@@ -2679,10 +2723,10 @@ export type PullTimelineFragment = { pageInfo: { hasNextPage: boolean, endCursor
         | { login: string, avatarUrl: string }
         | { name: string | null, login: string, avatarUrl: string }
        | null }
-    | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+    | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
         | { login: string, avatarUrl: string }
         | { name: string | null, login: string, avatarUrl: string }
-       | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
+       | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
     | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
         | { login: string, avatarUrl: string }
         | { name: string | null, login: string, avatarUrl: string }
@@ -2929,10 +2973,10 @@ export type MoreTimelineQuery = { node:
               | { __typename: 'Issue', number: number, title: string, url: string, state: IssueState, repository: { name: string, owner: { login: string } } }
               | { __typename: 'PullRequest', number: number, title: string, url: string, isDraft: boolean, pullRequestState: PullRequestState, repository: { name: string, owner: { login: string } } }
              }
-          | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+          | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
-             | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
+             | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
           | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
@@ -3201,10 +3245,10 @@ export type MorePullTimelineQuery = { node:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
              | null }
-          | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, author:
+          | { __typename: 'IssueComment', id: string, createdAt: string, lastEditedAt: string | null, body: string, bodyHTML: string, isMinimized: boolean, minimizedReason: string | null, isPinned: boolean | null, viewerCanUpdate: boolean, viewerCanDelete: boolean, viewerCanMinimize: boolean, viewerCanUnminimize: boolean, viewerCanReact: boolean, viewerCanPin: boolean, author:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
-             | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
+             | null, userContentEdits: { nodes: Array<{ editedAt: string, diff: string | null, editor: { login: string } | null } | null> | null } | null, reactionGroups: Array<{ content: ReactionContent, viewerHasReacted: boolean, reactors: { totalCount: number } }> | null }
           | { __typename: 'IssueCommentPinnedEvent', createdAt: string, actor:
               | { login: string, avatarUrl: string }
               | { name: string | null, login: string, avatarUrl: string }
@@ -3547,6 +3591,13 @@ export const LinkedFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"Linked"}) as unknown as TypedDocumentString<LinkedFragment, unknown>;
+export const PersonFragmentDoc = new TypedDocumentString(`
+    fragment Person on User {
+  login
+  avatarUrl
+  name
+}
+    `, {"fragmentName":"Person"}) as unknown as TypedDocumentString<PersonFragment, unknown>;
 export const ProjectFieldValuesFragmentDoc = new TypedDocumentString(`
     fragment ProjectFieldValues on ProjectV2Item {
   fieldValues(first: 30) {
@@ -3600,6 +3651,70 @@ export const ProjectFieldValuesFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"ProjectFieldValues"}) as unknown as TypedDocumentString<ProjectFieldValuesFragment, unknown>;
+export const PlaceFragmentDoc = new TypedDocumentString(`
+    fragment Place on ProjectV2Item {
+  project {
+    title
+    number
+    owner {
+      ... on Organization {
+        login
+      }
+    }
+  }
+  ...ProjectFieldValues
+}
+    fragment ProjectFieldValues on ProjectV2Item {
+  fieldValues(first: 30) {
+    nodes {
+      ... on ProjectV2ItemFieldSingleSelectValue {
+        name
+        color
+        optionId
+        field {
+          ... on ProjectV2FieldCommon {
+            name
+          }
+        }
+      }
+      ... on ProjectV2ItemFieldTextValue {
+        text
+        field {
+          ... on ProjectV2FieldCommon {
+            name
+          }
+        }
+      }
+      ... on ProjectV2ItemFieldNumberValue {
+        number
+        field {
+          ... on ProjectV2FieldCommon {
+            name
+          }
+        }
+      }
+      ... on ProjectV2ItemFieldDateValue {
+        date
+        field {
+          ... on ProjectV2FieldCommon {
+            name
+          }
+        }
+      }
+      ... on ProjectV2ItemFieldIterationValue {
+        title
+        iterationId
+        startDate
+        duration
+        field {
+          ... on ProjectV2FieldCommon {
+            name
+          }
+        }
+      }
+    }
+  }
+}`, {"fragmentName":"Place"}) as unknown as TypedDocumentString<PlaceFragment, unknown>;
 export const IssueFieldValuesFragmentDoc = new TypedDocumentString(`
     fragment IssueFieldValues on Issue {
   issueFieldValues(first: 20) {
@@ -3820,6 +3935,19 @@ export const ItemContentFragmentDoc = new TypedDocumentString(`
     }
   }
 }`, {"fragmentName":"ItemContent"}) as unknown as TypedDocumentString<ItemContentFragment, unknown>;
+export const EditsFragmentDoc = new TypedDocumentString(`
+    fragment Edits on Comment {
+  userContentEdits(first: 10) {
+    nodes {
+      editedAt
+      editor {
+        login
+      }
+      diff
+    }
+  }
+}
+    `, {"fragmentName":"Edits"}) as unknown as TypedDocumentString<EditsFragment, unknown>;
 export const ActorFragmentDoc = new TypedDocumentString(`
     fragment Actor on Actor {
   login
@@ -3917,15 +4045,7 @@ export const TimelineNodeFragmentDoc = new TypedDocumentString(`
     isMinimized
     minimizedReason
     isPinned
-    userContentEdits(first: 10) {
-      nodes {
-        editedAt
-        editor {
-          login
-        }
-        diff
-      }
-    }
+    ...Edits
     author {
       ...Actor
     }
@@ -4319,7 +4439,18 @@ export const TimelineNodeFragmentDoc = new TypedDocumentString(`
     }
   }
 }
-    fragment Actor on Actor {
+    fragment Edits on Comment {
+  userContentEdits(first: 10) {
+    nodes {
+      editedAt
+      editor {
+        login
+      }
+      diff
+    }
+  }
+}
+fragment Actor on Actor {
   login
   avatarUrl
   ... on User {
@@ -4392,7 +4523,18 @@ export const IssueTimelineFragmentDoc = new TypedDocumentString(`
     ...TimelineNode
   }
 }
-    fragment Actor on Actor {
+    fragment Edits on Comment {
+  userContentEdits(first: 10) {
+    nodes {
+      editedAt
+      editor {
+        login
+      }
+      diff
+    }
+  }
+}
+fragment Actor on Actor {
   login
   avatarUrl
   ... on User {
@@ -4466,15 +4608,7 @@ fragment TimelineNode on IssueTimelineItems {
     isMinimized
     minimizedReason
     isPinned
-    userContentEdits(first: 10) {
-      nodes {
-        editedAt
-        editor {
-          login
-        }
-        diff
-      }
-    }
+    ...Edits
     author {
       ...Actor
     }
@@ -5087,7 +5221,18 @@ export const PullTimelineFragmentDoc = new TypedDocumentString(`
     }
   }
 }
-    fragment Actor on Actor {
+    fragment Edits on Comment {
+  userContentEdits(first: 10) {
+    nodes {
+      editedAt
+      editor {
+        login
+      }
+      diff
+    }
+  }
+}
+fragment Actor on Actor {
   login
   avatarUrl
   ... on User {
@@ -5178,15 +5323,7 @@ fragment TimelineNode on IssueTimelineItems {
     isMinimized
     minimizedReason
     isPinned
-    userContentEdits(first: 10) {
-      nodes {
-        editedAt
-        editor {
-          login
-        }
-        diff
-      }
-    }
+    ...Edits
     author {
       ...Actor
     }
@@ -6167,15 +6304,7 @@ export const IssueDocument = new TypedDocumentString(`
       closedAt
       body
       bodyHTML
-      userContentEdits(first: 10) {
-        nodes {
-          editedAt
-          editor {
-            login
-          }
-          diff
-        }
-      }
+      ...Edits
       viewerCanUpdate
       viewerCanClose
       viewerCanReopen
@@ -6200,9 +6329,7 @@ export const IssueDocument = new TypedDocumentString(`
       }
       assignees(first: 20) {
         nodes {
-          login
-          avatarUrl
-          name
+          ...Person
         }
       }
       labels(first: 50) {
@@ -6217,16 +6344,7 @@ export const IssueDocument = new TypedDocumentString(`
       ...IssueFieldValues
       projectItems(first: 10) {
         nodes {
-          project {
-            title
-            number
-            owner {
-              ... on Organization {
-                login
-              }
-            }
-          }
-          ...ProjectFieldValues
+          ...Place
         }
       }
       parent {
@@ -6282,9 +6400,7 @@ export const IssueDocument = new TypedDocumentString(`
       }
       participants(first: 20) {
         nodes {
-          login
-          avatarUrl
-          name
+          ...Person
         }
       }
       ...Reactions
@@ -6310,6 +6426,34 @@ export const IssueDocument = new TypedDocumentString(`
       login
     }
   }
+}
+fragment Edits on Comment {
+  userContentEdits(first: 10) {
+    nodes {
+      editedAt
+      editor {
+        login
+      }
+      diff
+    }
+  }
+}
+fragment Person on User {
+  login
+  avatarUrl
+  name
+}
+fragment Place on ProjectV2Item {
+  project {
+    title
+    number
+    owner {
+      ... on Organization {
+        login
+      }
+    }
+  }
+  ...ProjectFieldValues
 }
 fragment IssueFieldValues on Issue {
   issueFieldValues(first: 20) {
@@ -6488,15 +6632,7 @@ fragment TimelineNode on IssueTimelineItems {
     isMinimized
     minimizedReason
     isPinned
-    userContentEdits(first: 10) {
-      nodes {
-        editedAt
-        editor {
-          login
-        }
-        diff
-      }
-    }
+    ...Edits
     author {
       ...Actor
     }
@@ -7846,15 +7982,7 @@ export const PullRequestDocument = new TypedDocumentString(`
       mergedAt
       body
       bodyHTML
-      userContentEdits(first: 10) {
-        nodes {
-          editedAt
-          editor {
-            login
-          }
-          diff
-        }
-      }
+      ...Edits
       viewerCanUpdate
       viewerCanClose
       viewerCanReopen
@@ -7960,9 +8088,7 @@ export const PullRequestDocument = new TypedDocumentString(`
       }
       assignees(first: 20) {
         nodes {
-          login
-          avatarUrl
-          name
+          ...Person
         }
       }
       labels(first: 50) {
@@ -7976,16 +8102,7 @@ export const PullRequestDocument = new TypedDocumentString(`
       }
       projectItems(first: 10) {
         nodes {
-          project {
-            title
-            number
-            owner {
-              ... on Organization {
-                login
-              }
-            }
-          }
-          ...ProjectFieldValues
+          ...Place
         }
       }
       closingIssuesReferences(first: 20) {
@@ -7995,9 +8112,7 @@ export const PullRequestDocument = new TypedDocumentString(`
       }
       participants(first: 20) {
         nodes {
-          login
-          avatarUrl
-          name
+          ...Person
         }
       }
       ...Reactions
@@ -8023,6 +8138,34 @@ export const PullRequestDocument = new TypedDocumentString(`
       login
     }
   }
+}
+fragment Edits on Comment {
+  userContentEdits(first: 10) {
+    nodes {
+      editedAt
+      editor {
+        login
+      }
+      diff
+    }
+  }
+}
+fragment Person on User {
+  login
+  avatarUrl
+  name
+}
+fragment Place on ProjectV2Item {
+  project {
+    title
+    number
+    owner {
+      ... on Organization {
+        login
+      }
+    }
+  }
+  ...ProjectFieldValues
 }
 fragment ProjectFieldValues on ProjectV2Item {
   fieldValues(first: 30) {
@@ -8166,15 +8309,7 @@ fragment TimelineNode on IssueTimelineItems {
     isMinimized
     minimizedReason
     isPinned
-    userContentEdits(first: 10) {
-      nodes {
-        editedAt
-        editor {
-          login
-        }
-        diff
-      }
-    }
+    ...Edits
     author {
       ...Actor
     }
@@ -8777,7 +8912,18 @@ export const MoreTimelineDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment Actor on Actor {
+    fragment Edits on Comment {
+  userContentEdits(first: 10) {
+    nodes {
+      editedAt
+      editor {
+        login
+      }
+      diff
+    }
+  }
+}
+fragment Actor on Actor {
   login
   avatarUrl
   ... on User {
@@ -8851,15 +8997,7 @@ fragment TimelineNode on IssueTimelineItems {
     isMinimized
     minimizedReason
     isPinned
-    userContentEdits(first: 10) {
-      nodes {
-        editedAt
-        editor {
-          login
-        }
-        diff
-      }
-    }
+    ...Edits
     author {
       ...Actor
     }
@@ -9272,7 +9410,18 @@ export const MorePullTimelineDocument = new TypedDocumentString(`
     }
   }
 }
-    fragment Actor on Actor {
+    fragment Edits on Comment {
+  userContentEdits(first: 10) {
+    nodes {
+      editedAt
+      editor {
+        login
+      }
+      diff
+    }
+  }
+}
+fragment Actor on Actor {
   login
   avatarUrl
   ... on User {
@@ -9363,15 +9512,7 @@ fragment TimelineNode on IssueTimelineItems {
     isMinimized
     minimizedReason
     isPinned
-    userContentEdits(first: 10) {
-      nodes {
-        editedAt
-        editor {
-          login
-        }
-        diff
-      }
-    }
+    ...Edits
     author {
       ...Actor
     }

@@ -7,8 +7,7 @@ import { Pill } from "../components/Pill";
 import { Prose } from "../components/Prose";
 import { WithSide } from "../components/Side";
 import { day, words } from "../components/words";
-import type { ArtifactHistory, ArtifactVersion } from "../github/artifacts";
-import type { Artifact } from "../github/issues";
+import type { Artifact, ArtifactHistory, ArtifactVersion } from "../github/artifacts";
 
 /** Where an artifact belongs: the issue or pull request, and its page here. */
 interface Home {

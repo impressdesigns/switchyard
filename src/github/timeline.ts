@@ -95,7 +95,7 @@ graphql(`
     __typename
     ... on IssueComment {
       id createdAt lastEditedAt body bodyHTML isMinimized minimizedReason isPinned
-      userContentEdits(first: 10) { nodes { editedAt editor { login } diff } }
+      ...Edits
       author { ...Actor }
       viewerCanUpdate viewerCanDelete viewerCanMinimize viewerCanUnminimize viewerCanReact viewerCanPin
       ...Reactions

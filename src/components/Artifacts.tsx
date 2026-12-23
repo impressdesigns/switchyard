@@ -1,5 +1,5 @@
+import type { Artifact } from "../github/artifacts";
 import { ARTIFACT_TYPES, PULL_ARTIFACT_TYPES } from "../github/issue-links";
-import type { Artifact } from "../github/issues";
 import { Icon } from "./Icon";
 import { Panel } from "./Panel";
 import { Pill } from "./Pill";

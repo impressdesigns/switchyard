@@ -1,22 +1,13 @@
 /** Reading one pull request: what GitHub shows on its conversation page, with the changed files by name. */
 
 import type { GitHub } from "./app";
+import { artifacts } from "./artifacts";
 import { present } from "./connections";
 import { graphql } from "./generated";
-import type { MorePullTimelineQuery } from "./generated/graphql";
 import { statusColor } from "./issue-editing";
-import { type Artifact, artifacts, type Linked, type ProjectPlace, toLinked } from "./issues";
-import { type Person, type Pill, SHOWN_ELSEWHERE, toPills } from "./projects";
-import {
-  type Edit,
-  MORE_PULL_TIMELINE,
-  type Page,
-  type Reaction,
-  type TimelineItem,
-  toEdits,
-  toReactions,
-  toTimeline,
-} from "./timeline";
+import { type Linked, toLinked } from "./issues";
+import { type Item, missing, toItem, wholeTimeline } from "./item";
+import { MORE_PULL_TIMELINE } from "./timeline";
 
 /** One check or commit status on the newest commit. */
 export interface Check {
@@ -46,32 +37,15 @@ export interface ChangedFile {
   change: string;
 }
 
-export interface PullRequest {
-  id: string;
-  organization: string;
-  repository: string;
-  number: number;
-  title: string;
-  url: string;
+export interface PullRequest extends Item {
   /** OPEN, CLOSED or MERGED. */
   state: string;
   isDraft: boolean;
   /** The planning status, where the repository has them and GitHub returns one. */
   status?: string;
   statusColor?: string;
-  /** Each time the description was changed, newest first. */
-  edits: Edit[];
-  author?: Person;
-  createdAt: string;
   mergedAt?: string;
   mergedBy?: string;
-  /** The Markdown as written, for editing. */
-  body: string;
-  bodyHTML: string;
-  /** What the signed-in person may do to the pull request itself. */
-  can: { update: boolean; close: boolean; reopen: boolean; react: boolean; subscribe: boolean };
-  locked: boolean;
-  subscription?: string;
   /** Whether the signed-in person opened it. */
   mine: boolean;
   base: string;
@@ -94,28 +68,16 @@ export interface PullRequest {
   checkState?: string;
   checks: Check[];
   reviewers: Reviewer[];
-  assignees: Person[];
-  labels: Pill[];
-  milestone?: string;
-  projects: ProjectPlace[];
   /** The issues this closes when it merges. */
   issues: Linked[];
-  participants: Person[];
-  reactions: Reaction[];
-  /** Comments, reviews, commits and the events between them, oldest first. */
-  timeline: TimelineItem[];
-  commentCount: number;
-  artifacts: Artifact[];
 }
-
-const MOST_PAGES = 10;
 
 export const PULL_REQUEST = graphql(`
   query PullRequest($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       pullRequest(number: $number) {
         id title number url state isDraft createdAt mergedAt body bodyHTML
-        userContentEdits(first: 10) { nodes { editedAt editor { login } diff } }
+        ...Edits
         viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe
         locked viewerSubscription viewerDidAuthor
         author { ...Actor }
@@ -146,17 +108,14 @@ export const PULL_REQUEST = graphql(`
           }
         }
         latestOpinionatedReviews(first: 20) { nodes { state author { ...Actor } } }
-        assignees(first: 20) { nodes { login avatarUrl name } }
+        assignees(first: 20) { nodes { ...Person } }
         labels(first: 50) { nodes { name color } }
         milestone { title }
         projectItems(first: 10) {
-          nodes {
-            project { title number owner { ... on Organization { login } } }
-            ...ProjectFieldValues
-          }
+          nodes { ...Place }
         }
         closingIssuesReferences(first: 20) { nodes { ...Linked } }
-        participants(first: 20) { nodes { login avatarUrl name } }
+        participants(first: 20) { nodes { ...Person } }
         ...Reactions
         comments { totalCount }
         timelineItems(first: 100) { ...PullTimeline }
@@ -199,25 +158,17 @@ export async function pullRequest(
 ): Promise<PullRequest | undefined> {
   const [answer, attached] = await Promise.all([
     github.graphql(PULL_REQUEST, { owner, name, number }, true).catch((error: unknown) => {
-      // GitHub answers a missing pull request with an error and no data.
-      if (error instanceof Error && /Could not resolve/.test(error.message)) return undefined;
+      if (missing(error)) return undefined;
       throw error;
     }),
     artifacts(github, owner, name, number, true),
   ]);
   const found = answer?.repository?.pullRequest;
   if (!found) return undefined;
-  const timeline = toTimeline(found.timelineItems?.nodes ?? [], found.number);
-  let page: Page | undefined = found.timelineItems?.pageInfo;
-  for (let pages = 1; page?.hasNextPage && page.endCursor && pages < MOST_PAGES; pages++) {
-    const more: MorePullTimelineQuery = await github.graphql(
-      MORE_PULL_TIMELINE,
-      { id: found.id, after: page.endCursor },
-      true,
-    );
-    timeline.push(...toTimeline(more.node?.timelineItems?.nodes ?? [], found.number));
-    page = more.node?.timelineItems?.pageInfo;
-  }
+  const timeline = await wholeTimeline(found.timelineItems, found.number, async (after) => {
+    const more = await github.graphql(MORE_PULL_TIMELINE, { id: found.id, after }, true);
+    return more.node?.timelineItems;
+  });
   const asked = present(found.reviewRequests).flatMap((request): Reviewer[] => {
     const reviewer = request.requestedReviewer;
     if (!reviewer) return [];
@@ -244,34 +195,14 @@ export async function pullRequest(
         ]
       : [],
   );
-  const taken = new Set(SHOWN_ELSEWHERE);
   return {
-    id: found.id,
-    organization: owner,
-    repository: name,
-    number: found.number,
-    title: found.title,
-    url: found.url,
+    ...toItem(found, { owner, name, timeline, artifacts: attached }),
     state: found.state,
     isDraft: found.isDraft ?? false,
     status: found.planningStatus?.name,
     statusColor: found.planningStatus ? statusColor(found.planningStatus.category.key) : undefined,
-    edits: toEdits(found.userContentEdits),
-    author: found.author ?? undefined,
-    createdAt: found.createdAt,
     mergedAt: found.mergedAt ?? undefined,
     mergedBy: found.mergedBy?.login,
-    body: found.body ?? "",
-    bodyHTML: found.bodyHTML,
-    can: {
-      update: found.viewerCanUpdate ?? false,
-      close: found.viewerCanClose ?? false,
-      reopen: found.viewerCanReopen ?? false,
-      react: found.viewerCanReact ?? false,
-      subscribe: found.viewerCanSubscribe ?? false,
-    },
-    locked: found.locked ?? false,
-    subscription: found.viewerSubscription ?? undefined,
     mine: found.viewerDidAuthor ?? false,
     base: found.baseRefName,
     head:
@@ -295,27 +226,6 @@ export async function pullRequest(
     checkState: found.statusCheckRollup?.state,
     checks: present(found.statusCheckRollup?.contexts).map(toCheck),
     reviewers: [...asked, ...answered],
-    assignees: present(found.assignees),
-    labels: present(found.labels).map((label) => ({ text: label.name, color: label.color })),
-    milestone: found.milestone?.title,
-    projects: present(found.projectItems).flatMap((item) =>
-      item.project
-        ? [
-            {
-              title: item.project.title,
-              path: item.project.owner?.login
-                ? `/${item.project.owner.login}/projects/${item.project.number}`
-                : undefined,
-              fields: toPills(item.fieldValues?.nodes, taken),
-            },
-          ]
-        : [],
-    ),
     issues: present(found.closingIssuesReferences).map((node) => toLinked(node, true)),
-    participants: present(found.participants),
-    reactions: toReactions(found.reactionGroups),
-    timeline,
-    commentCount: found.comments?.totalCount ?? 0,
-    artifacts: attached,
   };
 }

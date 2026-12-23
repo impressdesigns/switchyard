@@ -4,7 +4,7 @@
 .fact {
   display: flex;
   gap: var(--gap);
-  padding: 8px var(--gap);
+  padding: 6px var(--gap);
 }
 .fact + .fact {
   border-top: 1px solid var(--line);

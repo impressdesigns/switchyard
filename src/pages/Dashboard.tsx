@@ -82,6 +82,13 @@ export function DashboardPage({ projects, work, viewer }: DashboardProps) {
           several={several}
         />
         <WorkPanel
+          title="Open issues"
+          list={work.issues}
+          empty="There are no open issues."
+          all={listPath("issue")}
+          several={several}
+        />
+        <WorkPanel
           title="Open pull requests"
           list={work.pullRequests}
           empty="There are no open pull requests."

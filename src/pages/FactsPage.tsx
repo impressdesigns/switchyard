@@ -7,25 +7,31 @@ export interface FactGroup {
   facts: Fact[];
 }
 
-/** A page of plain facts in groups, such as the build's or the session's. */
+/** A page of plain facts in groups, such as the build's or the session's, in columns side by side. */
 export function FactsPage({
   title,
-  groups,
+  columns,
   viewer,
   path,
 }: {
   title: string;
-  groups: FactGroup[];
+  columns: FactGroup[][];
   viewer: Viewer;
   path: string;
 }) {
   return (
-    <Layout title={title} heading={title} viewer={viewer} path={path}>
-      {groups.map((group) => (
-        <Panel title={group.title}>
-          <Facts facts={group.facts} />
-        </Panel>
-      ))}
+    <Layout title={title} heading={title} viewer={viewer} path={path} width="wide">
+      <div class="panel-columns">
+        {columns.map((groups) => (
+          <div class="panel-column">
+            {groups.map((group) => (
+              <Panel title={group.title}>
+                <Facts facts={group.facts} />
+              </Panel>
+            ))}
+          </div>
+        ))}
+      </div>
     </Layout>
   );
 }

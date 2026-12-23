@@ -355,7 +355,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
         ) : null}
         <div class="issue-about">
           <span class="issue-state issue-state-named">
-            <State {...pull} />
+            <State {...pull} pull />
             {state}
           </span>
           {pull.status ? <Pill text={pull.status} field="Status" /> : null}

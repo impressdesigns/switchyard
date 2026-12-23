@@ -33,6 +33,7 @@ a.header-crumb:hover {
 .header-nav a {
   display: flex;
   align-items: center;
+  gap: 8px;
   padding: 0 10px;
   color: var(--muted);
   border-bottom: 2px solid transparent;
@@ -100,7 +101,4 @@ a.header-crumb:hover {
   flex: 1;
   min-width: 0;
   margin: 0;
-}
-.header-crumb .menu {
-  display: inline-block;
 }

@@ -1,24 +1,21 @@
 .state {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 4px;
-  background: var(--muted);
+  display: inline-flex;
+  vertical-align: text-bottom;
+  margin-right: 6px;
+  color: var(--muted);
 }
-.state-open {
-  background: var(--open);
+.state-open,
+.state-success {
+  color: var(--open);
+}
+.state-done,
+.state-merged {
+  color: var(--done);
 }
 .state-closed,
-.state-merged {
-  background: var(--done);
-}
-.state-success {
-  background: var(--open);
-}
 .state-failure {
-  background: var(--danger);
+  color: var(--danger);
 }
 .state-pending {
-  background: var(--current);
+  color: var(--attention);
 }

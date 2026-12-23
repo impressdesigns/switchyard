@@ -75,7 +75,11 @@ export function ComponentsPage({ viewer }: { viewer: Viewer }) {
       path="/components"
       width="wide"
       scripts={[filter, viewFields]}
-      tools={<Menu label="Menu">A menu's choices go here.</Menu>}
+      tools={
+        <Menu id="example-menu" label="Menu">
+          A menu's choices go here.
+        </Menu>
+      }
     >
       <PanelGrid>
         <Panel title="Panel with rows" count={2} action={{ label: "An action", href: "#" }}>

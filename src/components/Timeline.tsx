@@ -208,7 +208,7 @@ function PartEntry({ part }: { part: Part }) {
   }
   return (
     <>
-      <State state={part.state} isDraft={part.isDraft} />
+      <State state={part.state} isDraft={part.isDraft} pull={part.pull} />
       <a href={part.href}>{part.text}</a>{" "}
     </>
   );

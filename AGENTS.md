@@ -37,6 +37,13 @@ Run `npm run lint`, `npm run check` and `npm test` before every push.
 - **Nothing reaches Sentry or PostHog that carries a token:** no request or
   response bodies, cookies or query strings.
 
+## Icons
+
+Icons are GitHub's own, from `@primer/octicons`, drawn with `Icon` in
+`src/components/Icon.tsx` under the name Octicons gives them. To use one that
+is not listed there yet, add its import to that file. Do not draw an icon by
+hand.
+
 ## Working with GitHub's API
 
 - Every request goes through the `GitHub` client in `src/github/app.ts`,

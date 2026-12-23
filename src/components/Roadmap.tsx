@@ -1,7 +1,7 @@
 import type { Field, Group, Item } from "../github/project-views";
 import { valuesOf } from "../github/project-views";
+import { ItemState } from "./Board";
 import { colorOf } from "./Pill";
-import { State } from "./State";
 
 const DAY = 86_400_000;
 /** How wide one day is drawn. */
@@ -81,7 +81,7 @@ export function Roadmap({ groups, start, end, today }: RoadmapProps) {
             return (
               <div class="roadmap-row" data-item={item.itemId}>
                 <div class="roadmap-name" title={item.title}>
-                  <State {...item} />
+                  <ItemState item={item} />
                   {(item.path ?? item.url) ? <a href={item.path ?? item.url}>{item.title}</a> : item.title}
                 </div>
                 <div class="roadmap-track" style={`width: ${width}px`}>

@@ -2,6 +2,7 @@ import { Layout, type Viewer } from "../components/Layout";
 import { Empty, Panel, PanelRow } from "../components/Panel";
 import { Pill } from "../components/Pill";
 import { Row, Rows } from "../components/Rows";
+import { State } from "../components/State";
 import { issuePath, type OrganizationProjects, pullPath } from "../github/projects";
 import type { Work, WorkList } from "../github/work";
 import { listPath } from "./List";
@@ -32,6 +33,7 @@ function WorkPanel({ title, list, empty, all, several }: WorkPanelProps) {
                   ? (item.kind === "issue" ? issuePath : pullPath)(item.organization, item.repository, item.number)
                   : item.url
               }
+              leading={<State state="OPEN" isDraft={item.isDraft} pull={item.kind !== "issue"} />}
               badge={item.isDraft ? <Pill text="Draft" quiet /> : null}
               about={
                 <>

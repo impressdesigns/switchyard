@@ -5,10 +5,16 @@ import { Progress } from "./Progress";
 import { State } from "./State";
 import { day } from "./words";
 
+/** Where a project item stands: an issue's or a pull request's state, or a draft's mark. */
+export function ItemState({ item }: { item: Card }) {
+  if (item.kind === "DRAFT_ISSUE") return <State state="OPEN" isDraft />;
+  return <State {...item} pull={item.kind === "PULL_REQUEST"} />;
+}
+
 function ReferenceLink({ to }: { to: Reference }) {
   return (
     <a href={to.url} title={to.title}>
-      <State {...to} />
+      <State {...to} pull />
       {[to.repository, `#${to.number}`].filter(Boolean).join(" ")}
     </a>
   );
@@ -40,7 +46,7 @@ export function BoardCard({ card, column, columnField }: BoardCardProps) {
             <Avatar src={person.avatarUrl} name={person.login} size="small" field="Assignees" />
           ))}
         </span>
-        <State {...card} />
+        <ItemState item={card} />
         {card.repository ? <span data-f="Repository">{card.repository} </span> : null}
         {card.number === undefined ? (card.repository ? null : "Draft") : `#${card.number}`}
       </div>

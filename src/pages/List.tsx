@@ -39,7 +39,7 @@ function ListedRow({ item, several }: { item: Listed; several: boolean }) {
     <Row
       title={item.title}
       href={item.path}
-      leading={<State {...item} />}
+      leading={<State {...item} pull={item.kind === "pull request"} />}
       badge={
         <>
           {item.isDraft ? <Pill text="Draft" quiet /> : null}

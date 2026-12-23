@@ -8,6 +8,7 @@ import avatar from "../components/Avatar.css?inline";
 import board from "../components/Board.css?inline";
 import controls from "../components/Controls.css?inline";
 import facts from "../components/Facts.css?inline";
+import icon from "../components/Icon.css?inline";
 import itemTable from "../components/ItemTable.css?inline";
 import layout from "../components/Layout.css?inline";
 import linked from "../components/Linked.css?inline";
@@ -37,6 +38,7 @@ export const stylesheet = [
   facts,
   pill,
   avatar,
+  icon,
   state,
   progress,
   controls,

@@ -106,7 +106,7 @@ function ViewMenu({
 }) {
   const groups = groupable(project);
   return (
-    <Menu label="View">
+    <Menu id="view-menu" label="View">
       <div class="menu-form">
         <label>
           Layout

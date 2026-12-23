@@ -9,6 +9,7 @@ import { dashboard } from "./routes/dashboard";
 import { issues } from "./routes/issues";
 import { labelRoutes } from "./routes/labels";
 import { lists } from "./routes/lists";
+import { profiles } from "./routes/profiles";
 import { projects } from "./routes/projects";
 import { pullRequests } from "./routes/pull-requests";
 import { status } from "./routes/status";
@@ -27,6 +28,7 @@ app.route("/", artifacts);
 app.route("/", issues);
 app.route("/", pullRequests);
 app.route("/", status);
+app.route("/", profiles);
 
 app.onError((error, c) => {
   if (error instanceof GitHubError) {

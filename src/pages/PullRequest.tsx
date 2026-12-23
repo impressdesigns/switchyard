@@ -12,6 +12,7 @@ import { Pill, Pills } from "../components/Pill";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
 import { Opening, Timeline, Write } from "../components/Timeline";
+import { Who } from "../components/Who";
 import { day, words } from "../components/words";
 import { type PullEditing, REVIEW_EVENTS, UPDATE_METHODS } from "../github/pull-request-editing";
 import type { Check, PullRequest } from "../github/pull-requests";
@@ -283,7 +284,8 @@ function Side({ pull, editing, action, login }: SideProps) {
         {pull.reviewers.length > 0
           ? pull.reviewers.map((reviewer) => (
               <span class="side-person">
-                {reviewer.avatarUrl ? <Avatar src={reviewer.avatarUrl} size="small" /> : null} {reviewer.name}
+                {reviewer.avatarUrl ? <Avatar src={reviewer.avatarUrl} size="small" /> : null}{" "}
+                {reviewer.person ? <Who who={reviewer.person} /> : reviewer.name}
                 <span class="check-state">{REVIEWS[reviewer.state] ?? words(reviewer.state)}</span>
               </span>
             ))
@@ -353,9 +355,9 @@ function Side({ pull, editing, action, login }: SideProps) {
         {pull.participants.length > 0 ? (
           <span class="side-people">
             {pull.participants.map((person) => (
-              <span title={person.login}>
+              <a href={`/${person.login}`} title={person.name ?? person.login}>
                 <Avatar src={person.avatarUrl} size="small" />
-              </span>
+              </a>
             ))}
           </span>
         ) : null}
@@ -489,7 +491,7 @@ export function PullRequestPage({ pull, editing, viewer, path }: PullRequestPage
           {pull.status ? <Pill text={pull.status} color={pull.statusColor} field="Status" /> : null}
           {pull.locked ? <Pill text="Locked" quiet /> : null}
           <span>
-            {pull.organization}/{pull.repository} · {pull.author?.login ?? "ghost"} wants to merge {pull.commitCount}{" "}
+            {pull.organization}/{pull.repository} · <Who who={pull.author} /> wants to merge {pull.commitCount}{" "}
             {pull.commitCount === 1 ? "commit" : "commits"} into <code>{pull.base}</code> from <code>{pull.head}</code>{" "}
             · opened <time datetime={pull.createdAt}>{day(pull.createdAt)}</time>
             {pull.mergedAt ? (

@@ -21,8 +21,10 @@ import rows from "../components/Rows.css?inline";
 import side from "../components/Side.css?inline";
 import state from "../components/State.css?inline";
 import timeline from "../components/Timeline.css?inline";
+import who from "../components/Who.css?inline";
 import issue from "../pages/Issue.css?inline";
 import list from "../pages/List.css?inline";
+import profile from "../pages/Profile.css?inline";
 import project from "../pages/Project.css?inline";
 import pullRequest from "../pages/PullRequest.css?inline";
 import signIn from "../pages/SignIn.css?inline";
@@ -55,4 +57,6 @@ export const stylesheet = [
   project,
   pullRequest,
   signIn,
+  who,
+  profile,
 ].join("\n");

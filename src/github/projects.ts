@@ -22,6 +22,8 @@ export function pullPath(owner: string, repository: string, number: number): str
 export interface Person {
   login: string;
   avatarUrl: string;
+  /** The name on their profile, where they gave one. */
+  name?: string | null;
 }
 
 /** A named value shown as a pill: an issue type, a label, or a field's value. */

@@ -74,7 +74,7 @@ export interface Review {
 
 export type TimelineItem = Comment | Event | Review;
 
-graphql(`fragment Actor on Actor { login avatarUrl }`);
+graphql(`fragment Actor on Actor { login avatarUrl ... on User { name } ... on Organization { name } }`);
 graphql(`fragment AssigneeLogin on Assignee {
   ... on User { login } ... on Bot { login } ... on Mannequin { login } ... on Organization { login }
 }`);

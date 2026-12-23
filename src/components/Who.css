@@ -1,0 +1,17 @@
+.who {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.who:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.who-login {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.side .who {
+  font-weight: 400;
+}

@@ -203,6 +203,22 @@ export function fakeGitHub(
       const repository = { name: "other", owner: { login: "example" } };
       return Response.json({ data: { transferIssue: { issue: { number: 3, repository } } } });
     }
+    if (body.query.includes("query OrganizationNames")) {
+      const nodes = [{ login: "Alpha", name: "Alpha Works" }];
+      return Response.json({ data: { viewer: { organizations: { nodes } } } });
+    }
+    if (body.query.includes("query Profile(")) {
+      const { login } = body.variables;
+      const known: Record<string, object> = {
+        hubot: { __typename: "User", name: "Hu Bot", bio: "Reviews <things>", company: null, location: "Here" },
+        Alpha: { __typename: "Organization", name: "Alpha Works", description: "Makes things", location: null },
+      };
+      const found = known[String(login)];
+      const repositoryOwner = found
+        ? { login, avatarUrl: `https://avatars.example/${login}`, url: `https://github.example/${login}`, ...found }
+        : null;
+      return Response.json({ data: { repositoryOwner } });
+    }
     if (body.query.includes("query FindRepository(")) {
       return Response.json({ data: { repository: { id: `R_${body.variables.name}` } } });
     }

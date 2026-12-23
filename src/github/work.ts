@@ -148,6 +148,37 @@ export async function work(github: GitHub, orgs: string[]): Promise<Work> {
   };
 }
 
+/** What is open in the given organizations that one person wrote, was asked to review, or is assigned. */
+export async function workOf(github: GitHub, orgs: string[], login: string): Promise<Work> {
+  const answers = await Promise.all(
+    groups(orgs).map(async (group) => {
+      const scope = `${group.map((org) => `org:${org}`).join(" ")} is:open archived:false sort:updated-desc`;
+      const answer = await github.graphql(
+        LISTS,
+        {
+          pulls: `${scope} is:pr author:${login}`,
+          issues: `${scope} is:issue author:${login}`,
+          review: `${scope} is:pr review-requested:${login}`,
+          assigned: `${scope} assignee:${login}`,
+        },
+        true,
+      );
+      return {
+        pullRequests: toList(answer.pulls),
+        issues: toList(answer.issues),
+        reviewRequested: toList(answer.review),
+        assigned: toList(answer.assigned),
+      };
+    }),
+  );
+  return {
+    pullRequests: merge(answers.map((answer) => answer.pullRequests)),
+    issues: merge(answers.map((answer) => answer.issues)),
+    reviewRequested: merge(answers.map((answer) => answer.reviewRequested)),
+    assigned: merge(answers.map((answer) => answer.assigned)),
+  };
+}
+
 export interface Allowance {
   limit: number;
   remaining: number;

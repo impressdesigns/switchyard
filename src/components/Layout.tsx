@@ -78,7 +78,7 @@ function OrganizationFilter({ scope, returnTo }: { scope: Scope; returnTo: strin
                 checked={selected.has(organization.login)}
               />
               <Avatar src={organization.avatarUrl} size="square" />
-              {organization.login}
+              {organization.name ?? organization.login}
             </label>
           ))}
         </form>

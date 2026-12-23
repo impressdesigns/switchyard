@@ -100,7 +100,7 @@ graphql(`
 export const EDITING = graphql(`
   query Editing($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
-      assignableUsers(first: 100) { nodes { id login avatarUrl } }
+      assignableUsers(first: 100) { nodes { id login avatarUrl name } }
       labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color description } }
       milestones(first: 50, states: [OPEN]) { nodes { id title } }
       issueTypes(first: 50) { nodes { id name color description } }
@@ -267,6 +267,7 @@ export async function editing(github: GitHub, owner: string, name: string, numbe
             id: user.id,
             name: user.login,
             avatarUrl: user.avatarUrl,
+            description: user.name,
           })),
           present(issue.assignees),
         )

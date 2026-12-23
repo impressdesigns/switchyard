@@ -29,7 +29,10 @@ export interface Check {
 }
 
 export interface Reviewer {
+  /** A person's login, or a team's name. */
   name: string;
+  /** A person, by login and the name on their profile. A team has none. */
+  person?: { login: string; name?: string | null };
   avatarUrl?: string;
   /** REQUESTED, or the verdict of their latest review. */
   state: string;
@@ -115,7 +118,7 @@ export const PULL_REQUEST = graphql(`
         userContentEdits(first: 10) { nodes { editedAt editor { login } diff } }
         viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe
         locked viewerSubscription viewerDidAuthor
-        author { login avatarUrl }
+        author { ...Actor }
         mergedBy { login }
         planningStatus { name category { key } }
         baseRefName headRefName isCrossRepository headRepositoryOwner { login }
@@ -137,13 +140,13 @@ export const PULL_REQUEST = graphql(`
         reviewRequests(first: 20) {
           nodes {
             requestedReviewer {
-              ... on User { login avatarUrl } ... on Bot { login avatarUrl } ... on Mannequin { login avatarUrl }
+              ... on User { login avatarUrl fullName: name } ... on Bot { login avatarUrl } ... on Mannequin { login avatarUrl }
               ... on Team { name } ... on EnterpriseTeam { name }
             }
           }
         }
-        latestOpinionatedReviews(first: 20) { nodes { state author { login avatarUrl } } }
-        assignees(first: 20) { nodes { login avatarUrl } }
+        latestOpinionatedReviews(first: 20) { nodes { state author { ...Actor } } }
+        assignees(first: 20) { nodes { login avatarUrl name } }
         labels(first: 50) { nodes { name color } }
         milestone { title }
         projectItems(first: 10) {
@@ -153,7 +156,7 @@ export const PULL_REQUEST = graphql(`
           }
         }
         closingIssuesReferences(first: 20) { nodes { ...Linked } }
-        participants(first: 20) { nodes { login avatarUrl } }
+        participants(first: 20) { nodes { login avatarUrl name } }
         ...Reactions
         comments { totalCount }
         timelineItems(first: 100) { ...PullTimeline }
@@ -219,12 +222,26 @@ export async function pullRequest(
     const reviewer = request.requestedReviewer;
     if (!reviewer) return [];
     return "login" in reviewer
-      ? [{ name: reviewer.login, avatarUrl: reviewer.avatarUrl, state: "REQUESTED" }]
+      ? [
+          {
+            name: reviewer.login,
+            person: { login: reviewer.login, name: "fullName" in reviewer ? reviewer.fullName : undefined },
+            avatarUrl: reviewer.avatarUrl,
+            state: "REQUESTED",
+          },
+        ]
       : [{ name: reviewer.name, state: "REQUESTED" }];
   });
   const answered = present(found.latestOpinionatedReviews).flatMap((review) =>
     review.author && !asked.some((each) => each.name === review.author?.login)
-      ? [{ name: review.author.login, avatarUrl: review.author.avatarUrl, state: review.state }]
+      ? [
+          {
+            name: review.author.login,
+            person: { login: review.author.login, name: "name" in review.author ? review.author.name : undefined },
+            avatarUrl: review.author.avatarUrl,
+            state: review.state,
+          },
+        ]
       : [],
   );
   const taken = new Set(SHOWN_ELSEWHERE);

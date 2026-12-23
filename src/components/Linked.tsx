@@ -2,6 +2,7 @@ import type { Linked } from "../github/issues";
 import type { Person } from "../github/projects";
 import { Avatar } from "./Avatar";
 import { State } from "./State";
+import { Who } from "./Who";
 
 /** People by picture and name, as a side column lists them. */
 export function People({ people }: { people: Person[] }) {
@@ -9,7 +10,7 @@ export function People({ people }: { people: Person[] }) {
     <>
       {people.map((person) => (
         <span class="side-person">
-          <Avatar src={person.avatarUrl} size="small" /> {person.login}
+          <Avatar src={person.avatarUrl} size="small" /> <Who who={person} />
         </span>
       ))}
     </>

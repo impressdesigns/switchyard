@@ -7,6 +7,7 @@ import { Icon } from "./Icon";
 import { Pill } from "./Pill";
 import { Prose } from "./Prose";
 import { State } from "./State";
+import { Who } from "./Who";
 import { day, words } from "./words";
 
 const FACES: Record<string, string> = {
@@ -217,7 +218,7 @@ export function Write({ action, what, values, body, label, optional = false, can
 interface OpeningProps {
   /** The issue's or pull request's id. */
   subject: string;
-  author?: { login: string; avatarUrl: string };
+  author?: { login: string; avatarUrl: string; name?: string | null };
   createdAt: string;
   body: string;
   bodyHTML: string;
@@ -236,7 +237,7 @@ export function Opening(props: OpeningProps) {
     <section class="panel comment">
       <div class="comment-head">
         {author ? <Avatar src={author.avatarUrl} size="small" /> : null}
-        <strong>{author?.login ?? "ghost"}</strong>
+        <Who who={author} both />
         <span>opened this</span>
         <time datetime={createdAt}>{day(createdAt)}</time>
         <Edits id="edits-opening" edits={edits} />
@@ -280,7 +281,7 @@ function CommentEntry({ comment, action, login }: { comment: Comment; action: st
     <section class="panel comment" id={comment.id}>
       <div class="comment-head">
         {comment.author ? <Avatar src={comment.author.avatarUrl} size="small" /> : null}
-        <strong>{comment.author?.login ?? "ghost"}</strong>
+        <Who who={comment.author} both />
         <span>commented</span>
         <time datetime={comment.createdAt}>{day(comment.createdAt)}</time>
         <Edits id={named("edits", comment.id)} edits={comment.edits} />
@@ -374,7 +375,7 @@ function EventEntry({ event }: { event: Event }) {
     <div class="event">
       {event.actor?.avatarUrl ? <Avatar src={event.actor.avatarUrl} size="small" /> : null}
       <span>
-        <strong>{event.actor?.login ?? "ghost"}</strong>{" "}
+        <Who who={event.actor} />{" "}
         {event.parts.map((part) => (
           <PartEntry part={part} />
         ))}
@@ -408,7 +409,7 @@ function ReviewEntry({ review, action, login, dismiss }: ReviewEntryProps) {
       {review.author ? <Avatar src={review.author.avatarUrl} size="small" /> : null}
       <State state={OUTCOMES[review.state]} />
       <span>
-        <strong>{review.author?.login ?? "ghost"}</strong> {VERDICTS[review.state] ?? "reviewed"}{" "}
+        <Who who={review.author} /> {VERDICTS[review.state] ?? "reviewed"}{" "}
         {review.comments > 0 ? (
           <a href={review.url} target="_blank" rel="noopener noreferrer">
             {review.comments === 1 ? "1 comment" : `${review.comments} comments`} on the code

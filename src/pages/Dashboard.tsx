@@ -17,7 +17,7 @@ interface WorkPanelProps {
   several: boolean;
 }
 
-function WorkPanel({ title, list, empty, all, several }: WorkPanelProps) {
+export function WorkPanel({ title, list, empty, all, several }: WorkPanelProps) {
   if (!list) return null;
   return (
     <Panel title={title} count={list.total} action={{ label: "All", href: all }}>

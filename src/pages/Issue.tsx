@@ -22,6 +22,7 @@ import { Progress } from "../components/Progress";
 import { SideItem, WithSide } from "../components/Side";
 import { State } from "../components/State";
 import { Opening, Timeline, Write } from "../components/Timeline";
+import { Who } from "../components/Who";
 import { day, words } from "../components/words";
 import type { Editing } from "../github/issue-editing";
 import type { Issue, Linked } from "../github/issues";
@@ -240,7 +241,9 @@ function Side({ issue, editing, path, login }: { issue: Issue; editing: Editing;
         {issue.participants.length > 0 ? (
           <span>
             {issue.participants.map((person) => (
-              <Avatar src={person.avatarUrl} name={person.login} size="small" />
+              <a href={`/${person.login}`} title={person.name ?? person.login}>
+                <Avatar src={person.avatarUrl} size="small" />
+              </a>
             ))}
           </span>
         ) : null}
@@ -391,7 +394,7 @@ export function IssuePage({ issue, editing, viewer, path }: IssuePageProps) {
           {issue.locked ? <Pill text="Locked" quiet /> : null}
           {issue.pinned ? <Pill text="Pinned" quiet /> : null}
           <span>
-            {issue.organization}/{issue.repository} · opened by {issue.author?.login ?? "ghost"} on{" "}
+            {issue.organization}/{issue.repository} · opened by <Who who={issue.author} /> on{" "}
             <time datetime={issue.createdAt}>{day(issue.createdAt)}</time> · {issue.commentCount}{" "}
             {issue.commentCount === 1 ? "comment" : "comments"}
           </span>

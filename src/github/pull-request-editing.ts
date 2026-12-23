@@ -39,7 +39,7 @@ export const PULL_EDITING = graphql(`
     repository(owner: $owner, name: $name) {
       viewerPermission viewerDefaultMergeMethod
       mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed autoMergeAllowed
-      assignableUsers(first: 100) { nodes { id login avatarUrl } }
+      assignableUsers(first: 100) { nodes { id login avatarUrl name } }
       labels(first: 100, orderBy: { field: NAME, direction: ASC }) { nodes { id name color description } }
       milestones(first: 50, states: [OPEN]) { nodes { id title } }
       planningStatuses(first: 30) { nodes { id name category { key } } }
@@ -92,6 +92,7 @@ export async function pullEditing(github: GitHub, owner: string, name: string, n
     id: user.id,
     name: user.login,
     avatarUrl: user.avatarUrl,
+    description: user.name,
   }));
   const statuses = present(repository.planningStatuses).map(statusChoice);
   const asked = present(pull.reviewRequests).flatMap((request): { id: string; name?: string }[] => {

@@ -184,7 +184,7 @@ test("a saved table view lists its items in groups, with the view's own filter a
 
   const html = await (await visit("/example/projects/1/views/2")).text();
 
-  expect(sent.at(-1)?.variables.filter).toBe("is:open");
+  expect(sent.findLast((each) => each.variables?.filter !== undefined)?.variables.filter).toBe("is:open");
   expect(html).toContain("<table>");
   expect(html.indexOf("Big one")).toBeLessThan(html.indexOf("Small one"));
   expect(html.indexOf("Small one")).toBeLessThan(html.indexOf("No Status"));
@@ -199,7 +199,7 @@ test("the address changes how a view is laid out, and slices it by a field", asy
     await visit("/example/projects/1?layout=table&q=label%3Abug&group=&slice=Status&only=Done")
   ).text();
 
-  expect(sent.at(-1)?.variables.filter).toBe("label:bug");
+  expect(sent.findLast((each) => each.variables?.filter !== undefined)?.variables.filter).toBe("label:bug");
   expect(html).toContain("Ship &lt;the&gt; thing");
   expect(html).not.toContain("An idea");
   expect(html).toContain("only=Done");

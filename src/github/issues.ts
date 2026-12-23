@@ -116,10 +116,10 @@ export const ISSUE = graphql(`
         userContentEdits(first: 10) { nodes { editedAt editor { login } diff } }
         viewerCanUpdate viewerCanClose viewerCanReopen viewerCanReact viewerCanSubscribe viewerCanDelete
         locked isPinned viewerSubscription
-        author { login avatarUrl }
+        author { ...Actor }
         status { name category { key } }
         issueType { name color }
-        assignees(first: 20) { nodes { login avatarUrl } }
+        assignees(first: 20) { nodes { login avatarUrl name } }
         labels(first: 50) { nodes { name color } }
         milestone { title }
         ...IssueFieldValues
@@ -139,7 +139,7 @@ export const ISSUE = graphql(`
           nodes { number title url pullRequestState: state isDraft repository { name owner { login } } }
         }
         linkedBranches(first: 10) { nodes { id ref { name } } }
-        participants(first: 20) { nodes { login avatarUrl } }
+        participants(first: 20) { nodes { login avatarUrl name } }
         ...Reactions
         comments { totalCount }
         timelineItems(first: 100) { ...IssueTimeline }

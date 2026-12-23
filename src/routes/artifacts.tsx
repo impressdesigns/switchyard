@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { type AppBindings, type AppContext, github, render, viewerOf } from "../app";
-import { artifact, rendered } from "../github/artifacts";
-import { artifacts as allArtifacts } from "../github/issues";
+import { artifacts as allArtifacts, artifact, rendered } from "../github/artifacts";
 import { issuePath, pullPath } from "../github/projects";
 import { ArtifactPage, ArtifactsPage, NewArtifactPage } from "../pages/Artifact";
 import { track } from "../telemetry";
